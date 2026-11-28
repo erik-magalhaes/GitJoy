@@ -33,15 +33,19 @@ CREME = (244, 236, 220)
 CINZEL = os.path.join(REPO, "halloween-reels", "assets", "fonts", "Cinzel.ttf")
 SITE = json.load(open(os.path.join(REPO, "comum", "dados", "acervo_site.json")))
 
-JOGOS = [
-    ("king_of_tokyo.png", "King of Tokyo", "A ARENA", "Todo mundo contra todo mundo, e só o último monstro de pé vence."),
-    ("survive_the_island.png", "Survive The Island", "SOBREVIVER", "Leve os seus a salvo no meio do caos (e atrapalhe os outros)."),
-    ("the_resistance.png", "The Resistance", "A REBELIÃO", "Rebeldes contra um governo opressor... com espiões infiltrados."),
-    ("coup_inquisition.png", "Coup: Inquisition", "O JOGO DA CAPITAL", "Poder, blefe e manipulação pra eliminar os rivais."),
-    ("unmatched_robin_hood_vs_bigfoot.png", "Unmatched: Robin Hood vs. Bigfoot", "O ARQUEIRO",
-     "Arco e flecha num duelo 1x1. Mira certeira é tudo."),
-    ("mascarade_second_edition.png", "Mascarade (Second Edition)", "AS APARÊNCIAS",
-     "Ninguém sabe quem é quem: finja bem e conquiste o público."),
+JOGOS = [  # (caixa, chave no site, personagem, tema, motivo)
+    ("king_of_tokyo.png", "King of Tokyo", "CATO", "A ARENA",
+     "Força bruta, todo mundo contra todo mundo, e só o último de pé vence."),
+    ("survive_the_island.png", "Survive The Island", "FINNICK", "A ILHA",
+     "Ilha, mar, monstros marinhos e salvar os seus no meio do caos."),
+    ("the_resistance.png", "The Resistance", "PRESIDENTE COIN", "A REBELIÃO",
+     "Rebeldes contra a Capital... e nem todo aliado é confiável."),
+    ("coup_inquisition.png", "Coup: Inquisition", "PRESIDENTE SNOW", "A CAPITAL",
+     "Poder, blefe e manipulação pra tirar os rivais do caminho."),
+    ("unmatched_robin_hood_vs_bigfoot.png", "Unmatched: Robin Hood vs. Bigfoot", "KATNISS", "O ARCO E FLECHA",
+     "Arco, flecha e mira certeira num duelo 1x1."),
+    ("mascarade_second_edition.png", "Mascarade (Second Edition)", "EFFIE TRINKET", "AS APARÊNCIAS",
+     "Tudo é aparência: finja bem e conquiste o público."),
 ]
 NOME_TELA = {"Coup: Inquisition": "Coup", "Unmatched: Robin Hood vs. Bigfoot": "Unmatched: Robin Hood vs. Pé-Grande",
              "Mascarade (Second Edition)": "Mascarade", "Survive The Island": "Survive the Island"}
@@ -189,11 +193,13 @@ def pedestal(img, caixa, cx, cy, h=520):
 
 
 def tela_jogo(k):
-    arq, chave, tema, frase = JOGOS[k]
+    arq, chave, pers, tema, frase = JOGOS[k]
     img = fundo(seed=k + 3)
-    centro(img, texto_ouro(f"TRIBUTO DO DISTRITO {k + 1}", 38, cor=OURO), W / 2, 95)
-    centro(img, texto_ouro(tema, 92, larg=980), W / 2, 200)
-    pedestal(img, os.path.join(AC, arq), W / 2, 600, 480)
+    centro(img, texto_ouro("SE VOCÊ É TIME", 38, cor=OURO), W / 2, 85)
+    centro(img, texto_ouro(pers, 92, larg=980), W / 2, 180)
+    pl = E.pilula(tema, 36, (150, 30, 24), CREME, fonte_titulo=True)
+    centro(img, pl, W / 2, 285)
+    pedestal(img, os.path.join(AC, arq), W / 2, 620, 450)
     nome = NOME_TELA.get(chave, chave)
     d = ImageDraw.Draw(img)
     f = E.lilita(64)
@@ -239,7 +245,7 @@ def final():
     for i, txt in enumerate(("Retire em Mauá ou receba em casa", "Reserve pelo link na bio")):
         pl = E.pilula(txt, 40, OURO if i else CREME, (40, 20, 10), fonte_titulo=True)
         centro(img, pl, W / 2, 740 + i * 100)
-    centro(img, texto_ouro("Comenta: qual distrito você seria?", 44, cor=OURO), W / 2, 980)
+    centro(img, texto_ouro("Comenta: de qual time você é?", 44, cor=OURO), W / 2, 980)
     tx2 = E.texto("E que a sorte esteja sempre a seu favor.", 34, CREME, 700, larg_max=900)
     centro(img, tx2, W / 2, 1060)
     centro(img, E.logo(260), W / 2, 1180)
