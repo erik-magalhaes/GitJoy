@@ -199,6 +199,32 @@ def story_ultimo():
     return img
 
 
+def story_amanha():
+    """28/nov: "acaba amanhã, ainda dá tempo"."""
+    H = 1920
+    img = fundo(H, 5)
+    y = logo_topo(img, 150, 200) + 30
+    fb = faixa_bf(760, 96)
+    centro(img, fb, W / 2, y)
+    y += fb.height + 10
+    t = E.titulo("ACABA\nAMANHÃ!", 150, cor=OURO, larg_max=980)
+    centro(img, t, W / 2, y)
+    y += t.height
+    pl = E.pilula("AINDA DÁ TEMPO DE APROVEITAR!", 50, VERMELHO, BRANCO, fonte_titulo=True)
+    centro(img, pl, W / 2, y)
+    y += pl.height + 20
+    t3 = E.texto("Alugue 3 jogos e pague só 2: o aluguel do mais barato fica por nossa conta", 40, cor=BRANCO, peso=800,
+                 larg_max=880)
+    centro(img, t3, W / 2, y)
+    cx = tres_caixas(220)
+    centro(img, cx, W / 2, y + t3.height + 10)
+    pl2 = E.pilula("RESERVE PELO LINK NA BIO", 50, OURO, E.MARROM, fonte_titulo=True)
+    centro(img, pl2, W / 2, 1610)
+    t4 = E.texto("Válido até domingo, 29/11, às 23:59", 34, cor=BRANCO, peso=700)
+    centro(img, t4, W / 2, 1730)
+    return img
+
+
 # ------------------------------------------------------------------------------------------------ POST / CARROSSEL
 def post():
     H = 1350
