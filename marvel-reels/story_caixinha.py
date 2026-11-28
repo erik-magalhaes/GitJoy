@@ -23,18 +23,20 @@ FF = imageio_ffmpeg.get_ffmpeg_exe()
 BRUTO = os.path.join(ROOT, "brutos", "mu.mp4")
 OUT = os.path.join(ROOT, "out")
 W, H, FPS = 1080, 1920, 30
-DUR = 32.8
+# trechos do bruto: as cartas (0–5 s, celular numa posição → transpose=1) e a mesa (14,5 s em diante, transpose=2);
+# sai a 2ª passada pelas cartas e o borrão da virada. Tudo 1,165x → ~20 s.
+VEL = 1.165
+TRECHOS = [(0.0, 5.0, 1), (14.5, 32.8, 2)]
+DUR = round(sum(b - a for a, b, _ in TRECHOS) / VEL, 2)
 VERM = (200, 30, 40)
 
-FRASES = [  # (início, fim, título pequeno, frase)
-    (0.0, 4.6, "VOCÊS PERGUNTARAM:", "COMO É O\nMARVEL UNITED?"),
-    (4.6, 9.4, "1", "Jogo COOPERATIVO:\nos heróis juntos contra um vilão"),
-    (9.4, 14.2, "2", "Na sua vez, joga 1 carta:\nmover, atacar ou salvar civis"),
-    (14.2, 19.0, "3", "E ainda usa os símbolos da\ncarta de quem jogou antes!"),
-    (19.0, 23.8, "4", "Aí o vilão age: anda pela\ncidade e avança o plano dele"),
-    (23.8, 28.6, "5", "Cumpram as missões e\nderrotem o vilão juntos!"),
-    (28.6, DUR, "TEM NA SUA VEZ!", "1 a 4 jogadores · 40 min\nreserve pelo link na bio"),
-]
+_T = ["VOCÊS PERGUNTARAM:", "1", "2", "3", "4", "5", "TEM NA SUA VEZ!"]
+_F = ["COMO É O\nMARVEL UNITED?", "Jogo COOPERATIVO:\nos heróis juntos contra um vilão",
+      "Na sua vez, joga 1 carta:\nmover, atacar ou salvar civis", "E ainda usa os símbolos da\ncarta de quem jogou antes!",
+      "Aí o vilão age: anda pela\ncidade e avança o plano dele", "Cumpram as missões e\nderrotem o vilão juntos!",
+      "1 a 4 jogadores · 40 min\nreserve pelo link na bio"]
+_D = DUR / len(_F)
+FRASES = [(k * _D, (k + 1) * _D, _T[k], _F[k]) for k in range(len(_F))]
 
 
 def caixa_texto(peq, frase):
@@ -54,13 +56,24 @@ def main():
     caixas = [caixa_texto(p, f) for _, _, p, f in FRASES]
     logo = E.logo(170)
     vid = os.path.join(OUT, "mu_story.mp4")
-    rd = subprocess.Popen([FF, "-v", "error", "-i", BRUTO, "-t", str(DUR), "-vf",
-                           f"transpose=2,scale={W}:{H},fps={FPS},hqdn3d=2:2:3:3,eq=contrast=1.03:saturation=1.05",
+    fc, ac = [], []
+    for k, (a, b, tr) in enumerate(TRECHOS):
+        fc.append(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS,transpose={tr}[v{k}]")
+        ac.append(f"[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS[a{k}]")
+    n_ = len(TRECHOS)
+    gv = ";".join(fc) + ";" + "".join(f"[v{k}]" for k in range(n_)) + f"concat=n={n_}:v=1:a=0," + \
+        f"setpts=PTS/{VEL},scale={W}:{H},fps={FPS},hqdn3d=2:2:3:3,eq=contrast=1.03:saturation=1.05[v]"
+    ga = ";".join(ac) + ";" + "".join(f"[a{k}]" for k in range(n_)) + f"concat=n={n_}:v=0:a=1,atempo={VEL}," + \
+        f"volume=0.6,afade=t=out:st={DUR - 0.8}:d=0.8[a]"
+    wav = os.path.join(OUT, "mu_story.wav")
+    subprocess.run([FF, "-v", "error", "-y", "-i", BRUTO, "-filter_complex", ga, "-map", "[a]", "-ar", "44100", wav],
+                   check=True)
+    rd = subprocess.Popen([FF, "-v", "error", "-i", BRUTO, "-filter_complex", gv, "-map", "[v]",
                            "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     wr = subprocess.Popen([FF, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r",
-                           str(FPS), "-i", "-", "-i", BRUTO, "-map", "0:v", "-map", "1:a", "-t", str(DUR),
-                           "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
-                           "-af", "volume=0.6,afade=t=out:st=31.8:d=1", "-c:a", "aac", "-b:a", "160k",
+                           str(FPS), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a", "-t", str(DUR),
+                           "-c:v", "libx264", "-b:v", "6500k", "-maxrate", "8000k", "-bufsize", "12000k",
+                           "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
                            "-movflags", "+faststart", vid], stdin=subprocess.PIPE)
     n = int(DUR * FPS)
     for i in range(n):
