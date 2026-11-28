@@ -404,14 +404,15 @@ def imprimir():
 GRADE_FOTOS = [("patio", 0.4), ("bebidas", 0.5), ("boop", 0.4), ("croissant", 0.5), ("flamecraft", 0.5),
                ("cartas", 0.5), ("lanche", 0.5), ("seasalt", 0.5), ("parede", 0.4), ("monkey", 0.4), ("cidade", 0.5),
                ("bolo", 0.5)]
-# batida da música da referência de Natal (medida: 1ª batida 0,48 s, período 0,4644 s = 129 bpm)
-BEAT0, BEAT = 0.48, 0.4644
-T_GRADE_FIM = BEAT0 + 6 * BEAT          # 12 quadradinhos em meias batidas → cortes em tela cheia
-T_TILE = [BEAT0 + k * BEAT / 2 for k in range(12)]
+# tempos tirados da própria montagem da referência (cada troca cai numa batida da música)
+_EV = [0.57, 1.03, 1.47, 1.73, 1.97, 2.23, 2.43]
+T_TILE = [t for t, n in zip(_EV, [1, 1, 2, 2, 2, 2, 2]) for _ in range(n)]
+CORTES = [3.37, 3.83, 4.33, 4.57, 4.80, 5.03, 5.23, 5.70, 6.20, 6.67, 7.13, 7.40, 7.57, 7.87, 8.03, 8.53, 9.00, 9.23,
+          9.47, 9.97, 10.40, 10.87]
+T_GRADE_FIM = CORTES[0]
 TELA = [("patio", 0.4), ("bebidas", 0.5), ("cartas", 0.5), ("croissant", 0.5), ("boop", 0.4), ("lanche", 0.5),
         ("flamecraft", 0.5), ("parede", 0.4), ("seasalt", 0.5), ("monkey", 0.4), ("bolo", 0.5), ("cidade", 0.5)]
-PASSO = BEAT
-T_TELA_FIM = T_GRADE_FIM + len(TELA) * PASSO
+T_TELA_FIM = 11.57
 DUR_G = 14.6
 
 
@@ -501,10 +502,13 @@ def quadro_grade(t, modo="reels"):
         K.escurece(img, 640, 1180, 200)
         titulos(img, t)
     elif t < T_TELA_FIM:
-        k = int((t - T_GRADE_FIM) / PASSO)
-        u = (t - T_GRADE_FIM - k * PASSO) / PASSO
-        nome, ay = TELA[k]
+        k = max(i for i in range(len(CORTES)) if CORTES[i] <= t)
+        fim = CORTES[k + 1] if k + 1 < len(CORTES) else T_TELA_FIM
+        u = (t - CORTES[k]) / (fim - CORTES[k])
+        nome, ay = TELA[k % len(TELA)]
         im = cheia(nome, ay)
+        if k >= len(TELA):          # 2ª passada: aproxima ao contrário pra não repetir igual
+            u = 1 - u
         z = 1 + 0.05 * u
         ww, hh = (W + 140) / z, (H + 250) / z
         x0, y0 = ((W + 140) - ww) / 2, ((H + 250) - hh) / 2
