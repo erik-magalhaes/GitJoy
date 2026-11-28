@@ -21,7 +21,7 @@ OUT = os.path.join(ROOT, "out")
 # 2ª rodada (pedido dele): dos dragões, SÓ o instante de cada um caindo no insert (todos os barulhos); das cartas,
 # nada de mostrar/virar: só pegar e pôr na caixa com o "toc".
 DRAGOES = [12.26, 12.43, 13.19, 14.23, 15.54, 15.72, 17.57, 19.09, 20.27, 20.65, 22.70, 22.86, 25.77, 26.88,
-           30.41, 30.84, 31.84, 33.78, 35.86, 36.30, 40.31, 41.08, 44.93, 46.81, 46.98]  # picos de agudo (peça batendo)
+           30.41, 30.84, 31.84, 33.78, 35.86, 36.30, 40.31, 41.08, 43.39, 44.93, 46.81, 46.98]  # picos de agudo (peça batendo); 43.39 = azul-claro (pico fraco, pedido dele)
 ANTES, DEPOIS = 0.5, 0.35  # a mão descendo + o som
 
 
