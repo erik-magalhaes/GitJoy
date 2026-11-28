@@ -5,9 +5,11 @@ fora do git) guardando o jogo na caixa. Pedido dele: cortes estratégicos para f
 Cada corte começa/termina no ponto mais quieto perto da borda escolhida (som sem estalo) + fade de 25 ms.
 
     python3 asmr.py      # out/asmr_flamecraft_final.mp4 e out/chat/asmr_flamecraft.mp4
+    python3 asmr.py --curto   # versão de ~30 s → *_curto
 """
 import os
 import subprocess as sp
+import sys
 
 import numpy as np
 import scipy.io.wavfile as w
@@ -83,6 +85,25 @@ def quieto(e, t, raio=0.25):
     return (i0 + int(np.argmin(sm[i0:i1 + 1]))) / 100
 
 
+# versão CURTA (~30 s, pedido dela: "você assistiria?"): só os barulhos mais gostosos, no ritmo
+CURTO = "--curto" in sys.argv
+if CURTO:
+    CORTES = [(1.5, 3.6, 0.15)]  # abre a caixa
+    CORTES += junta([12.26, 15.54, 22.70, 25.77, 33.78, 40.31, 43.39, 44.93, 46.81])  # 9 dragões (com o azul-claro)
+    CORTES += [
+        (52.4, 53.7, 0.08),    # carta clara
+        (56.9, 58.5, 0.08),    # roxas
+        (64.9, 66.6, 0.08),    # azuis
+        (86.4, 89.2, 0.15),    # moedas tilintando
+        (99.2, 101.3, 0.08),   # verdes
+        (157.0, 159.6, 0.15),  # organizador na caixa
+        (176.0, 178.6, 0.15),  # tapete enrolado
+        (183.0, 186.0, 0.15),  # tampas
+        (187.5, 189.6, 0.15),  # caixa fechada
+    ]
+NOME = "asmr_flamecraft_curto" if CURTO else "asmr_flamecraft"
+
+
 def main():
     os.makedirs(os.path.join(OUT, "chat"), exist_ok=True)
     e = energia()
@@ -108,14 +129,14 @@ def main():
     # os estalos das peças já batem 0 dBFS no bruto (−23 LUFS): compressão leve + limitador rápido → ≈ −18 LUFS
     # (mais alto que isso amassa o "clique" do ASMR)
     ln = "acompressor=threshold=-30dB:ratio=3:attack=0.5:release=60,volume=17dB,alimiter=limit=0.6:attack=0.3:release=30:level=false"
-    final = os.path.join(OUT, "asmr_flamecraft_final.mp4")
+    final = os.path.join(OUT, f"{NOME}_final.mp4")
     sp.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af", ln + ",aresample=48000", "-c:v", "libx264", "-crf", "17",
             "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", final],
            check=True)
     # versão para o chat (< 30 MB)
     dur = sum(b - a for a, b in cortes)
     kbps = int(28 * 8192 / dur) - 200
-    chat = os.path.join(OUT, "chat", "asmr_flamecraft.mp4")
+    chat = os.path.join(OUT, "chat", f"{NOME}.mp4")
     for p in (1, 2):
         sp.run(["ffmpeg", "-v", "error", "-y", "-i", final, "-c:v", "libx264", "-b:v", f"{kbps}k", "-preset", "slow",
                 "-pass", str(p), "-passlogfile", os.path.join(OUT, "x264"), "-pix_fmt", "yuv420p"]
