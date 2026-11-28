@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Carrossel "SE VOCÊ AMA JOGOS VORAZES..." (28/nov/2026, com o filme novo em alta). Sem nenhuma imagem/logo do filme:
+só o tema. Conceito A ARENA: fundo carvão com brasas subindo, emblema circular dourado com flecha (genérico, não é o
+tordo), cada jogo é um "DISTRITO" com a caixa iluminada como num pedestal da arena, letreiro em Cinzel dourado.
+
+Jogos (lista mandada em 27/nov): King of Tokyo (a arena), Survive the Island (sobreviver), The Resistance (a rebelião),
+Coup (o jogo da Capital), Unmatched: Robin Hood vs. Pé-Grande (o arqueiro), Mascarade (o jogo de aparências).
+Fichas do site (`comum/dados/acervo_site.json`). 8 telas 1080x1350 + stories.
+
+    /usr/bin/python3 vorazes.py       # out/vorazes/01..08.png + stories/ + previa.jpg
+"""
+import json
+import math
+import os
+import random
+import sys
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(ROOT)
+sys.path.insert(0, os.path.join(REPO, "assinatura-reels"))
+import estilo as E  # noqa: E402
+
+AC = os.path.join(REPO, "hobby-reels", "assets", "acervo")
+OUT = os.path.join(ROOT, "out", "vorazes")
+W, H = 1080, 1350
+OURO = (226, 182, 92)
+OURO2 = (255, 222, 150)
+CARVAO = (22, 20, 22)
+BRASA = (232, 96, 34)
+CREME = (244, 236, 220)
+CINZEL = os.path.join(REPO, "halloween-reels", "assets", "fonts", "Cinzel.ttf")
+SITE = json.load(open(os.path.join(REPO, "comum", "dados", "acervo_site.json")))
+
+JOGOS = [
+    ("king_of_tokyo.png", "King of Tokyo", "A ARENA", "Todo mundo contra todo mundo, e só o último monstro de pé vence."),
+    ("survive_the_island.png", "Survive The Island", "SOBREVIVER", "Leve os seus a salvo no meio do caos (e atrapalhe os outros)."),
+    ("the_resistance.png", "The Resistance", "A REBELIÃO", "Rebeldes contra um governo opressor... com espiões infiltrados."),
+    ("coup_inquisition.png", "Coup: Inquisition", "O JOGO DA CAPITAL", "Poder, blefe e manipulação pra eliminar os rivais."),
+    ("unmatched_robin_hood_vs_bigfoot.png", "Unmatched: Robin Hood vs. Bigfoot", "O ARQUEIRO",
+     "Arco e flecha num duelo 1x1. Mira certeira é tudo."),
+    ("mascarade_second_edition.png", "Mascarade (Second Edition)", "AS APARÊNCIAS",
+     "Ninguém sabe quem é quem: finja bem e conquiste o público."),
+]
+NOME_TELA = {"Coup: Inquisition": "Coup", "Unmatched: Robin Hood vs. Bigfoot": "Unmatched: Robin Hood vs. Pé-Grande",
+             "Mascarade (Second Edition)": "Mascarade", "Survive The Island": "Survive the Island"}
+
+
+def cinzel(s, peso=700):
+    f = ImageFont.truetype(CINZEL, s)
+    try:
+        f.set_variation_by_axes([peso])
+    except Exception:
+        pass
+    return f
+
+
+def fundo(h=H, seed=1):
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (W, h), CARVAO + (255,))
+    luz = Image.new("L", (W, h), 0)
+    ImageDraw.Draw(luz).ellipse((-200, h * 0.25, W + 200, h * 1.25), fill=255)
+    luz = luz.filter(ImageFilter.GaussianBlur(260))
+    img = Image.composite(Image.new("RGBA", (W, h), (70, 34, 20, 255)), img, luz)
+    br = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(br)
+    for _ in range(140):  # brasas subindo
+        x, y, r = rnd.uniform(0, W), rnd.uniform(0, h), rnd.uniform(1.5, 5)
+        a = int(rnd.uniform(80, 230) * (y / h))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=BRASA + (a,))
+    img.alpha_composite(br.filter(ImageFilter.GaussianBlur(1.2)))
+    d = ImageDraw.Draw(img)
+    for _ in range(6000):
+        d.point((rnd.uniform(0, W), rnd.uniform(0, h)), fill=(40, 36, 38))
+    return img
+
+
+def emblema(r=90):
+    """Círculo dourado duplo com uma flecha atravessando (genérico)."""
+    S = int(r * 2.4)
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = S / 2
+    d.ellipse((c - r, c - r, c + r, c + r), outline=OURO, width=int(r * 0.09))
+    d.ellipse((c - r * 0.78, c - r * 0.78, c + r * 0.78, c + r * 0.78), outline=OURO, width=int(r * 0.04))
+    a = math.radians(-35)
+    x0, y0 = c - r * 1.15 * math.cos(a), c - r * 1.15 * math.sin(a)
+    x1, y1 = c + r * 1.15 * math.cos(a), c + r * 1.15 * math.sin(a)
+    d.line((x0, y0, x1, y1), fill=OURO2, width=int(r * 0.07))
+    px, py = math.cos(a), math.sin(a)
+    qx, qy = -py, px
+    L = r * 0.28
+    d.polygon([(x1 + px * L * 0.6, y1 + py * L * 0.6), (x1 - px * L * 0.4 + qx * L * 0.5, y1 - py * L * 0.4 + qy * L * 0.5),
+               (x1 - px * L * 0.4 - qx * L * 0.5, y1 - py * L * 0.4 - qy * L * 0.5)], fill=OURO2)
+    for k in (0.0, 0.18):  # penas
+        bx, by = x0 + px * r * (0.1 + k), y0 + py * r * (0.1 + k)
+        d.line((bx, by, bx - px * L * 0.5 + qx * L * 0.5, by - py * L * 0.5 + qy * L * 0.5), fill=OURO2, width=5)
+        d.line((bx, by, bx - px * L * 0.5 - qx * L * 0.5, by - py * L * 0.5 - qy * L * 0.5), fill=OURO2, width=5)
+    return im
+
+
+def texto_ouro(txt, s, larg=1000, cor=OURO2):
+    f = cinzel(s)
+    d0 = ImageDraw.Draw(Image.new("L", (1, 1)))
+    while d0.textlength(txt.split("\n")[0], font=f) > larg and s > 20:
+        s -= 2
+        f = cinzel(s)
+    l, t, r, b = d0.multiline_textbbox((0, 0), txt, font=f, align="center", spacing=int(s * 0.15))
+    im = Image.new("RGBA", (int(r - l + 60), int(b - t + 60)), (0, 0, 0, 0))
+    gl = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl).multiline_text((30 - l, 30 - t), txt, font=f, fill=BRASA + (160,), align="center",
+                                      spacing=int(s * 0.15))
+    im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(12)))
+    ImageDraw.Draw(im).multiline_text((30 - l, 30 - t), txt, font=f, fill=cor, align="center", spacing=int(s * 0.15),
+                                      stroke_width=2, stroke_fill=(90, 50, 20))
+    return im
+
+
+def centro(img, im, cx, cy):
+    img.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
+
+
+def pedestal(img, caixa, cx, cy, h=520):
+    """Caixa iluminada de cima (facho) sobre um pedestal de pedra."""
+    luz = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(luz).polygon([(cx - 70, 0), (cx + 70, 0), (cx + 330, cy + h * 0.6), (cx - 330, cy + h * 0.6)],
+                                fill=(255, 220, 160, 50))
+    img.alpha_composite(luz.filter(ImageFilter.GaussianBlur(30)))
+    d = ImageDraw.Draw(img)
+    py = cy + h * 0.47
+    d.ellipse((cx - 300, py - 40, cx + 300, py + 50), fill=(60, 52, 50))
+    d.ellipse((cx - 300, py - 55, cx + 300, py + 30), fill=(96, 86, 80), outline=OURO, width=4)
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(gl).ellipse((cx - 330, cy - h * 0.55, cx + 330, cy + h * 0.55), fill=BRASA + (70,))
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(70)))
+    cxim = E.jogo(caixa, h, int(h * 1.1))
+    centro(img, cxim, cx, cy)
+
+
+def tela_jogo(k):
+    arq, chave, tema, frase = JOGOS[k]
+    img = fundo(seed=k + 3)
+    centro(img, texto_ouro(f"DISTRITO {k + 1:02d}", 40, cor=OURO), W / 2, 95)
+    centro(img, texto_ouro(tema, 92, larg=980), W / 2, 200)
+    pedestal(img, os.path.join(AC, arq), W / 2, 600, 480)
+    nome = NOME_TELA.get(chave, chave)
+    d = ImageDraw.Draw(img)
+    f = E.lilita(64)
+    while d.textlength(nome, font=f) > 980:
+        f = E.lilita(f.size - 2)
+    d.text((W / 2, 945), nome, font=f, fill=CREME, anchor="mm", stroke_width=4, stroke_fill=(40, 20, 10))
+    tx = E.texto(frase, 38, CREME, 700, larg_max=900)
+    centro(img, tx, W / 2, 1040)
+    s = SITE[chave]
+    a_, b_ = s['jogadores'].split('–')
+    jog = f"{a_} jogadores" if a_ == b_ else f"{a_} a {b_} jogadores"
+    ficha = f"{jog}  ·  {s['tempo'].replace('min', ' min')}"
+    pl = E.pilula(ficha, 34, OURO, (40, 20, 10), fonte_titulo=True)
+    centro(img, pl, W / 2, 1165)
+    centro(img, E.logo(150), W - 110, H - 75)
+    return img.convert("RGB")
+
+
+def capa():
+    img = fundo(seed=1)
+    centro(img, emblema(80), W / 2, 150)
+    centro(img, texto_ouro("SE VOCÊ AMA\nJOGOS VORAZES...", 84), W / 2, 365)
+    lq = E.leque([os.path.join(AC, j[0]) for j in JOGOS], 330, passo=0.55)
+    if lq.width > W - 40:
+        lq = lq.resize((W - 40, int(lq.height * (W - 40) / lq.width)), Image.LANCZOS)
+    gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(gl).ellipse((60, 600, W - 60, 1100), fill=BRASA + (60,))
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(80)))
+    centro(img, lq, W / 2, 830)
+    centro(img, texto_ouro("...VAI CURTIR ESSES\nJOGOS DE TABULEIRO", 58, cor=OURO), W / 2, 1180)
+    pl = E.pilula("ARRASTA PRO LADO", 30, OURO, (40, 20, 10), fonte_titulo=True)
+    centro(img, pl, W / 2, 1290)
+    return img.convert("RGB")
+
+
+def final():
+    img = fundo(seed=9)
+    centro(img, emblema(70), W / 2, 150)
+    centro(img, texto_ouro("QUE COMECEM\nOS JOGOS!", 104), W / 2, 380)
+    tx = E.texto("Todos esses estão no acervo da Sua Vez.\nAluga e chama a galera pra arena!", 40, CREME, 800,
+                 larg_max=940)
+    centro(img, tx, W / 2, 600)
+    for i, txt in enumerate(("Retire em Mauá ou receba em casa", "Reserve pelo link na bio")):
+        pl = E.pilula(txt, 40, OURO if i else CREME, (40, 20, 10), fonte_titulo=True)
+        centro(img, pl, W / 2, 740 + i * 100)
+    centro(img, texto_ouro("Comenta: qual distrito você seria?", 44, cor=OURO), W / 2, 1000)
+    centro(img, E.logo(260), W / 2, 1180)
+    return img.convert("RGB")
+
+
+def story_de(tela, ultima=False):
+    st = fundo(1920, seed=21)
+    st.alpha_composite(tela.convert("RGBA"), (0, 285))
+    if ultima:
+        pl = E.pilula("reserve aqui:", 40, OURO, (40, 20, 10), fonte_titulo=True)
+        centro(st, pl, W / 2, 1700)
+    return st.convert("RGB")
+
+
+def main():
+    os.makedirs(os.path.join(OUT, "stories"), exist_ok=True)
+    telas = [capa()] + [tela_jogo(k) for k in range(len(JOGOS))] + [final()]
+    for i, t in enumerate(telas, 1):
+        t.save(os.path.join(OUT, f"{i:02d}.png"))
+        story_de(t, i == len(telas)).save(os.path.join(OUT, "stories", f"story_{i:02d}.png"))
+    sh = Image.new("RGB", (4 * 400, 2 * 500), "white")
+    for i, t in enumerate(telas):
+        sh.paste(t.resize((400, 500)), ((i % 4) * 400, (i // 4) * 500))
+    sh.save(os.path.join(OUT, "previa.jpg"), quality=85)
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()
