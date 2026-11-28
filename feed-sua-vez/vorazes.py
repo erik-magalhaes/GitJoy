@@ -122,6 +122,17 @@ def fundo(h=H, seed=1):
     return img
 
 
+def tordo(w, forca=1.0):
+    """Logo do tordo em chamas (imagem que ele mandou, fundo preto): o preto vira transparente (modo 'tela')."""
+    im = Image.open(os.path.join(ROOT, "assets", "vorazes", "tordo.jpg")).convert("RGB").crop((150, 0, 660, 381))
+    im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
+    a = im.convert("L").point(lambda v: min(255, int(max(0, v - 12) * 1.6 * forca)))
+    a = a.filter(ImageFilter.GaussianBlur(0.6))
+    out = im.convert("RGBA")
+    out.putalpha(a)
+    return out
+
+
 def emblema(r=90):
     """Broche dourado redondo com um pássaro em voo (desenho próprio, não é o logo do filme)."""
     k = 3
@@ -199,6 +210,7 @@ def tela_jogo(k):
     centro(img, texto_ouro(pers, 92, larg=980), W / 2, 180)
     pl = E.pilula(tema, 36, (150, 30, 24), CREME, fonte_titulo=True)
     centro(img, pl, W / 2, 285)
+    centro(img, tordo(900, 0.35), W / 2, 600)
     pedestal(img, os.path.join(AC, arq), W / 2, 620, 450)
     nome = NOME_TELA.get(chave, chave)
     d = ImageDraw.Draw(img)
@@ -220,15 +232,15 @@ def tela_jogo(k):
 
 def capa():
     img = fundo(seed=1)
-    centro(img, emblema(105), W / 2, 150)
-    centro(img, texto_ouro("SE VOCÊ AMA\nJOGOS VORAZES...", 84), W / 2, 365)
+    centro(img, tordo(560), W / 2, 215)
+    centro(img, texto_ouro("SE VOCÊ AMA\nJOGOS VORAZES...", 84), W / 2, 500)
     lq = E.leque([os.path.join(AC, j[0]) for j in JOGOS], 330, passo=0.55)
     if lq.width > W - 40:
         lq = lq.resize((W - 40, int(lq.height * (W - 40) / lq.width)), Image.LANCZOS)
     gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(gl).ellipse((60, 600, W - 60, 1100), fill=BRASA + (60,))
     img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(80)))
-    centro(img, lq, W / 2, 830)
+    centro(img, lq, W / 2, 880)
     centro(img, texto_ouro("...VAI CURTIR ESSES\nJOGOS DE TABULEIRO", 58, cor=OURO), W / 2, 1180)
     pl = E.pilula("ARRASTA PRO LADO", 30, OURO, (40, 20, 10), fonte_titulo=True)
     centro(img, pl, W / 2, 1290)
@@ -237,18 +249,18 @@ def capa():
 
 def final():
     img = fundo(seed=9)
-    centro(img, emblema(70), W / 2, 150)
-    centro(img, texto_ouro("QUE COMECEM\nOS JOGOS!", 104), W / 2, 380)
+    centro(img, tordo(440), W / 2, 175)
+    centro(img, texto_ouro("QUE COMECEM\nOS JOGOS!", 104), W / 2, 450)
     tx = E.texto("Todos esses estão no acervo da Sua Vez.\nAluga e chama a galera pra arena!", 40, CREME, 800,
                  larg_max=940)
-    centro(img, tx, W / 2, 600)
+    centro(img, tx, W / 2, 650)
     for i, txt in enumerate(("Retire em Mauá ou receba em casa", "Reserve pelo link na bio")):
         pl = E.pilula(txt, 40, OURO if i else CREME, (40, 20, 10), fonte_titulo=True)
-        centro(img, pl, W / 2, 740 + i * 100)
-    centro(img, texto_ouro("Comenta: de qual time você é?", 44, cor=OURO), W / 2, 980)
+        centro(img, pl, W / 2, 775 + i * 92)
+    centro(img, texto_ouro("Comenta: de qual time você é?", 44, cor=OURO), W / 2, 1000)
     tx2 = E.texto("E que a sorte esteja sempre a seu favor.", 34, CREME, 700, larg_max=900)
-    centro(img, tx2, W / 2, 1060)
-    centro(img, E.logo(260), W / 2, 1180)
+    centro(img, tx2, W / 2, 1075)
+    centro(img, E.logo(230), W / 2, 1210)
     return img.convert("RGB")
 
 
