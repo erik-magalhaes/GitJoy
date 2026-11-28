@@ -12,6 +12,8 @@ import subprocess as sp
 import numpy as np
 import scipy.io.wavfile as w
 
+ZOOM = 1.18          # pedido dele: "um pouco mais perto" da caixa
+CENTRO = (520, 1000)  # a caixa fica um pouco à esquerda e abaixo do meio do quadro
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BRUTO = os.path.join(ROOT, "brutos", "asmr.mp4")
 OUT = os.path.join(ROOT, "out")
@@ -37,6 +39,13 @@ CORTES = [  # (início, fim) no bruto
     (180.8, 186.0),  # tampas
     (187.5, 191.0),  # caixa fechada
 ]
+
+
+def zoom():
+    w, h = round(1080 / ZOOM / 2) * 2, round(1920 / ZOOM / 2) * 2
+    x = min(max(0, CENTRO[0] - w // 2), 1080 - w)
+    y = min(max(0, CENTRO[1] - h // 2), 1920 - h)
+    return f"crop={w}:{h}:{x}:{y},scale=1080:1920:flags=lanczos,setsar=1"
 
 
 def energia():
@@ -67,7 +76,7 @@ def main():
             d = b - a
             c = os.path.join(OUT, f"corte_{k:02d}.mkv")
             sp.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", BRUTO, "-t", f"{d:.3f}",
-                    "-af", f"afade=t=in:d=0.025,afade=t=out:st={d - 0.025:.3f}:d=0.025", "-c:v", "libx264", "-crf", "14",
+                    "-vf", zoom(), "-af", f"afade=t=in:d=0.025,afade=t=out:st={d - 0.025:.3f}:d=0.025", "-c:v", "libx264", "-crf", "14",
                     "-preset", "fast", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "pcm_s16le", "-ar", "48000", c],
                    check=True)
             f.write(f"file '{c}'\n")
