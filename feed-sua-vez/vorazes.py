@@ -56,48 +56,97 @@ def cinzel(s, peso=700):
     return f
 
 
-def fundo(h=H, seed=1):
+def pinheiros(img, h, y_base, alt, cor, seed, n=14):
     rnd = random.Random(seed)
-    img = Image.new("RGBA", (W, h), CARVAO + (255,))
-    luz = Image.new("L", (W, h), 0)
-    ImageDraw.Draw(luz).ellipse((-200, h * 0.25, W + 200, h * 1.25), fill=255)
-    luz = luz.filter(ImageFilter.GaussianBlur(260))
-    img = Image.composite(Image.new("RGBA", (W, h), (70, 34, 20, 255)), img, luz)
+    d = ImageDraw.Draw(img)
+    x = -60
+    while x < W + 60:
+        a = alt * rnd.uniform(0.6, 1.15)
+        w = a * rnd.uniform(0.28, 0.38)
+        yb = y_base + rnd.uniform(-20, 20)
+        for k in range(6):  # camadas de galhos
+            yy = yb - a * k / 6
+            ww = w * (1 - k / 6.5)
+            d.polygon([(x - ww, yy), (x + ww, yy), (x, yy - a / 4)], fill=cor)
+        d.rectangle((x - w * 0.06, yb, x + w * 0.06, h), fill=cor)
+        x += W / n * rnd.uniform(0.6, 1.3)
+
+
+def fundo(h=H, seed=1):
+    """A ARENA: céu escuro, floresta em 3 camadas com névoa, cúpula de força hexagonal e fogo subindo do chão."""
+    rnd = random.Random(seed)
+    img = Image.new("RGBA", (W, h), (16, 18, 22, 255))
+    g = Image.new("L", (1, h))
+    for y in range(h):
+        g.putpixel((0, y), int(255 * (y / h) ** 1.6))
+    img = Image.composite(Image.new("RGBA", (W, h), (52, 30, 24, 255)), img, g.resize((W, h)))
+    # cúpula de força: hexágonos finos
+    hexa = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(hexa)
+    r = 46
+    for j in range(-1, int(h / (r * 1.5)) + 2):
+        for i in range(-1, int(W / (r * 1.732)) + 2):
+            cx = i * r * 1.732 + (r * 0.866 if j % 2 else 0)
+            cy = j * r * 1.5
+            pts = [(cx + r * math.cos(math.radians(60 * k + 30)), cy + r * math.sin(math.radians(60 * k + 30)))
+                   for k in range(6)]
+            hd.line(pts + [pts[0]], fill=(140, 190, 210, int(34 * max(0, 1 - cy / (h * 0.75)))), width=2)
+    img.alpha_composite(hexa)
+    pinheiros(img, h, h * 0.62, h * 0.32, (30, 34, 34), seed)
+    nev = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+    ImageDraw.Draw(nev).rectangle((0, h * 0.55, W, h * 0.7), fill=(120, 110, 100, 60))
+    img.alpha_composite(nev.filter(ImageFilter.GaussianBlur(40)))
+    pinheiros(img, h, h * 0.74, h * 0.42, (18, 20, 20), seed + 1, 10)
+    pinheiros(img, h, h * 0.9, h * 0.55, (8, 9, 10), seed + 2, 7)
+    # fogo no pé da tela
+    fogo = Image.new("RGBA", (W, h), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(fogo)
+    for _ in range(70):
+        x = rnd.uniform(-40, W + 40)
+        a_ = rnd.uniform(80, 260)
+        w = rnd.uniform(30, 70)
+        c = rnd.choice([(232, 96, 34), (250, 150, 40), (200, 50, 20)])
+        fd.polygon([(x - w, h + 10), (x + w, h + 10), (x + rnd.uniform(-20, 20), h - a_)], fill=c + (150,))
+    img.alpha_composite(fogo.filter(ImageFilter.GaussianBlur(14)))
     br = Image.new("RGBA", (W, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(br)
-    for _ in range(140):  # brasas subindo
-        x, y, r = rnd.uniform(0, W), rnd.uniform(0, h), rnd.uniform(1.5, 5)
-        a = int(rnd.uniform(80, 230) * (y / h))
-        d.ellipse((x - r, y - r, x + r, y + r), fill=BRASA + (a,))
+    for _ in range(170):  # brasas subindo
+        x, y, rr = rnd.uniform(0, W), rnd.uniform(0, h), rnd.uniform(1.5, 5)
+        al = int(rnd.uniform(80, 240) * (y / h) ** 0.7)
+        d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=BRASA + (al,))
     img.alpha_composite(br.filter(ImageFilter.GaussianBlur(1.2)))
-    d = ImageDraw.Draw(img)
-    for _ in range(6000):
-        d.point((rnd.uniform(0, W), rnd.uniform(0, h)), fill=(40, 36, 38))
     return img
 
 
 def emblema(r=90):
-    """Círculo dourado duplo com uma flecha atravessando (genérico)."""
-    S = int(r * 2.4)
+    """Broche dourado redondo com um pássaro em voo (desenho próprio, não é o logo do filme)."""
+    k = 3
+    R = r * k
+    S = int(R * 2.5)
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     c = S / 2
-    d.ellipse((c - r, c - r, c + r, c + r), outline=OURO, width=int(r * 0.09))
-    d.ellipse((c - r * 0.78, c - r * 0.78, c + r * 0.78, c + r * 0.78), outline=OURO, width=int(r * 0.04))
-    a = math.radians(-35)
-    x0, y0 = c - r * 1.15 * math.cos(a), c - r * 1.15 * math.sin(a)
-    x1, y1 = c + r * 1.15 * math.cos(a), c + r * 1.15 * math.sin(a)
-    d.line((x0, y0, x1, y1), fill=OURO2, width=int(r * 0.07))
-    px, py = math.cos(a), math.sin(a)
-    qx, qy = -py, px
-    L = r * 0.28
-    d.polygon([(x1 + px * L * 0.6, y1 + py * L * 0.6), (x1 - px * L * 0.4 + qx * L * 0.5, y1 - py * L * 0.4 + qy * L * 0.5),
-               (x1 - px * L * 0.4 - qx * L * 0.5, y1 - py * L * 0.4 - qy * L * 0.5)], fill=OURO2)
-    for k in (0.0, 0.18):  # penas
-        bx, by = x0 + px * r * (0.1 + k), y0 + py * r * (0.1 + k)
-        d.line((bx, by, bx - px * L * 0.5 + qx * L * 0.5, by - py * L * 0.5 + qy * L * 0.5), fill=OURO2, width=5)
-        d.line((bx, by, bx - px * L * 0.5 - qx * L * 0.5, by - py * L * 0.5 - qy * L * 0.5), fill=OURO2, width=5)
-    return im
+    d.ellipse((c - R, c - R, c + R, c + R), outline=OURO, width=int(R * 0.1))
+    d.ellipse((c - R * 0.8, c - R * 0.8, c + R * 0.8, c + R * 0.8), outline=OURO, width=int(R * 0.035))
+    # pássaro em voo: corpo, asas abertas para cima, cauda bifurcada
+    u = R * 0.62
+    corpo = [(c - u * 0.55, c + u * 0.05), (c - u * 0.2, c - u * 0.08), (c + u * 0.3, c - u * 0.02),
+             (c + u * 0.55, c + u * 0.08), (c + u * 0.3, c + u * 0.16), (c - u * 0.25, c + u * 0.16)]
+    d.polygon(corpo, fill=OURO2)
+    for lado in (-1, 1):
+        asa = [(c - u * 0.05, c - u * 0.02), (c + lado * u * 0.25 - u * 0.1, c - u * 0.75),
+               (c + lado * u * 0.65 - u * 0.05, c - u * 0.95), (c + lado * u * 0.45, c - u * 0.55),
+               (c + lado * u * 0.2 + u * 0.1, c - u * 0.05)]
+        d.polygon(asa, fill=OURO2)
+    d.polygon([(c - u * 0.5, c + u * 0.05), (c - u * 1.0, c - u * 0.12), (c - u * 0.78, c + u * 0.1),
+               (c - u * 1.0, c + u * 0.32), (c - u * 0.5, c + u * 0.14)], fill=OURO2)
+    d.polygon([(c + u * 0.55, c + u * 0.04), (c + u * 0.78, c + u * 0.1), (c + u * 0.55, c + u * 0.13)], fill=OURO)
+    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    sh.putalpha(im.getchannel("A").filter(ImageFilter.GaussianBlur(R * 0.08)))
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.alpha_composite(Image.composite(Image.new("RGBA", im.size, BRASA + (200,)), sh, sh.getchannel("A")))
+    out.alpha_composite(im)
+    return out.resize((S // k, S // k), Image.LANCZOS)
 
 
 def texto_ouro(txt, s, larg=1000, cor=OURO2):
@@ -129,8 +178,9 @@ def pedestal(img, caixa, cx, cy, h=520):
     img.alpha_composite(luz.filter(ImageFilter.GaussianBlur(30)))
     d = ImageDraw.Draw(img)
     py = cy + h * 0.47
-    d.ellipse((cx - 300, py - 40, cx + 300, py + 50), fill=(60, 52, 50))
-    d.ellipse((cx - 300, py - 55, cx + 300, py + 30), fill=(96, 86, 80), outline=OURO, width=4)
+    d.ellipse((cx - 310, py - 30, cx + 310, py + 60), fill=(40, 44, 48))
+    d.ellipse((cx - 300, py - 55, cx + 300, py + 35), fill=(150, 156, 160), outline=(210, 216, 220), width=4)
+    d.ellipse((cx - 230, py - 38, cx + 230, py + 18), outline=(100, 106, 110), width=3)
     gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(gl).ellipse((cx - 330, cy - h * 0.55, cx + 330, cy + h * 0.55), fill=BRASA + (70,))
     img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(70)))
@@ -141,7 +191,7 @@ def pedestal(img, caixa, cx, cy, h=520):
 def tela_jogo(k):
     arq, chave, tema, frase = JOGOS[k]
     img = fundo(seed=k + 3)
-    centro(img, texto_ouro(f"DISTRITO {k + 1:02d}", 40, cor=OURO), W / 2, 95)
+    centro(img, texto_ouro(f"TRIBUTO DO DISTRITO {k + 1}", 38, cor=OURO), W / 2, 95)
     centro(img, texto_ouro(tema, 92, larg=980), W / 2, 200)
     pedestal(img, os.path.join(AC, arq), W / 2, 600, 480)
     nome = NOME_TELA.get(chave, chave)
@@ -164,7 +214,7 @@ def tela_jogo(k):
 
 def capa():
     img = fundo(seed=1)
-    centro(img, emblema(80), W / 2, 150)
+    centro(img, emblema(105), W / 2, 150)
     centro(img, texto_ouro("SE VOCÊ AMA\nJOGOS VORAZES...", 84), W / 2, 365)
     lq = E.leque([os.path.join(AC, j[0]) for j in JOGOS], 330, passo=0.55)
     if lq.width > W - 40:
@@ -189,7 +239,9 @@ def final():
     for i, txt in enumerate(("Retire em Mauá ou receba em casa", "Reserve pelo link na bio")):
         pl = E.pilula(txt, 40, OURO if i else CREME, (40, 20, 10), fonte_titulo=True)
         centro(img, pl, W / 2, 740 + i * 100)
-    centro(img, texto_ouro("Comenta: qual distrito você seria?", 44, cor=OURO), W / 2, 1000)
+    centro(img, texto_ouro("Comenta: qual distrito você seria?", 44, cor=OURO), W / 2, 980)
+    tx2 = E.texto("E que a sorte esteja sempre a seu favor.", 34, CREME, 700, larg_max=900)
+    centro(img, tx2, W / 2, 1060)
     centro(img, E.logo(260), W / 2, 1180)
     return img.convert("RGB")
 
