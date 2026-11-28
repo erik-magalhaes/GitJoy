@@ -18,26 +18,44 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 BRUTO = os.path.join(ROOT, "brutos", "asmr.mp4")
 OUT = os.path.join(ROOT, "out")
 
-CORTES = [  # (início, fim) no bruto
-    (1.5, 5.0),      # abre a caixa
-    (12.2, 14.8),    # primeiros dragõezinhos no insert
-    (29.5, 31.4),    # mão cheia de peças
-    (46.3, 48.0),    # insert das peças completo
-    (49.5, 51.6),    # cartas
-    (54.6, 56.8),    # cartas roxas
-    (60.9, 63.6),    # cartas azuis
-    (72.0, 75.5),    # moedas saindo do saquinho
-    (84.8, 89.2),    # moedas caindo no compartimento
-    (97.2, 99.8),    # cartas verdes no lugar
-    (119.0, 121.8),  # cartas de loja
-    (127.6, 131.6),  # organizador de plástico
-    (136.8, 140.2),  # peças no organizador
-    (144.0, 148.0),
-    (157.0, 159.6),  # organizador na caixa
-    (161.0, 166.0),  # tapete de neoprene
-    (175.5, 179.0),  # tapete enrolado
-    (180.8, 186.0),  # tampas
-    (187.5, 191.0),  # caixa fechada
+# 2ª rodada (pedido dele): dos dragões, SÓ o instante de cada um caindo no insert (todos os barulhos); das cartas,
+# nada de mostrar/virar: só pegar e pôr na caixa com o "toc".
+DRAGOES = [12.26, 12.43, 13.19, 14.23, 15.54, 15.72, 17.57, 19.09, 20.27, 20.65, 22.70, 22.86, 25.77, 26.88,
+           30.41, 30.84, 31.84, 33.78, 35.86, 36.30, 40.31, 41.08, 44.93, 46.81, 46.98]  # picos de agudo (peça batendo)
+ANTES, DEPOIS = 0.5, 0.35  # a mão descendo + o som
+
+
+def junta(ts):
+    out = []
+    for t in ts:
+        a, b = t - ANTES, t + DEPOIS
+        if out and a - out[-1][1] < 0.3:
+            out[-1] = (out[-1][0], b, 0.06)
+        else:
+            out.append((a, b, 0.06))
+    return out
+
+
+CORTES = [(1.5, 5.0, 0.25)]           # abre a caixa
+CORTES += junta(DRAGOES)               # dragõezinhos caindo no insert
+CORTES += [  # (início, fim, raio para achar o ponto quieto)
+    (52.4, 53.7, 0.08),    # carta clara no lugar
+    (56.9, 58.5, 0.08),    # cartas roxas
+    (59.3, 60.45, 0.08),   # cartas amarelas
+    (64.9, 66.6, 0.08),    # cartas azuis
+    (84.8, 89.2, 0.25),    # moedas caindo no compartimento
+    (99.2, 101.3, 0.08),   # cartas verdes
+    (109.6, 110.7, 0.08),  # cartas de loja
+    (115.0, 116.1, 0.08),
+    (119.9, 120.9, 0.08),  # cartas lilás
+    (125.8, 127.0, 0.08),
+    (127.6, 131.6, 0.25),  # organizador de plástico
+    (136.8, 140.2, 0.25),  # peças no organizador
+    (157.0, 159.6, 0.25),  # organizador na caixa
+    (161.0, 166.0, 0.25),  # tapete de neoprene
+    (175.5, 179.0, 0.25),  # tapete enrolado
+    (182.0, 186.0, 0.25),  # tampas
+    (187.5, 191.0, 0.25),  # caixa fechada
 ]
 
 
@@ -68,7 +86,7 @@ def quieto(e, t, raio=0.25):
 def main():
     os.makedirs(os.path.join(OUT, "chat"), exist_ok=True)
     e = energia()
-    cortes = [(quieto(e, a), quieto(e, b)) for a, b in CORTES]
+    cortes = [(quieto(e, a, r), quieto(e, b, r)) for a, b, r in CORTES]
     print("duração", round(sum(b - a for a, b in cortes), 1), "s")
     lista = os.path.join(OUT, "cortes.txt")
     with open(lista, "w") as f:
