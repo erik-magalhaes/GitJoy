@@ -404,13 +404,15 @@ def imprimir():
 GRADE_FOTOS = [("patio", 0.4), ("bebidas", 0.5), ("boop", 0.4), ("croissant", 0.5), ("flamecraft", 0.5),
                ("cartas", 0.5), ("lanche", 0.5), ("seasalt", 0.5), ("parede", 0.4), ("monkey", 0.4), ("cidade", 0.5),
                ("bolo", 0.5)]
-BEAT = 60 / 92
-T_GRADE_FIM = 12 * 0.19 + 0.6
+# batida da música da referência de Natal (medida: 1ª batida 0,48 s, período 0,4644 s = 129 bpm)
+BEAT0, BEAT = 0.48, 0.4644
+T_GRADE_FIM = BEAT0 + 6 * BEAT          # 12 quadradinhos em meias batidas → cortes em tela cheia
+T_TILE = [BEAT0 + k * BEAT / 2 for k in range(12)]
 TELA = [("patio", 0.4), ("bebidas", 0.5), ("cartas", 0.5), ("croissant", 0.5), ("boop", 0.4), ("lanche", 0.5),
-        ("flamecraft", 0.5), ("parede", 0.4), ("seasalt", 0.5), ("monkey", 0.4)]
+        ("flamecraft", 0.5), ("parede", 0.4), ("seasalt", 0.5), ("monkey", 0.4), ("bolo", 0.5), ("cidade", 0.5)]
 PASSO = BEAT
 T_TELA_FIM = T_GRADE_FIM + len(TELA) * PASSO
-DUR_G = T_TELA_FIM + 5.2
+DUR_G = 14.6
 
 
 @lru_cache(None)
@@ -493,7 +495,7 @@ def quadro_grade(t, modo="reels"):
             c, l = idx % cols, idx // cols
             x, y = m + c * (tw + m), m + l * (th + m)
             d.rectangle((x - 2, y - 2, x + tw + 1, y + th + 1), outline=(120, 20, 24), width=3)
-            if t >= 0.15 + k * 0.19:
+            if t >= T_TILE[k]:
                 nome, ay = GRADE_FOTOS[idx]
                 img.alpha_composite(tile(nome, ay, tw, th), (x, y))
         K.escurece(img, 640, 1180, 200)
@@ -517,9 +519,7 @@ def quadro_grade(t, modo="reels"):
 
 
 def audio_grade(nome):
-    ev = [(0.15 + k * 0.19, S.tic(k % 2 == 0), 0.25) for k in range(12)]
-    ev += [(T_GRADE_FIM + k * PASSO, S.obturador(), 0.18) for k in range(len(TELA))]
-    ev += [(T_TELA_FIM, S.sino(), 0.5)]
+    ev = []   # sem efeitos: a música é a da trend (ele põe/ou entra a da referência)
     return ev, S.musica_cafe(DUR_G + 0.5)
 
 
