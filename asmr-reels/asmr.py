@@ -14,6 +14,7 @@ import sys
 import numpy as np
 import scipy.io.wavfile as w
 
+CAPA = 1.5           # segundos da capa parada no começo
 ZOOM = 1.18          # pedido dele: "um pouco mais perto" da caixa
 CENTRO = (520, 1000)  # a caixa fica um pouco à esquerda e abaixo do meio do quadro
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -110,7 +111,16 @@ def main():
     cortes = [(quieto(e, a, r), quieto(e, b, r)) for a, b, r in CORTES]
     print("duração", round(sum(b - a for a, b in cortes), 1), "s")
     lista = os.path.join(OUT, "cortes.txt")
+    # abertura: 1,5 s da capa parada (capa.py), sem som (pedido dela: "pra entender o que tá acontecendo")
+    import capa
+    png = os.path.join(OUT, "capa_asmr.png")
+    capa.capa().save(png)
+    abre = os.path.join(OUT, "corte_capa.mkv")
+    sp.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "30", "-t", str(CAPA), "-i", png,
+            "-f", "lavfi", "-t", str(CAPA), "-i", "anullsrc=r=48000:cl=stereo", "-c:v", "libx264", "-crf", "14",
+            "-preset", "fast", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "pcm_s16le", "-shortest", abre], check=True)
     with open(lista, "w") as f:
+        f.write(f"file '{abre}'\n")
         for k, (a, b) in enumerate(cortes):  # um corte por vez (os 19 juntos num filtro estouram a memória)
             d = b - a
             c = os.path.join(OUT, f"corte_{k:02d}.mkv")
