@@ -58,6 +58,14 @@ tudo antes de começar um vídeo novo: aqui está o que funcionou, o que não fu
 
 - **Sua Vez – Locação de Jogos de Tabuleiro**, Mauá e ABC (SP). Site: https://suavez.acervodejogos.com.br/
   (o logo veio de lá: `*/assets/logo_suavez.png`). Instagram: **@suavez_bg**.
+- **SITE NOVO NA REJOY (29/nov): https://suavez.rejoy.com.br/** — página do jogo `/boardgame/<slug>` (slug do nome,
+  ex. `wonderland-s-war`, `dead-by-daylight-the-board-game`), dá pra ler com curl: "Jogadores", "Duração", "Idade
+  recomendada" e "Alugar este jogo 7 dias R$ X / 5 dias R$ Y". **Os preços MUDARAM:** Família 5 dias R$ 24,99 (7 dias
+  R$ 29,99), Estratégico R$ 39,99 (44,99), Deluxe R$ 54,99 (59,99). Sempre conferir na página antes de pôr preço em peça.
+  Dead by Daylight: The Board Game (Galápagos 2023) está no acervo: 3–5 jogadores, 60 min, 18+.
+  Peças de 29/nov: carrossel PROVADOR "prova antes de comprar" (`feed-sua-vez/provador.py`, preço de loja = loja oficial
+  Galápagos; Compara Jogos agora bloqueia com Cloudflare), imagem do lembrete no WhatsApp com a premiação
+  (`becas-reels/whats_premio.py`) e Stories da caixinha Santorini/DbD (`gravados-reels/stories_caixinha.py`, sem som).
 - **MUDOU (26/nov/2026): site novo, SEM o prazo progressivo (3/5/7 jogos = 7/10/15 dias acabou).** Agora a pessoa
   escolhe **5 dias (preço menor) ou 7 dias (um pouco mais caro)**. NÃO usar mais "3 jogos = 7 dias" nas peças novas;
   ele prefere não pôr essa informação na imagem. O que está abaixo sobre o prazo progressivo é histórico.
