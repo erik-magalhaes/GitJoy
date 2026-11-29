@@ -15,8 +15,27 @@ W, H, G = 1200, 1500, 18
 FUNDO = (250, 246, 239)
 
 
+def trata_estante(im):
+    """A foto da estante veio estourada (parede e caixas claras): segura as altas luzes no L do Lab, baixa um pouco a
+    exposição e devolve um pouco de cor."""
+    import cv2
+    import numpy as np
+    lab = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2LAB).astype(np.float32)
+    L = lab[..., 0] / 255
+    joelho = 0.55
+    alto = L > joelho
+    L[alto] = joelho + (1 - joelho) * np.tanh((L[alto] - joelho) / (1 - joelho) * 1.0) * 0.82
+    L = L ** 1.12
+    lab[..., 0] = np.clip(L * 255, 0, 255)
+    lab[..., 1:] = 128 + (lab[..., 1:] - 128) * 1.12
+    out = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
+    return Image.fromarray(out)
+
+
 def foto(nome, w, h, centro=(0.5, 0.5), espelha=False):
     im = ImageOps.exif_transpose(Image.open(B(nome))).convert("RGB")
+    if nome == "estante.jpg":
+        im = trata_estante(im)
     if espelha:  # selfie sai espelhada (a placa do Beca's fica ao contrário)
         im = ImageOps.mirror(im)
     im = ImageOps.fit(im, (w, h), Image.LANCZOS, centering=centro)
