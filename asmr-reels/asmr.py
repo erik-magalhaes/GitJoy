@@ -105,6 +105,42 @@ if CURTO:
 NOME = "asmr_flamecraft_curto" if CURTO else "asmr_flamecraft"
 
 
+def disfarca_pele(ent, sai, W=1080, H=1920):
+    """Passa cada quadro pelo filtro de pele (pele.py: alergia na mão); a capa parada (1º 1,5 s) fica como está."""
+    from multiprocessing import Pool
+    import pele
+    dec = sp.Popen(["ffmpeg", "-v", "error", "-i", ent, "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=sp.PIPE)
+    enc = sp.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "30",
+                    "-i", "-", "-i", ent, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "14", "-preset", "fast",
+                    "-pix_fmt", "yuv420p", "-c:a", "copy", sai], stdin=sp.PIPE)
+    n_capa = int(CAPA * 30)
+
+    def quadros():
+        k = 0
+        while True:
+            b = dec.stdout.read(W * H * 3)
+            if len(b) < W * H * 3:
+                return
+            yield k, b
+            k += 1
+
+    with Pool(3) as pool:
+        for b in pool.imap(_pele_quadro, ((k, b, n_capa, W, H) for k, b in quadros()), chunksize=4):
+            enc.stdin.write(b)
+    enc.stdin.close()
+    enc.wait()
+    dec.wait()
+
+
+def _pele_quadro(arg):
+    import numpy as np
+    import pele
+    k, b, n_capa, W, H = arg
+    if k < n_capa:
+        return b
+    return pele.filtra(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()).tobytes()
+
+
 def main():
     os.makedirs(os.path.join(OUT, "chat"), exist_ok=True)
     e = energia()
@@ -130,7 +166,9 @@ def main():
                    check=True)
             f.write(f"file '{c}'\n")
     tmp = os.path.join(OUT, "asmr_tmp.mkv")
-    sp.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lista, "-c", "copy", tmp], check=True)
+    junto = os.path.join(OUT, "asmr_junto.mkv")
+    sp.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lista, "-c", "copy", junto], check=True)
+    disfarca_pele(junto, tmp)
     # loudness (−15,5 LUFS, pico −2)
     r = sp.run(["ffmpeg", "-hide_banner", "-i", tmp, "-af", "loudnorm=I=-15.5:TP=-2:LRA=11:print_format=json",
                 "-f", "null", "-"], capture_output=True, text=True).stderr
@@ -145,7 +183,7 @@ def main():
            check=True)
     # versão para o chat (< 30 MB)
     dur = sum(b - a for a, b in cortes)
-    kbps = int(28 * 8192 / dur) - 200
+    kbps = int(27 * 8192 / (dur + CAPA)) - 200
     chat = os.path.join(OUT, "chat", f"{NOME}.mp4")
     for p in (1, 2):
         sp.run(["ffmpeg", "-v", "error", "-y", "-i", final, "-c:v", "libx264", "-b:v", f"{kbps}k", "-preset", "slow",
