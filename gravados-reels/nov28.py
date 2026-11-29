@@ -87,19 +87,21 @@ VIDEOS = {
     "leite": dict(
         bruto="203014", regras=FDP,
         gancho="VOCÊ ADIVINHARIA\nESSE DESENHO?",
-        planos=[(50.0, 63.2), (110.6, 132.0), (179.4, 216.0)],
-        desenhos=[(111.0, 121.5, 112.3, (200, 760, 620, 1110)), (185.0, 200.0, 186.0, (380, 940, 760, 1300))],
-        tags=[(50.2, 56.0, "30 SEGUNDOS PRA DESENHAR!", PET), (124.4, 128.4, "ERA: CHURRASCO VEGETARIANO", ROXO),
+        planos=[(50.0, 63.2), (95.2, 98.6), (102.0, 109.6), (110.6, 132.0), (179.4, 216.0)],
+        desenhos=[(96.0, 109.6, 100.6, (360, 900, 720, 1270)), (111.0, 121.5, 112.3, (200, 760, 620, 1110)), (185.0, 200.0, 186.0, (380, 940, 760, 1300))],
+        tags=[(50.2, 56.0, "30 SEGUNDOS PRA DESENHAR!", PET), (105.8, 109.6, "ERA: PROCURAR PELO EM OVO", ROXO), (124.4, 128.4, "ERA: CHURRASCO VEGETARIANO", ROXO),
               (179.6, 183.0, "\"VOCÊ NÃO VAI DESCOBRIR JAMAIS\"", PET), (202.8, 207.4, "ERA: TIRAR LEITE DE PEDRA", ROXO),
-              (207.6, 210.6, "...ISSO ERA PRA SER UMA LADEIRA", VERM)],
+              (207.6, 210.6, "...ISSO ERA PRA SER UMA MAMADEIRA", VERM)],
         subs=[(50.0, 63.1, "Escolhe uma das opções: são 30 segundos pra desenhar. Vai!"),
+              (95.4, 96.8, "Vou mostrar o meu desenho, então."), (104.4, 105.8, "Esse é o meu desenho."),
+              (105.9, 108.0, "Ah... procurar pelo em ovo?"), (108.4, 109.4, "É isso!"),
               (116.6, 119.9, "Puxa... a cenoura tá assando?"),
               (121.4, 124.5, "Cenoura assada? Vou dar uma dica: churrasco vegetariano."),
               (125.1, 128.3, "Churrasco vegetariano... e não é nenhum ditado."), (131.2, 131.8, "Vai, pegou!"),
               (179.6, 186.5, "Você não vai descobrir isso aqui jamais. Esse é o meu desenho."),
               (191.4, 194.0, "Já vai... você vai saber o que é isso."),
               (198.3, 202.8, "Nossa, não faço ideia. / Tá bom, vai ficar sem saber."),
-              (202.8, 209.9, "Tirar leite de pedra! Isso aqui era pra ser uma ladeira."),
+              (202.8, 209.9, "Tirar leite de pedra! Isso aqui era pra ser uma mamadeira."),
               (211.1, 212.4, "Gostou não?"), (214.9, 215.8, "Eu perdi minha perninha.")],
         pergunta="Qual desses desenhos você ia acertar? Comenta!"),
     "sereia": dict(
@@ -122,6 +124,38 @@ VIDEOS = {
               (348.0, 350.3, "Esse aqui não é gato, essa é a questão."),
               (351.6, 354.4, "É o coelho e um homenzinho..."), (367.7, 368.7, "Nossa, você viajou.")],
         pergunta="Sereia de bungee jump existe? Comenta!"),
+    "nemo": dict(
+        bruto="204526", regras=SINTONIA,
+        gancho="O NEMO É INTROVERTIDO\nOU EXTROVERTIDO?",
+        planos=[(398.0, 410.5), (420.6, 435.0), (444.8, 470.0), (476.8, 494.0), (502.0, 512.0)],
+        cartas=[(398.0, 420.0, "INTROVERTIDO", "EXTROVERTIDO")],
+        tags=[(421.0, 425.6, "MEMÓRIA DE PEIXE-PALHAÇO?", ROXO), (428.8, 434.0, "(ESSA ERA A DORY, NÉ?)", VERM),
+              (445.0, 453.2, "A PISTA: NEMO", ROXO), (453.2, 457.0, "PIPA AVOADA!", PET), (502.0, 512.0, "E O RESULTADO...", VERM)],
+        subs=[(400.0, 409.0, "Introvertido e extrovertido."),
+              (421.0, 424.9, "Não sei... minha memória é de peixe-palhaço."),
+              (428.8, 434.1, "Peixe-palhaço tem memória boa?"),
+              (445.1, 453.2, "Você falou de Dory... aí eu vou falar: o Nemo."),
+              (453.2, 462.4, "O Nemo é pipa solta, pipa avoada... extrovertido!"),
+              (463.2, 468.3, "Ele é bem extrovertido. Não vou virar tudo porque ele ainda é criança."),
+              (477.4, 488.0, "Tem uma hora que eles só se enturmam quando o cara fala assim:"),
+              (488.0, 493.0, "\"Você não vai conseguir entrar naquele cano e pegar a pedrinha...\"")],
+        pergunta="E aí, o Nemo é introvertido ou extrovertido? Comenta!"),
+    "lula": dict(
+        bruto="203014", regras=FDP,
+        gancho="QUANTO TEMPO VOCÊ LEVARIA\nPRA ACERTAR ESSE DESENHO?",
+        planos=[(369.4, 438.3)],
+        desenhos=[(370.4, 392.0, 371.2, (130, 790, 610, 1160))],
+        tags=[(378.2, 381.4, "É O LULA?", ROXO), (385.1, 389.9, "PERDEU O DEDO!", VERM), (411.0, 412.4, "FALEI 30 COISAS!", PET),
+              (417.0, 418.2, "DEDO DECAPITADO?!", VERM), (422.4, 427.0, "ERA: O MINDINHO DO LULA!", ROXO)],
+        subs=[(374.4, 376.6, "Foca mais na coisa..."), (378.2, 381.2, "É o Lula? É o Lula?"),
+              (382.1, 383.9, "Ele é o Lula. / Ele é o Lula?"), (385.1, 386.1, "Perdeu o dedo."),
+              (387.6, 389.9, "Quatro pra cima... o dedo caiu."), (395.2, 395.8, "Desdedado."),
+              (397.4, 398.2, "Presidente da República."), (398.6, 401.9, "Não. Vai diminuindo... foca nas coisas pequenas."),
+              (402.8, 404.9, "Mão. Mão de quatro. Quatro dedos."), (406.2, 408.3, "Não. / Perdeu o dedo. O dedo cortado."),
+              (409.1, 411.9, "Mais ou menos ali. / Do quê? Falei 30 coisas!"), (415.4, 418.0, "O dedo decepado. O dedo decapitado."),
+              (418.2, 420.0, "Que dedo tá faltando? / Mindinho."), (420.5, 422.1, "Sem mindinho. / De quem?"),
+              (422.5, 424.3, "Mindinho do Lula! / Isso!"), (429.9, 434.3, "O mindinho do Lula... já é bem difícil.")],
+        pergunta="Você acertaria esse desenho? Comenta!"),
 }
 T_FIM = 3.2   # tela final
 
@@ -401,7 +435,7 @@ def compor(img, ts, t, cfg, m, dur):
     ov = []
     if t < 3.0:   # gancho já no 1º quadro
         centro(img, gancho_img(cfg["gancho"]), W / 2, 270)
-    elif t < 7.5:
+    elif t < 7.5 and not any(a <= ts < b for a, b, *_ in cfg.get("desenhos", [])):
         poe(img, caixa_regras(*cfg["regras"]), W / 2, 300, t, 3.0, -1)
     for a, b, esq, dir_ in cfg.get("cartas", []):
         if a <= ts < b and t >= 7.5:
