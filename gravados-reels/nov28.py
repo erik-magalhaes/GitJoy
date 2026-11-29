@@ -69,11 +69,11 @@ VIDEOS = {
     "katniss": dict(
         bruto="204526", regras=SINTONIA,
         gancho="A MÃE DA KATNISS:\nVILÃ OU HEROÍNA?",
-        planos=[(25.0, 50.0), (57.4, 129.0)],
+        planos=[(25.0, 47.5), (47.5, 57.6, True), (57.6, 129.0)],   # 47,5–57,6: "deixa eu mostrar pra galera" + ele mostra
         cartas=[(25.0, 50.0, "VILÃ / VILÃO", "HEROÍNA / HERÓI")],
-        tags=[(68.4, 74.0, "A PISTA: A MÃE DA KATNISS", ROXO), (80.2, 82.0, "MARAVILHOSA?!", VERM),
+        tags=[(52.0, 57.6, "O ALVO SECRETO!", VERM), (68.4, 74.0, "A PISTA: A MÃE DA KATNISS", ROXO), (80.2, 82.0, "MARAVILHOSA?!", VERM),
               (116.2, 118.2, "ELA NÃO FEZ NADA!", VERM), (118.4, 121.0, "EU GOSTO DELA, TADINHA!", PET)],
-        subs=[(25.4, 28.5, "Vilã e vilão, herói e heroína."), (47.7, 48.7, "Deixa eu mostrar pra galera."),
+        subs=[(25.4, 28.5, "Vilã e vilão, herói e heroína."), (47.7, 48.7, "Opa, deixa eu mostrar pra galera."),
               (57.7, 61.1, "Tô com Jogos Vorazes na cabeça... vou tentar ir por aí."),
               (62.4, 69.6, "Eu vou de... a mãe da Katniss."),
               (75.3, 79.3, "Eu acho ela maravilhosa. Acho que ela é muito heroína."), (80.3, 80.8, "Maravilhosa?"),
@@ -139,7 +139,11 @@ def trechos(nome, planos, gap_max=0.22, gap_novo=0.08):
     a = audio_bruto(nome)
     hop = int(SR * 0.02)
     out = []
-    for p0, p1 in planos:
+    for pl in planos:
+        p0, p1 = pl[0], pl[1]
+        if len(pl) > 2 and pl[2]:          # trecho inteiro (sem cortar pausas)
+            out.append((p0, p1))
+            continue
         seg = a[int(p0 * SR):int(p1 * SR)]
         n = len(seg) // hop
         rms = np.sqrt((seg[:n * hop].reshape(n, hop) ** 2).mean(1) + 1e-12)
@@ -181,6 +185,86 @@ def src2out(m, ts):
             return o + max(0.0, ts - s0)
     s0, s1, o = m[-1]
     return o + (s1 - s0)
+
+
+# ------------------------------------------------------------------------------------------------ cabelo do Erik
+# Pedido dele: "tira esses fios malucos". Os fios que escapam da silhueta da cabeça contra a parede clara são apagados
+# (abertura morfológica da silhueta + inpaint com a parede), só acima da linha dos olhos e fora do rosto.
+@lru_cache(None)
+def rostos(nome):
+    """Rosto do Erik (o da direita) a 5 q/s no vídeo todo; cache em out/_rostos_<nome>.json."""
+    import cv2
+    arq = os.path.join(OUT, f"_rostos_{nome}.json")
+    if os.path.exists(arq):
+        return {float(k): v for k, v in json.load(open(arq)).items()}
+    cas = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    pr = subprocess.Popen([FF, "-v", "error", "-i", os.path.join(BR, nome + ".mp4"), "-vf", "fps=5,scale=540:960",
+                           "-f", "rawvideo", "-pix_fmt", "gray", "-"], stdout=subprocess.PIPE)
+    res, i = {}, 0
+    while True:
+        raw = pr.stdout.read(540 * 960)
+        if len(raw) < 540 * 960:
+            break
+        g = np.frombuffer(raw, np.uint8).reshape(960, 540)
+        fs = [f for f in cas.detectMultiScale(g, 1.1, 5, minSize=(60, 60)) if f[0] + f[2] / 2 > 270]
+        if len(fs):
+            x, y, w, h = max(fs, key=lambda f: f[2])
+            res[round(i / 5, 2)] = [int(x * 2), int(y * 2), int(w * 2), int(h * 2)]
+        i += 1
+    json.dump(res, open(arq, "w"))
+    return res
+
+
+def rosto_em(nome, t):
+    r = rostos(nome)
+    ks = sorted(r)
+    if not ks:
+        return None
+    import bisect
+    i = bisect.bisect_left(ks, t)
+    viz = [k for k in ks[max(0, i - 2):i + 2] if abs(k - t) <= 1.5]
+    if not viz:
+        return None
+    a = [k for k in viz if k <= t]
+    b = [k for k in viz if k >= t]
+    if a and b and a[-1] != b[0]:
+        u = (t - a[-1]) / (b[0] - a[-1])
+        return [r[a[-1]][j] * (1 - u) + r[b[0]][j] * u for j in range(4)]
+    return r[min(viz, key=lambda k: abs(k - t))]
+
+
+def cabelo(img, nome, t):
+    import cv2
+    f = rosto_em(nome, t)
+    if f is None:
+        return img
+    x, y, w, h = f
+    arr = np.asarray(img)[:, :, ::-1].copy()
+    x0, x1 = max(0, int(x - 0.6 * w)), min(W, int(x + w * 1.6))
+    y0, y1 = max(0, int(y - 0.95 * h)), min(H, int(y + 0.45 * h))
+    if x1 - x0 < 50 or y1 - y0 < 50:
+        return img
+    roi = arr[y0:y1, x0:x1]
+    L = cv2.GaussianBlur(cv2.cvtColor(roi, cv2.COLOR_BGR2LAB)[:, :, 0].astype(np.float32), (3, 3), 0)
+    topo = np.percentile(L[:max(4, int(0.12 * h))], 70, axis=0)
+    cab = (L < topo[None, :] - 13).astype(np.uint8)
+    n_, lab, st, _ = cv2.connectedComponentsWithStats(cab)
+    if n_ > 1:
+        cab = (lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
+    k = int(w * 0.17) | 1
+    lisa = cv2.morphologyEx(cab, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    tirar = (cab > 0) & (lisa == 0)
+    yy, xx = np.mgrid[0:roi.shape[0], 0:roi.shape[1]]
+    cx, cy = (x + w / 2) - x0, (y + h / 2) - y0
+    tirar &= ~((((xx - cx) / (0.58 * w)) ** 2 + ((yy - cy) / (0.62 * h)) ** 2) < 1)
+    tirar &= yy < cy + 0.1 * h
+    if not tirar.any():
+        return img
+    m = cv2.dilate(tirar.astype(np.uint8) * 255, np.ones((7, 7), np.uint8))
+    pint = cv2.inpaint(roi, m, 6, cv2.INPAINT_TELEA).astype(np.float32)
+    a = cv2.GaussianBlur(m.astype(np.float32) / 255, (9, 9), 0)[..., None]
+    arr[y0:y1, x0:x1] = (roi * (1 - a) + pint * a).astype(np.uint8)
+    return Image.fromarray(arr[:, :, ::-1])
 
 
 # ------------------------------------------------------------------------------------------------ peças gráficas
@@ -377,7 +461,7 @@ def render(nome):
                 ultimo = Image.frombytes("RGB", (W, H), raw)
             t = fi / FPS
             ts = s0 + j / FPS
-            img = zoom_plano(ultimo, k, ts, cfg).convert("RGBA")
+            img = zoom_plano(cabelo(ultimo, cfg["bruto"], ts), k, ts, cfg).convert("RGBA")
             img = compor(img, ts, t, cfg, m, dur)
             wr.stdin.write(img.convert("RGB").tobytes())
             fi += 1
@@ -524,7 +608,7 @@ def frames(nome, ts_out):
         raw = subprocess.run([FF, "-v", "error", "-ss", f"{s0:.3f}", "-i", os.path.join(BR, cfg["bruto"] + ".mp4"),
                               "-frames:v", "1", "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                              capture_output=True).stdout
-        base = Image.frombytes("RGB", (W, H), raw)
+        base = cabelo(Image.frombytes("RGB", (W, H), raw), cfg["bruto"], s0)
         if t >= dur:
             ims.append(tela_final(base, t, dur, cfg).convert("RGB"))
         else:
