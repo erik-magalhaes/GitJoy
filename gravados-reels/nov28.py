@@ -49,8 +49,8 @@ FDP = ("F.D.P. PINTA COMO EU PINTO", "Tira uma carta, desenha em 30 segundos\ne 
 VIDEOS = {
     "encontro": dict(
         bruto="204526", regras=SINTONIA,
-        gancho="10 ANOS JUNTOS E ELE ACHOU\nNOSSO ENCONTRO \"GENÉRICO\"?!",
-        planos=[(153.6, 243.2)],
+        gancho="10 ANOS JUNTOS E ELA ACHOU\nNOSSO ENCONTRO \"GENÉRICO\"?!",
+        planos=[(153.6, 197.2), (208.2, 243.2)],
         cartas=[(153.6, 176.0, "ENCONTRO RUIM", "ENCONTRO BOM")],
         tags=[(165.0, 168.6, "GENÉRICO?!", VERM), (179.4, 182.0, "TEM ALGUM ADVOGADO AÍ?", PET),
               (208.4, 214.0, "A PISTA: CINEMA", ROXO), (220.6, 224.6, "10 ANOS JUNTOS... E SÓ AGORA?!", VERM),
@@ -134,7 +134,7 @@ def audio_bruto(nome):
     return np.frombuffer(raw, np.float32)
 
 
-def trechos(nome, planos, gap_max=0.35, gap_novo=0.18):
+def trechos(nome, planos, gap_max=0.22, gap_novo=0.08):
     """Dentro de cada plano, encolhe as pausas longas (sem voz) para gap_novo."""
     a = audio_bruto(nome)
     hop = int(SR * 0.02)
@@ -305,7 +305,7 @@ def poe(img, im, cx, cy, t, t0, rot=0.0):
 # ------------------------------------------------------------------------------------------------ render
 def zoom_plano(img, k, ts, cfg):
     """Punch-in alternado por pedaço (ancorado no alto, onde estão os rostos)."""
-    z = (1.0, 1.07, 1.0, 1.11)[k % 4]
+    z = (1.0, 1.09, 1.03, 1.14)[k % 4]
     if z == 1.0:
         return img
     w, h = W / z, H / z
@@ -407,6 +407,54 @@ def trilha(dur):
     return S.musica_cafe(dur + 0.5)[: int(dur * SR)]
 
 
+def abafa_ruidos(x, red_db=-14.0, prot=None):
+    """Abaixa os barulhos do jogo (peças batendo na mesa, catraca do disco girando): som curto, forte e SEM tom
+    (espectro "chato") que salta acima do nível da voz. Voz tem harmônicos (espectro com picos) e não é tocada."""
+    hop, nfft = 441, 1024                      # 10 ms
+    n = (len(x) - nfft) // hop
+    if n <= 0:
+        return x
+    idx = np.arange(nfft)[None, :] + hop * np.arange(n)[:, None]
+    fr = x[idx] * np.hanning(nfft)
+    mag = np.abs(np.fft.rfft(fr, axis=1))[:, 8:370] + 1e-9          # ~350 Hz a 16 kHz
+    plano = np.exp(np.mean(np.log(mag), 1)) / np.mean(mag, 1)        # 1 = ruído, 0 = tom
+    agudo = mag[:, 70:].sum(1) / mag.sum(1)                          # parte acima de ~3 kHz
+    db = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
+    base = np.array([np.median(db[max(0, i - 50):i + 50]) for i in range(n)])
+    ruido = (plano > 0.32) & (agudo > 0.35) & (db > base + 5)
+    ruido = np.convolve(ruido, np.ones(5), "same") > 0                # +-20 ms em volta
+    g = np.where(ruido, 10 ** (red_db / 20), 1.0)
+    if prot is not None:                                             # dentro de palavra: só um pouquinho
+        pf = np.interp(hop * np.arange(n) + nfft / 2, np.arange(len(prot)) * hop, prot.astype(float)) > 0.5
+        g = np.where(ruido & pf, 10 ** (-4 / 20), g)
+    g = np.convolve(g, np.ones(4) / 4, "same")                         # sem degrau
+    gs = np.interp(np.arange(len(x)), hop * np.arange(n) + nfft / 2, g)
+    return (x * gs).astype(np.float32)
+
+
+@lru_cache(None)
+def fonte_limpa(nome):
+    """Áudio do bruto com os barulhos do jogo abaixados (palavras do Whisper protegidas)."""
+    dst = os.path.join(OUT, f"_limpo_{nome}.wav")
+    if os.path.exists(dst):
+        return dst
+    a = audio_bruto(nome).copy()
+    prot = np.zeros(len(a) // 441 + 1, bool)
+    j = json.load(open(os.path.join(BR, "medium.json")))
+    for k, segs in j.items():
+        if k.startswith(nome):
+            for sg in segs:
+                for p0, p1, _ in sg["pal"]:
+                    prot[int(p0 * 100):int(p1 * 100) + 1] = True
+    y = abafa_ruidos(a, prot=prot)
+    with wave.open(dst, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes())
+    return dst
+
+
 def som(cfg, ks, m, dur, total, wav):
     # voz: os mesmos trechos do bruto, com fade de 8 ms em cada emenda, EQ leve
     tmp = wav.replace(".wav", "_voz.wav")
@@ -417,7 +465,8 @@ def som(cfg, ks, m, dur, total, wav):
     graf = ";".join(partes) + ";" + "".join(f"[a{k}]" for k in range(len(ks))) + \
         f"concat=n={len(ks)}:v=0:a=1,highpass=f=80,afftdn=nr=8:nf=-45,equalizer=f=300:t=q:w=1:g=-2," \
         f"equalizer=f=3200:t=q:w=1:g=1.5,acompressor=threshold=-22dB:ratio=2:attack=10:release=150[v]"
-    subprocess.run([FF, "-v", "error", "-y", "-i", os.path.join(BR, cfg["bruto"] + ".mp4"), "-filter_complex", graf,
+    src = fonte_limpa(cfg["bruto"])
+    subprocess.run([FF, "-v", "error", "-y", "-i", src, "-filter_complex", graf,
                     "-map", "[v]", "-ac", "1", "-ar", str(SR), tmp], check=True)
     with wave.open(tmp) as w:
         voz = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
