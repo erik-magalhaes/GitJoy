@@ -16,20 +16,17 @@ FUNDO = (250, 246, 239)
 
 
 def trata_estante(im):
-    """A foto da estante veio estourada (parede e caixas claras): segura as altas luzes no L do Lab, baixa um pouco a
-    exposição e devolve um pouco de cor."""
-    import cv2
+    """A foto da estante veio estourada do celular. 1ª tentativa (comprimir as altas luzes no Lab + mais saturação)
+    ficou lavada e PIOR (ele reclamou). Agora: baixa a exposição em luz linear (×0,58), joelho suave nas altas luzes e
+    um pouco menos de saturação; os pretos e o contraste ficam."""
     import numpy as np
-    lab = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2LAB).astype(np.float32)
-    L = lab[..., 0] / 255
-    joelho = 0.55
-    alto = L > joelho
-    L[alto] = joelho + (1 - joelho) * np.tanh((L[alto] - joelho) / (1 - joelho) * 1.0) * 0.82
-    L = L ** 1.12
-    lab[..., 0] = np.clip(L * 255, 0, 255)
-    lab[..., 1:] = 128 + (lab[..., 1:] - 128) * 1.12
-    out = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
-    return Image.fromarray(out)
+    a = np.asarray(im).astype(np.float32) / 255
+    lin = a ** 2.2 * 0.58
+    lin = lin / (1 + lin * 0.35) * 1.35
+    o = np.clip(lin, 0, 1) ** (1 / 2.2)
+    g = o.mean(2, keepdims=True)
+    o = g + (o - g) * 0.92
+    return Image.fromarray((np.clip(o, 0, 1) * 255).astype(np.uint8))
 
 
 def foto(nome, w, h, centro=(0.5, 0.5), espelha=False):
