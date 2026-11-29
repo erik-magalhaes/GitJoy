@@ -1763,5 +1763,6 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   abaixado (`abafa_ruidos`: som curto, forte e sem tom, palavras do Whisper protegidas); "deixa eu mostrar pra galera" INTEIRO
   (plano com 3º campo True); "ladeira" era MAMADEIRA; + "procurar pelo em ovo"; vídeos novos Nemo e "mindinho do Lula";
   CABELO do Erik: fios espetados contra a parede apagados (`cabelo()`: abertura da silhueta + inpaint, rosto Haar a 5 q/s).
+  **O efeito do cabelo também foi REJEITADO (29/nov, "ficou ruim"): `CABELO = False` no nov28.py.**
   Luz roxa/lilás na parede (`luz_roxa`) foi REJEITADA ("ficou ruim"): manter a luz original. 6 vídeos entregues.
   Ficou de fora: rodada "filme feliz/triste" (a pista não se entende na gravação).

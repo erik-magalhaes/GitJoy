@@ -267,7 +267,12 @@ def rosto_em(nome, t):
     return r[min(viz, key=lambda k: abs(k - t))]
 
 
+CABELO = False  # 29/nov: ele achou o efeito ruim → desligado
+
+
 def cabelo(img, nome, t):
+    if not CABELO:
+        return img
     import cv2
     f = rosto_em(nome, t)
     if f is None:
