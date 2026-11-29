@@ -1751,3 +1751,12 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   cada um por si; empate = música extra, mais perto ganha); o vencedor leva o **1, 2, 3, Lucha!** e os outros da mesa
   ganham o voucher de locação. `desafio_hitster.py` (premio_bloco, final_placar, cartao_final → final_A4.pdf) e
   `desafio_reels.py` atualizados (o vídeo precisa de `brutos/nov24/festa.mp4`, que não está nesta máquina).
+- **28/nov (material novo):** `becas-reels/natal_refs.py` (pôster de letras recortadas na parede, grade de Natal no TEMPO DA
+  MONTAGEM da referência = `CORTES`, agenda do Grinch no tempo das falas do áudio deles) e `natal_imagens.py` (enfeites, anota
+  aí). Referências deles em `becas-reels/brutos/ref1128/` (fora do git): NÃO reaproveitar vídeo de outros perfis nem tirar
+  marca d'água; refazer do zero. Ele NÃO gosta dos efeitos sintetizados (tique-tique): em vídeo de trend mandar SEM SOM ou com
+  a música da referência. Carrossel Jogos Vorazes `feed-sua-vez/vorazes.py` (personagens + tordo da imagem que ele mandou,
+  avisado do risco). Story Marvel United `marvel-reels/story_caixinha.py`. **Vídeos gravados `gravados-reels/nov28.py`**
+  (Sintonia: encontro "genérico" e mãe da Katniss; F.D.P. Pinta Como Eu Pinto: leite de pedra e sereia de bungee jump):
+  legenda por frase revisada à mão, cartas/desenhos GRANDES no alto, loudnorm linear −15,5 LUFS pico −2 (pedido: "nada
+  estourado"). Ficaram de fora: rodada do Nemo (Sintonia 393–512 s) e "mindinho do Lula" (F.D.P. 374–437 s, tema político).
