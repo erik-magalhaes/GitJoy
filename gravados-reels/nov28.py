@@ -127,11 +127,11 @@ VIDEOS = {
     "nemo": dict(
         bruto="204526", regras=SINTONIA,
         gancho="O NEMO É INTROVERTIDO\nOU EXTROVERTIDO?",
-        planos=[(398.0, 410.5), (420.6, 435.0), (444.8, 470.0), (476.8, 494.0), (502.0, 512.0)],
-        cartas=[(398.0, 420.0, "INTROVERTIDO", "EXTROVERTIDO")],
+        planos=[(405.8, 410.5), (420.6, 435.0), (444.8, 494.0), (502.0, 512.0)],  # 29/nov: sem a 1ª leitura; com a abertura
+        cartas=[(405.8, 420.0, "INTROVERTIDO", "EXTROVERTIDO")],
         tags=[(421.0, 425.6, "MEMÓRIA DE PEIXE-PALHAÇO?", ROXO), (428.8, 434.0, "(ESSA ERA A DORY, NÉ?)", VERM),
-              (445.0, 453.2, "A PISTA: NEMO", ROXO), (453.2, 457.0, "PIPA AVOADA!", PET), (502.0, 512.0, "E O RESULTADO...", VERM)],
-        subs=[(400.0, 409.0, "Introvertido e extrovertido."),
+              (445.0, 453.2, "A PISTA: NEMO", ROXO), (453.2, 457.0, "PIPA AVOADA!", PET), (470.8, 475.8, "HORA DA VERDADE...", VERM), (502.0, 512.0, "E O RESULTADO...", VERM)],
+        subs=[(407.5, 409.0, "Introvertido e extrovertido."),
               (421.0, 424.9, "Não sei... minha memória é de peixe-palhaço."),
               (428.8, 434.1, "Peixe-palhaço tem memória boa?"),
               (445.1, 453.2, "Você falou de Dory... aí eu vou falar: o Nemo."),
