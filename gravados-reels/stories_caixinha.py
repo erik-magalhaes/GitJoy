@@ -39,9 +39,9 @@ STORIES = {
         (0.0, 5.0, "VOCÊS PEDIRAM:", "MOSTRA AS MINIATURAS\nDO DEAD BY DAYLIGHT!"),
         (5.0, 11.5, "1", "Vem tudo em miniatura:\nassassinos e sobreviventes!"),
         (11.5, 17.0, "2", "É 1 contra 4: um jogador\né o ASSASSINO"),
-        (17.0, 24.0, "3", "Os outros são sobreviventes\ne precisam consertar os geradores..."),
-        (24.0, 31.0, "4", "...e fugir antes que o\nassassino pegue todo mundo!"),
-        (31.0, 38.0, "E AÍ?", "Você seria o assassino\nou um sobrevivente?"),
+        (17.0, 24.0, "3", "Os sobreviventes consertam\n4 geradores pra abrir a saída..."),
+        (24.0, 31.0, "4", "...e o assassino caça todo mundo\npra pendurar nos ganchos!"),
+        (31.0, 38.0, "TEM NA SUA VEZ!", "Você seria o assassino\nou um sobrevivente?\n3 a 5 jogadores · 60 min · 18+"),
     ]),
 }
 

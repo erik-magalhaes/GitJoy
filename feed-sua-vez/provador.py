@@ -29,15 +29,15 @@ CREME = (255, 248, 232)
 DATA = "29/11/2026"
 
 JOGOS = [  # arquivo, nome, loja, aluguel, jogadores, tempo, frase
-    ("wonderland_s_war.png", "WONDERLAND'S WAR", 599.99, 60, "2 a 5", "125 min",
+    ("wonderland_s_war.png", "WONDERLAND'S WAR", 599.99, 54.99, "2 a 5", "125 min",
      "Guerra no País das Maravilhas: chá maluco, aliados e um saco de fichas que pode te enlouquecer."),
-    ("clank_catacombs.png", "CLANK! CATACOMBS", 499.99, 45, "2 a 4", "90 min",
+    ("clank_catacombs.png", "CLANK! CATACOMBS", 499.99, 39.99, "2 a 4", "90 min",
      "Entra na masmorra, pega o tesouro e foge antes do dragão. Cada partida é um mapa novo."),
-    ("hot_streak.png", "HOT STREAK", 399.99, 30, "2 a 8", "20 min",
+    ("hot_streak.png", "HOT STREAK", 399.99, 24.99, "2 a 9", "20 min",
      "Corrida de mascotes malucos: você aposta, torce e sabota. Ninguém sabe quem vai cair."),
-    ("coffee_rush.png", "COFFEE RUSH", 299.99, 30, "2 a 4", "30 min",
+    ("coffee_rush.png", "COFFEE RUSH", 299.99, 24.99, "2 a 4", "30 min",
      "Você é barista numa cafeteria lotada: monta os pedidos antes do cliente desistir."),
-    ("harmonies.png", "HARMONIES", 299.99, 30, "1 a 4", "45 min",
+    ("harmonies.png", "HARMONIES", 299.99, 24.99, "1 a 4", "45 min",
      "Monta paisagens com fichas coloridas e cria um lar pros animais. Lindo e relaxante."),
 ]
 
@@ -172,12 +172,12 @@ def tag_loja(loja):
 
 
 def tag_prova(alug):
-    return etiqueta(330, 300, AMA, [("PROVA ANTES!", 40, MAR, True), ("aluga a partir de", 26, MAR, False),
+    return etiqueta(330, 300, AMA, [("PROVA ANTES!", 40, MAR, True), ("aluga 5 dias por", 26, MAR, False),
                                     (brl(alug), 84, MAR, True)])
 
 
 # ---------------------------------------------------------------- telas
-def rodape(img, txt=f"Preço de loja: loja oficial da Galápagos em {DATA}. Aluguel: a partir de, no nosso site."):
+def rodape(img, txt=f"Preço de loja: loja oficial da Galápagos em {DATA}. Aluguel: 5 dias, no nosso site."):
     t = E.texto(txt, 21, MAR, 600, larg_max=1000)
     fx = Image.new("RGBA", (t.width + 40, t.height + 8), (0, 0, 0, 0))
     ImageDraw.Draw(fx).rounded_rectangle((0, 0, fx.width - 1, fx.height - 1), 14, fill=CREME + (235,))
@@ -237,7 +237,7 @@ def tela_naocurtiu():
     cabine(img, 60, 1020, 400, 870, aberta=0.9)
     t1 = etiqueta(400, 330, BR, [("COMPROU:", 40, MAR, True), ("R$ 599,99", 70, VERM, True),
                                  ("parado na", 28, MAR, False), ("estante", 28, MAR, False)])
-    t2 = etiqueta(400, 330, AMA, [("ALUGOU:", 40, MAR, True), ("R$ 60", 84, (24, 120, 66), True),
+    t2 = etiqueta(400, 330, AMA, [("ALUGOU:", 40, MAR, True), ("R$ 54,99", 76, (24, 120, 66), True),
                                   ("e devolveu.", 28, MAR, False), ("Sem drama!", 28, MAR, False)])
     pendura(img, t1, 300, 470, 405, -4)
     pendura(img, t2, 780, 470, 405, 4)
@@ -246,7 +246,7 @@ def tela_naocurtiu():
     E.cola(img, E.texto("Alugando, você descobre se o jogo é a cara da sua mesa ANTES de gastar. Gostou muito? "
                         "Aí sim, compra sabendo que vale a pena.", 36, MAR, 700, larg_max=880, entre=1.22),
            W / 2, 1075, 0, 1, 1)
-    rodape(img, f"Exemplo com o Wonderland's War: loja oficial da Galápagos em {DATA}; aluguel a partir de R$ 60.")
+    rodape(img, f"Exemplo com o Wonderland's War: loja oficial da Galápagos em {DATA}; aluguel a partir de R$ 54,99 (5 dias).")
     return img.convert("RGB")
 
 
