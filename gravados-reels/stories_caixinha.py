@@ -35,13 +35,22 @@ STORIES = {
         (39.0, 47.0, "5", "Chegou no 3º andar?\nGANHOU!"),
         (48.0, 58.3, "TEM NA SUA VEZ!", "E as cartas de deuses\nmudam as regras!\n2 a 4 jogadores · 20 min"),
     ]),
-    "dbd": dict(bruto="143332", vel=1.3, trechos=[
+    "dbd": dict(bruto="143332", vel=1.3, y=1520, trechos=[  # legenda EMBAIXO: em cima tampava o rosto das miniaturas
         (0.0, 5.0, "VOCÊS PEDIRAM:", "MOSTRA AS MINIATURAS\nDO DEAD BY DAYLIGHT!"),
         (5.0, 11.5, "1", "Vem tudo em miniatura:\nassassinos e sobreviventes!"),
         (11.5, 17.0, "2", "É 1 contra 4: um jogador\né o ASSASSINO"),
         (17.0, 24.0, "3", "Os sobreviventes consertam\n4 geradores pra abrir a saída..."),
         (24.0, 31.0, "4", "...e o assassino caça todo mundo\npra pendurar nos ganchos!"),
         (31.0, 38.0, "TEM NA SUA VEZ!", "Você seria o assassino\nou um sobrevivente?\n3 a 5 jogadores · 60 min · 18+"),
+    ]),
+    "tikal": dict(bruto="145810", vel=1.15, trechos=[
+        (0.3, 4.5, "VOCÊS PEDIRAM:", "COMO É O\nTIKAL?"),
+        (4.5, 10.5, "1", "Vocês são exploradores numa\nselva cheia de templos perdidos"),
+        (10.5, 17.0, "2", "10 pontos de ação por turno:\nandar, escavar, achar TESOUROS..."),
+        (17.0, 22.0, "3", "Quem tem mais exploradores\nnum templo leva os pontos dele"),
+        (22.0, 27.0, "4", "Pôs um GUARDIÃO no topo?\nO templo fica seu até o fim!"),
+        (27.0, 30.5, "5", "Quando um vulcão aparece,\ntodo mundo pontua"),
+        (30.5, 33.4, "TEM NA SUA VEZ!", "2 a 4 jogadores · 90 min\nreserve pelo link na bio"),
     ]),
 }
 
@@ -102,8 +111,9 @@ def render(nome, frames=None):
         s = 0.85 + 0.15 * u
         cc = c.resize((int(c.width * s), int(c.height * s)), Image.BICUBIC) if s < 1 else c.copy()
         cc.putalpha(cc.getchannel("A").point(lambda v: int(v * u)))
-        img.alpha_composite(cc, ((W - cc.width) // 2, int(450 - cc.height / 2)))
-        img.alpha_composite(logo, (W - logo.width - 36, 1680))
+        yc = cfg.get("y", 450)
+        img.alpha_composite(cc, ((W - cc.width) // 2, int(yc - cc.height / 2)))
+        img.alpha_composite(logo, (W - logo.width - 36, 1680 if yc < 1000 else 60))
         if frames is None:
             wr.stdin.write(img.convert("RGB").tobytes())
         else:
