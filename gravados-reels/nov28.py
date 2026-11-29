@@ -301,6 +301,42 @@ def cabelo(img, nome, t):
     return Image.fromarray(arr[:, :, ::-1])
 
 
+# ------------------------------------------------------------------------------------------------ luz roxa (ref. que ele mandou)
+# Parede clara vira roxo/magenta com brilho no alto à direita (cara de quarto com LED), sombras levemente roxas,
+# luz de recorte magenta pela direita e vinheta. A pele fica natural (só a parede clara e pouco saturada muda).
+@lru_cache(None)
+def _luz_fixos():
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    gx, gy = xx / W, yy / H
+    c1, c2, c3 = np.array([0.20, 0.08, 0.34]), np.array([0.62, 0.24, 0.78]), np.array([0.95, 0.45, 0.85])
+    k = np.clip(0.55 * gx + 0.25 * (1 - gy), 0, 1)[..., None]
+    cor = c1 * (1 - k) + c2 * k
+    brilho = np.exp(-(((xx - W * 0.78) / (W * 0.35)) ** 2 + ((yy - H * 0.18) / (H * 0.18)) ** 2))[..., None]
+    cor = (cor * (1 - 0.5 * brilho) + c3 * 0.5 * brilho).astype(np.float32)
+    alto = np.clip((1150 - yy) / 250, 0, 1).astype(np.float32)
+    rim = (np.clip((xx - W * 0.55) / (W * 0.45), 0, 1)[..., None] ** 2 * np.array([0.10, 0.0, 0.12])).astype(np.float32)
+    vin = np.clip(1 - 0.35 * (((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.45) / (H * 0.75)) ** 2), 0.6, 1)
+    return cor, alto, rim, vin[..., None].astype(np.float32)
+
+
+def luz_roxa(img):
+    import cv2
+    rgb = np.asarray(img.convert("RGB"))
+    cor, alto, rim, vin = _luz_fixos()
+    f = rgb.astype(np.float32) / 255
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    S, V = hsv[..., 1].astype(np.float32) / 255, hsv[..., 2].astype(np.float32) / 255
+    parede = np.clip((V - 0.55) / 0.2, 0, 1) * np.clip((0.28 - S) / 0.15, 0, 1) * alto
+    parede = cv2.GaussianBlur(parede, (0, 0), 3)[..., None]
+    lum = f.mean(2, keepdims=True)
+    out = f * (1 - parede) + cor * (0.55 + 0.6 * lum) * parede
+    out = np.clip((out - 0.5) * 1.08 + 0.5, 0, 1)
+    out += (1 - out.mean(2, keepdims=True)) ** 2 * np.array([0.03, 0.0, 0.048], np.float32)
+    out[..., 0] *= 1.02
+    out = np.clip(out + rim * (1 - parede), 0, 1) * vin
+    return Image.fromarray((out * 255).astype(np.uint8))
+
+
 # ------------------------------------------------------------------------------------------------ peças gráficas
 def centro(img, im, cx, cy):
     img.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
@@ -495,7 +531,7 @@ def render(nome):
                 ultimo = Image.frombytes("RGB", (W, H), raw)
             t = fi / FPS
             ts = s0 + j / FPS
-            img = zoom_plano(cabelo(ultimo, cfg["bruto"], ts), k, ts, cfg).convert("RGBA")
+            img = zoom_plano(luz_roxa(cabelo(ultimo, cfg["bruto"], ts)), k, ts, cfg).convert("RGBA")
             img = compor(img, ts, t, cfg, m, dur)
             wr.stdin.write(img.convert("RGB").tobytes())
             fi += 1
@@ -642,7 +678,7 @@ def frames(nome, ts_out):
         raw = subprocess.run([FF, "-v", "error", "-ss", f"{s0:.3f}", "-i", os.path.join(BR, cfg["bruto"] + ".mp4"),
                               "-frames:v", "1", "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                              capture_output=True).stdout
-        base = cabelo(Image.frombytes("RGB", (W, H), raw), cfg["bruto"], s0)
+        base = luz_roxa(cabelo(Image.frombytes("RGB", (W, H), raw), cfg["bruto"], s0))
         if t >= dur:
             ims.append(tela_final(base, t, dur, cfg).convert("RGB"))
         else:
