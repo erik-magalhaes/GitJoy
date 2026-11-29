@@ -1759,4 +1759,9 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   avisado do risco). Story Marvel United `marvel-reels/story_caixinha.py`. **Vídeos gravados `gravados-reels/nov28.py`**
   (Sintonia: encontro "genérico" e mãe da Katniss; F.D.P. Pinta Como Eu Pinto: leite de pedra e sereia de bungee jump):
   legenda por frase revisada à mão, cartas/desenhos GRANDES no alto, loudnorm linear −15,5 LUFS pico −2 (pedido: "nada
-  estourado"). Ficaram de fora: rodada do Nemo (Sintonia 393–512 s) e "mindinho do Lula" (F.D.P. 374–437 s, tema político).
+  estourado"). **2ª rodada (29/nov):** quem achou o encontro "genérico" foi ELA; cortes mais secos (pausa ≤0,08 s); barulho de peça/disco
+  abaixado (`abafa_ruidos`: som curto, forte e sem tom, palavras do Whisper protegidas); "deixa eu mostrar pra galera" INTEIRO
+  (plano com 3º campo True); "ladeira" era MAMADEIRA; + "procurar pelo em ovo"; vídeos novos Nemo e "mindinho do Lula";
+  CABELO do Erik: fios espetados contra a parede apagados (`cabelo()`: abertura da silhueta + inpaint, rosto Haar a 5 q/s).
+  Luz roxa/lilás na parede (`luz_roxa`) foi REJEITADA ("ficou ruim"): manter a luz original. 6 vídeos entregues.
+  Ficou de fora: rodada "filme feliz/triste" (a pista não se entende na gravação).
