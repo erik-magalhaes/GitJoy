@@ -301,7 +301,7 @@ def cabelo(img, nome, t):
     return Image.fromarray(arr[:, :, ::-1])
 
 
-# ------------------------------------------------------------------------------------------------ luz roxa (ref. que ele mandou)
+# ------------------------------------------------------------------------------------------------ luz roxa (REJEITADA 29/nov: "ficou ruim"; não usada)
 # Parede clara vira roxo/magenta com brilho no alto à direita (cara de quarto com LED), sombras levemente roxas,
 # luz de recorte magenta pela direita e vinheta. A pele fica natural (só a parede clara e pouco saturada muda).
 @lru_cache(None)
@@ -532,7 +532,7 @@ def render(nome):
                 ultimo = Image.frombytes("RGB", (W, H), raw)
             t = fi / FPS
             ts = s0 + j / FPS
-            img = zoom_plano(luz_roxa(cabelo(ultimo, cfg["bruto"], ts)), k, ts, cfg).convert("RGBA")
+            img = zoom_plano(cabelo(ultimo, cfg["bruto"], ts), k, ts, cfg).convert("RGBA")
             img = compor(img, ts, t, cfg, m, dur)
             wr.stdin.write(img.convert("RGB").tobytes())
             fi += 1
@@ -679,7 +679,7 @@ def frames(nome, ts_out):
         raw = subprocess.run([FF, "-v", "error", "-ss", f"{s0:.3f}", "-i", os.path.join(BR, cfg["bruto"] + ".mp4"),
                               "-frames:v", "1", "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                              capture_output=True).stdout
-        base = luz_roxa(cabelo(Image.frombytes("RGB", (W, H), raw), cfg["bruto"], s0))
+        base = cabelo(Image.frombytes("RGB", (W, H), raw), cfg["bruto"], s0)
         if t >= dur:
             ims.append(tela_final(base, t, dur, cfg).convert("RGB"))
         else:
