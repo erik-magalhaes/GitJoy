@@ -1681,6 +1681,11 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   do mínimo = quinta 10/12. Peças novas NÃO usam prazo progressivo nem assinatura (indefinidos desde 13/nov).
 - **Prêmio do Desafio Hitster TROCADO (24/nov, eles): 1 VOUCHER DE LOCAÇÃO POR PESSOA da mesa campeã** = 1 jogo Pocket ou
   Família por 5 dias, válido até 31/01/2027, resgate pelo WhatsApp, não acumula (não é mais o voucher do café).
+  **2/dez: prêmio TROCADO de novo (eles): quem vencer o Desafio Hitster ganha um 1, 2, 3, LUCHA! (o jogo) + "e outros
+  prêmios"; os vouchers de locação saíram.** Imagem com foco no prêmio (ainda sem reservas): `becas-reels/premio.py` →
+  `out/premio/{post,story}.png` (caixa do Lucha = foto do Rejoy recortada do laranja → `promo/assets/premio/1_2_3_lucha.png`;
+  o recorte antigo do acervo tinha só 229 px). Fotos do site NOVO: `suavez.rejoy.com.br/` lista as imagens 1024 px no S3
+  `lends-images-...amazonaws.com/suavez/<slug>/<id>/<nome>.jpg` (o site antigo do Acervo de Jogos já não responde).
   `desafio_hitster.voucher(n)` (9x5 cm, faixa vermelha listrada com logo e Nº, picote) e post/story/placar/roteiro atualizados.
 - **KIT FINAL DO DOMINGO 13/12 (24/nov), estilo aprovado = guarda-chuvinhas + pisca-pisca sobre FUNDO VERMELHO natalino
   com flocos de neve** (`domingo_carrossel.fundo_natal("vermelho")`; `domingo.VERMELHO = True` põe tudo do domingo nele;

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Imagem do Domingo de Jogos com FOCO NA PREMIAÇÃO (2/dez/2026, pedido dele: "uma imagem com os detalhes do evento,
 preço, mas com foco realmente na premiação"; o Reels do desafio ele não quis). Ainda sem nenhuma reserva.
-Visual aprovado do domingo (vermelho natalino + guarda-chuvinhas + pisca-pisca). O PRÊMIO de verdade aparece: os
-vouchers de locação (desafio_hitster.voucher) em leque = 1 aluguel grátis por pessoa da mesa campeã.
+Visual aprovado do domingo (vermelho natalino + guarda-chuvinhas + pisca-pisca). PRÊMIO (2/dez, eles): quem vencer o
+Desafio Hitster ganha um 1, 2, 3, LUCHA! (o jogo; os vouchers de locação saíram) + "e outros prêmios".
 
     /usr/bin/python3 premio.py      # out/premio/post.png (1080x1350) e story.png (1080x1920, com espaço do link)
 """
@@ -18,16 +18,13 @@ PASTA = os.path.join(D.OUT, "premio")
 VERDE = (24, 110, 66)
 
 
-def leque(w):
-    """3 vouchers em leque (o prêmio de verdade)."""
-    vs = [DH.voucher(n).convert("RGBA") for n in (1, 2, 3)]
-    vs = [v.resize((w, int(w * v.height / v.width)), Image.LANCZOS) for v in vs]
-    tela = Image.new("RGBA", (int(w * 1.55), int(w * 1.05)), (0, 0, 0, 0))
-    cx, cy = tela.width / 2, tela.height / 2
-    for v, (dx, dy, r) in zip(vs, ((-0.2, 0.1, 9), (0.2, 0.08, -8), (0, -0.04, 1))):
-        E.cola(tela, E.bloco(v.width + 16, v.height + 16, BR, raio=12, ow=5, sombra=12), cx + dx * w, cy + dy * w, r, 1, 1)
-        E.cola(tela, v, cx + dx * w, cy + dy * w, r, 1, 1)
-    return tela
+LUCHA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "promo", "assets", "premio", "1_2_3_lucha.png")
+
+
+def premio(h):
+    """O prêmio (2/dez, eles): um 1, 2, 3, Lucha! (foto do Rejoy, recortada do fundo laranja) + "e outros prêmios"."""
+    im = Image.open(LUCHA).convert("RGBA")
+    return im.resize((int(im.width * h / im.height), h), Image.LANCZOS)
 
 
 def info(w=940):
@@ -48,16 +45,17 @@ def arte(h):
     oy = 0 if h == 1350 else 40
     E.cola(img, E.pilula("DOMINGO DE JOGOS · ESPECIAL DE NATAL", 34, VERDE, BR, fonte_titulo=True), 540, oy + 175, 1, 1, 1)
     E.cola(img, E.titulo("TEM PRÊMIO\nNA MESA!", 118, AMA), 540, oy + 325, -2, 1, 1)
-    E.cola(img, E.pilula("A MESA CAMPEÃ DO DESAFIO HITSTER GANHA:", 34, BR, MAR, fonte_titulo=True), 540, oy + 495, 0, 1, 1)
-    E.cola(img, leque(400), 575, oy + 705, 0, 1, 1)
-    E.cola(img, DH.caixa(230), 150, oy + 720, -8, 1, 1)
+    E.cola(img, E.pilula("QUEM VENCER O DESAFIO HITSTER LEVA PRA CASA:", 32, BR, MAR, fonte_titulo=True), 540, oy + 495,
+           0, 1, 1)
+    E.cola(img, premio(350), 575, oy + 705, -4, 1, 1)
+    E.cola(img, DH.caixa(190), 190, oy + 770, -10, 1, 1)
     for x, y, s_, c, r in ((945, oy + 585, 60, AMA, 10), (965, oy + 820, 52, PET, -8)):
         E.cola(img, DH.nota(s_, c), x, y, r, 1, 1)
     frase = E.bloco(900, 120, AMA, raio=30, ow=7, sombra=10).copy()
     d = ImageDraw.Draw(frase)
-    d.text((450, 42), "1 ALUGUEL DE JOGO GRÁTIS", font=E.lilita(52), fill=D.VERM, anchor="mm", stroke_width=2,
+    d.text((450, 44), "UM 1, 2, 3, LUCHA! PRA VOCÊ", font=E.lilita(52), fill=D.VERM, anchor="mm", stroke_width=2,
            stroke_fill=MAR)
-    d.text((450, 92), "pra CADA pessoa da mesa!", font=E.fig(36, 900), fill=MAR, anchor="mm")
+    d.text((450, 93), "E OUTROS PRÊMIOS!", font=E.lilita(38), fill=MAR, anchor="mm")
     E.cola(img, frase, 540, oy + 950, -1, 1, 1)
     E.cola(img, info(), 540, oy + 1142, 0, 0.86, 1)
     if h == 1350:
