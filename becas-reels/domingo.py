@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DOMINGO DE JOGOS NO BECA’S (22/nov/2026): o evento MENSAL (o café não abre aos domingos, a dona propôs um domingo
+"""DOMINGO DE JOGOS NO BECA’S (22/nov/2026): o evento MENSAL (o café abre domingo só de MANHÃ, não à tarde; a dona propôs um domingo
 por mês). Regras do Erik: no máximo 30 VAGAS, pagamento SÓ antecipado (Pix pelo WhatsApp). O mínimo de 15 pessoas é
 INTERNO: não aparece em nenhuma peça. A comunicação foca nas vagas CONTADAS.
 
