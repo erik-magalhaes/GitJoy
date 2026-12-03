@@ -53,7 +53,10 @@ def preco(slug, dias):
 
 
 # ------------------------------------------------------------------ recortes
-VMIN = {"final-girl": 45}  # caixa preta com sombra laranja escura atrás (nas outras, V baixo comia a caixa)
+VMIN = {"final-girl": 45}
+# caixas cor de laranja/marrom (o recorte por cor comia a borda): polígono dos cantos medido na foto, em % da imagem
+POLY = {"procuratos": [(22.6, 9.6), (66.5, 4.4), (76.6, 7.6), (76.2, 88.9), (29.0, 96.2), (22.8, 93.8)],
+        "qui-quitanda": [(23.6, 10.3), (66.0, 4.6), (77.4, 7.2), (77.0, 88.6), (25.0, 96.2), (23.7, 94.0)]}  # caixa preta com sombra laranja escura atrás (nas outras, V baixo comia a caixa)
 
 
 def recorte(slug):
@@ -79,6 +82,15 @@ def recorte(slug):
         return im
     # fundo = mesma cor do canto (matiz ±5, saturação alta), incluindo a SOMBRA laranja mais escura atrás da caixa
     hb = np.median(H[:30, :30])
+    if slug in POLY:
+        h_, w_ = H.shape
+        m = np.zeros((h_, w_), np.uint8)
+        cv2.fillPoly(m, [np.array([(x * w_ / 100, y * h_ / 100) for x, y in POLY[slug]], np.int32)], 1)
+        a = cv2.GaussianBlur(m.astype(np.float32) * 255, (0, 0), 1.5).astype(np.uint8)
+        im = Image.fromarray(np.dstack([cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), a]))
+        im = im.crop(im.getbbox())
+        im.save(cache)
+        return im
     lar = ((np.abs(H - hb) <= 5) & (Sa > 150) & (V > VMIN.get(slug, 85))).astype(np.uint8)
     n, lab = cv2.connectedComponents(lar)
     borda = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
@@ -111,27 +123,17 @@ def sombra(im, r=14, d=(10, 16), a=0.45):
 
 
 # ------------------------------------------------------------------ arte
-def fundo(cor):
-    img = Image.new("RGBA", (S, S), cor + (255,))
-    luz = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(luz).ellipse((-150, 120, S + 150, S + 200), fill=170)
-    luz = luz.filter(ImageFilter.GaussianBlur(160))
-    claro = tuple(min(255, c + 45) for c in cor)
-    img = Image.composite(Image.new("RGBA", (S, S), claro + (255,)), img, luz)
-    d = ImageDraw.Draw(img)
-    import random
-    rnd = random.Random(7)
-    for _ in range(46):  # confetinho só nas bordas
-        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
-        if 120 < x < S - 120 and 170 < y < S - 120:
-            continue
-        c = rnd.choice([AMA, BR, PET, (233, 74, 95)])
-        w, h, ang = rnd.uniform(10, 20), rnd.uniform(5, 9), rnd.uniform(0, 180)
-        p = Image.new("RGBA", (int(w) + 4, int(h) + 4), (0, 0, 0, 0))
-        ImageDraw.Draw(p).rounded_rectangle((2, 2, w, h), 2, fill=c + (230,))
-        p = p.rotate(ang, expand=True)
-        img.alpha_composite(p, (int(x), int(y)))
-    return img
+LARANJA_SITE = (238, 112, 30)   # o laranja liso das fotos do site (estética do site: fundo SEMPRE laranja)
+
+
+def fundo(cor=None):
+    """Fundo laranja como as fotos do site: liso, um pouco mais claro no meio (luz de estúdio)."""
+    base = np.array(LARANJA_SITE, np.float32)
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    r = np.sqrt(((xx - S / 2) / (S * 0.75)) ** 2 + ((yy - S * 0.55) / (S * 0.75)) ** 2)
+    luz = np.clip(1 - r, 0, 1)[..., None]
+    img = base * (0.9 + 0.17 * luz)
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
 def leque(slugs, larg, alt):
@@ -139,7 +141,7 @@ def leque(slugs, larg, alt):
     ims = [recorte(s) for s in slugs]
     n = len(ims)
     hmax = alt if n <= 2 else alt * (0.92 if n == 3 else 0.8)
-    esc = [min(hmax / im.height, (larg / (n * 0.72 + 0.28)) / im.width) for im in ims]
+    esc = [min(hmax / im.height, (larg / (n * 0.72 + 0.28)) / im.width, (larg / n * 1.12) / im.width) for im in ims]
     ims = [im.resize((int(im.width * e), int(im.height * e)), Image.LANCZOS) for im, e in zip(ims, esc)]
     passo = larg / (n + 0.4)
     tela = Image.new("RGBA", (int(larg + 200), int(alt + 200)), (0, 0, 0, 0))
@@ -159,7 +161,7 @@ def selo(txt, s=58, cor=AMA, cor_txt=MAR):
 
 
 def arte(c):
-    img = fundo(c.get("fundo", (244, 136, 37)))
+    img = fundo()
     E.cola(img, E.pilula("COMBO", 40, PET, BR, fonte_titulo=True), 540, 92, -2, 1, 1)
     tit = E.titulo(c["titulo"], c.get("tam", 84), BR)
     if tit.width > 1000:
@@ -198,7 +200,7 @@ def combos():
     for s in fg:
         C.append(dict(nome=f"Final Girl + {FG[s]}", slug="combo-final-girl-" + FG[s].lower().replace("ã", "a").replace(" ", "-"),
                       jogos=["final-girl", s], titulo=f"FINAL GIRL\n+ {FG[s].upper()}", tam=78,
-                      oferta="O FILME SAI PELA METADE!", sub="jogo base + 1 filme", fundo=(150, 26, 34),
+                      oferta="O FILME SAI PELA METADE!", sub="jogo base + 1 filme",
                       tipo="Valor fixo (R$)", valor=f"{desconto_meia([s]):.2f}".replace(".", ","),
                       desc=f"O jogo base do Final Girl com o filme {FG_LONGO[s]}. Você joga sozinho: salve as vítimas, "
                            f"ache uma arma e enfrente o assassino. No combo, o filme sai pela metade do preço."))
@@ -206,13 +208,13 @@ def combos():
                       ((fg[2], fg[3]), "Final Girl + 2 filmes (Circo e Maple Lane)")):
         C.append(dict(nome=nome, slug="final-girl-2-filmes-" + ("a" if par[0] == fg[0] else "b"), jogos=["final-girl", *par],
                       titulo=f"FINAL GIRL\n+ 2 FILMES", tam=84, oferta="OS FILMES SAEM PELA METADE!", tam_oferta=50,
-                      sub=f"{FG[par[0]]} + {FG[par[1]]}", fundo=(150, 26, 34),
+                      sub=f"{FG[par[0]]} + {FG[par[1]]}",
                       tipo="Valor fixo (R$)", valor=f"{desconto_meia(par):.2f}".replace(".", ","),
                       desc=f"O jogo base do Final Girl com dois filmes: {FG_LONGO[par[0]]} e {FG_LONGO[par[1]]}. "
                            f"Dois assassinos diferentes pra enfrentar sozinho, e os filmes saem pela metade do preço."))
     C.append(dict(nome="Final Girl: a maratona (base + 4 filmes)", slug="final-girl-maratona", jogos=["final-girl", *fg],
                   titulo="FINAL GIRL:\nA MARATONA", tam=84, oferta="OS 4 FILMES PELA METADE!", tam_oferta=50,
-                  sub="jogo base + os 4 filmes da 1ª temporada", fundo=(150, 26, 34),
+                  sub="jogo base + os 4 filmes da 1ª temporada",
                   tipo="Valor fixo (R$)", valor=f"{desconto_meia(fg):.2f}".replace(".", ","),
                   desc="O jogo base do Final Girl com os 4 filmes: Happy Trails, Mansão Creech, Carnificina no Circo e Maple "
                        "Lane. Quatro assassinos e quatro cenários pra maratonar sozinho, com todos os filmes pela metade do preço."))
@@ -236,33 +238,33 @@ def combos():
         exps = js[1:]
         C.append(dict(nome=nome, slug=slug, jogos=js, titulo=tit, tam=80,
                       oferta=("EXPANSÃO PELA METADE!" if len(exps) == 1 else "EXPANSÕES PELA METADE!"), tam_oferta=52,
-                      sub="1 a 4 heróis contra o vilão, todo mundo junto", fundo=(28, 124, 150),
+                      sub="1 a 4 heróis contra o vilão, todo mundo junto",
                       tipo="Valor fixo (R$)", valor=f"{desconto_meia(exps):.2f}".replace(".", ","),
                       desc=f"Marvel United é cooperativo: vocês jogam juntos com os heróis pra derrotar o vilão. Neste combo vem "
                            f"{txt}. " + ("A expansão sai" if len(exps) == 1 else "As expansões saem") + " pela metade do preço."))
     C.append(dict(nome="Dungeon Fighter + Fogo Neles!", slug="dungeon-fighter-fogo-neles",
                   jogos=["dungeon-fighter", "dungeon-fighter-fire-at-will"], titulo="DUNGEON FIGHTER\n+ FOGO NELES!", tam=78,
                   oferta="EXPANSÃO PELA METADE!", tam_oferta=52, sub="o jogo em que você ataca jogando o dado na mesa",
-                  fundo=(110, 52, 140), tipo="Valor fixo (R$)", valor=f"{desconto_meia(['dungeon-fighter-fire-at-will']):.2f}".replace(".", ","),
+                  tipo="Valor fixo (R$)", valor=f"{desconto_meia(['dungeon-fighter-fire-at-will']):.2f}".replace(".", ","),
                   desc="Dungeon Fighter é cooperativo e de habilidade: pra atacar os monstros você arremessa o dado no alvo, "
                        "quicando na mesa, por baixo da perna, de olho fechado... A expansão Fogo Neles! traz armas novas e "
                        "sai pela metade do preço no combo."))
     C.append(dict(nome="Festa Hitster (3 edições)", slug="festa-hitster", jogos=["hitster", "hitster-lado-b", "hitster-verao"],
                   titulo="FESTA HITSTER", oferta="3 PELO PREÇO DE 2!", sub="Hitster + Lado B + Summer Party",
-                  fundo=(20, 20, 26), tipo="Percentual (%)", valor="33,33",
+                  tipo="Percentual (%)", valor="33,33",
                   desc="As três edições do Hitster juntas: o original, o Lado B e o Summer Party. Muito mais músicas pra "
                        "festa não acabar, e você leva as três pelo preço de duas."))
     C.append(dict(nome="Convidados Indesejados 1 + 2", slug="convidados-indesejados-1-e-2",
                   jogos=["awkward-guests", "convidados-indesejados-2-os-casos-berwick"],
                   titulo="CONVIDADOS\nINDESEJADOS 1 + 2", tam=80, oferta="O 2 SAI PELA METADE!", tam_oferta=54,
-                  sub="dois mistérios de assassinato pra resolver", fundo=(92, 62, 112),
+                  sub="dois mistérios de assassinato pra resolver",
                   tipo="Valor fixo (R$)", valor=f"{desconto_meia(['convidados-indesejados-2-os-casos-berwick']):.2f}".replace(".", ","),
                   desc="Os dois Convidados Indesejados juntos: interrogue suspeitos, troque pistas e descubra quem matou, como "
                        "e por quê. No combo, o 2 (Os Casos Berwick) sai pela metade do preço."))
     C.append(dict(nome="Faz ou Bebe + 2 expansões", slug="faz-ou-bebe-completo",
                   jogos=["faz-ou-bebe-original", "faz-ou-bebe-errou-bebeu", "faz-ou-bebe-pesadao"],
                   titulo="FAZ OU BEBE\nCOMPLETO", tam=84, oferta="EXPANSÕES PELA METADE!", tam_oferta=52,
-                  sub="Original + Errou, Bebeu + Pesadão · 18+", fundo=(20, 20, 26),
+                  sub="Original + Errou, Bebeu + Pesadão · 18+",
                   tipo="Valor fixo (R$)", valor=f"{desconto_meia(['faz-ou-bebe-errou-bebeu', 'faz-ou-bebe-pesadao']):.2f}".replace(".", ","),
                   desc="O Faz ou Bebe com as duas expansões, Errou, Bebeu e Pesadão: muito mais cartas pro rolê. Proibido para "
                        "menores de 18 anos. No combo, as expansões saem pela metade do preço."))
