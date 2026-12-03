@@ -1,0 +1,674 @@
+{
+ "o-que-o-que": {
+  "nome": "O Que O Quê",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   5
+  ],
+  "tempo": 10,
+  "idade": 6,
+  "exp": false
+ },
+ "duo-regna": {
+  "nome": "Duo Regna",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   2
+  ],
+  "tempo": 10,
+  "idade": 8,
+  "exp": false
+ },
+ "qui-quitanda": {
+  "nome": "Qui-Quitanda",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   4
+  ],
+  "tempo": 10,
+  "idade": 8,
+  "exp": false
+ },
+ "procuratos": {
+  "nome": "ProcuRatos",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   6
+  ],
+  "tempo": 10,
+  "idade": 8,
+  "exp": false
+ },
+ "glifos": {
+  "nome": "Glifos",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   5
+  ],
+  "tempo": 10,
+  "idade": 8,
+  "exp": false
+ },
+ "glitches": {
+  "nome": "Glitches",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   2
+  ],
+  "tempo": 10,
+  "idade": 10,
+  "exp": false
+ },
+ "lemur": {
+  "nome": "Lemur",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   4
+  ],
+  "tempo": 10,
+  "idade": 6,
+  "exp": false
+ },
+ "cordoba": {
+  "nome": "Córdoba",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   2
+  ],
+  "tempo": 10,
+  "idade": 12,
+  "exp": false
+ },
+ "lux-nova": {
+  "nome": "Lux Nova",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   4
+  ],
+  "tempo": 10,
+  "idade": 6,
+  "exp": false
+ },
+ "final-girl": {
+  "nome": "Final Girl",
+  "cat": "Deluxo",
+  "precos": [
+   {
+    "price": "54.99",
+    "days": 5
+   },
+   {
+    "price": "59.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   1
+  ],
+  "tempo": 20,
+  "idade": 14,
+  "exp": false
+ },
+ "final-girl-the-happy-trails-horror": {
+  "nome": "Final Girl: The Happy Trails Horror",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   1
+  ],
+  "tempo": 20,
+  "idade": 14,
+  "exp": true
+ },
+ "final-girl-the-haunting-of-creech-manor": {
+  "nome": "Final Girl: The Haunting of Creech Manor",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   1
+  ],
+  "tempo": 20,
+  "idade": 14,
+  "exp": true
+ },
+ "final-girl-carnage-at-the-carnival": {
+  "nome": "Final Girl: Carnage at The Carnival",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   1
+  ],
+  "tempo": 20,
+  "idade": 14,
+  "exp": true
+ },
+ "final-girl-frightmare-on-maple-lane": {
+  "nome": "Final Girl: Frightmare on Maple Lane",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   1
+  ],
+  "tempo": 20,
+  "idade": 14,
+  "exp": true
+ },
+ "marvel-united": {
+  "nome": "Marvel United",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   4
+  ],
+  "tempo": 40,
+  "idade": 14,
+  "exp": false
+ },
+ "marvel-united-x-men": {
+  "nome": "Marvel United: X-Men",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   5
+  ],
+  "tempo": 40,
+  "idade": 14,
+  "exp": false
+ },
+ "marvel-united-spider-geddon": {
+  "nome": "Marvel United: Spider-Geddon",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   5
+  ],
+  "tempo": 40,
+  "idade": 14,
+  "exp": false
+ },
+ "marvel-united-civil-war": {
+  "nome": "Marvel United: Civil War",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   6
+  ],
+  "tempo": null,
+  "idade": 14,
+  "exp": true
+ },
+ "marvel-united-rise-of-the-black-panther": {
+  "nome": "Marvel United: Rise of the Black Panther",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   4
+  ],
+  "tempo": 30,
+  "idade": 14,
+  "exp": true
+ },
+ "marvel-united-enter-the-spider-verse": {
+  "nome": "Marvel United: Enter the Spider-Verse",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   4
+  ],
+  "tempo": 30,
+  "idade": 14,
+  "exp": true
+ },
+ "marvel-united-x-men-blue-team": {
+  "nome": "Marvel United: X-Men – Blue Team",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   6
+  ],
+  "tempo": 40,
+  "idade": 14,
+  "exp": true
+ },
+ "marvel-united-x-men-gold-team": {
+  "nome": "Marvel United: X-Men – Gold Team",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   6
+  ],
+  "tempo": 40,
+  "idade": 14,
+  "exp": true
+ },
+ "dungeon-fighter": {
+  "nome": "Dungeon Fighter",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   6
+  ],
+  "tempo": 45,
+  "idade": 14,
+  "exp": false
+ },
+ "dungeon-fighter-fire-at-will": {
+  "nome": "Dungeon Fighter: Fogo Neles!",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   6
+  ],
+  "tempo": 45,
+  "idade": 14,
+  "exp": true
+ },
+ "hitster": {
+  "nome": "Hitster",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   10
+  ],
+  "tempo": 30,
+  "idade": 16,
+  "exp": false
+ },
+ "hitster-lado-b": {
+  "nome": "Hitster lado B",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   10
+  ],
+  "tempo": 30,
+  "idade": 16,
+  "exp": false
+ },
+ "hitster-verao": {
+  "nome": "Hitster: Summer Party",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   10
+  ],
+  "tempo": 30,
+  "idade": 14,
+  "exp": false
+ },
+ "convidados-indesejados-2-os-casos-berwick": {
+  "nome": "Convidados Indesejados 2: Os casos Berwick",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   2
+  ],
+  "tempo": 30,
+  "idade": 12,
+  "exp": false
+ },
+ "faz-ou-bebe-original": {
+  "nome": "Faz ou Bebe Original",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   10
+  ],
+  "tempo": 3,
+  "idade": 18,
+  "exp": false
+ },
+ "faz-ou-bebe-errou-bebeu": {
+  "nome": "Faz ou Bebe: Errou, Bebeu",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   2,
+   10
+  ],
+  "tempo": 60,
+  "idade": 18,
+  "exp": true
+ },
+ "faz-ou-bebe-pesadao": {
+  "nome": "Faz ou Bebe: Pesadão",
+  "cat": "Pocket",
+  "precos": [
+   {
+    "price": "12.99",
+    "days": 5
+   },
+   {
+    "price": "14.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   10
+  ],
+  "tempo": 60,
+  "idade": 18,
+  "exp": true
+ },
+ "awkward-guests": {
+  "nome": "Convidados Indesejados",
+  "cat": "Família",
+  "precos": [
+   {
+    "price": "24.99",
+    "days": 5
+   },
+   {
+    "price": "29.99",
+    "days": 7
+   }
+  ],
+  "jog": [
+   1,
+   8
+  ],
+  "tempo": 45,
+  "idade": 12,
+  "exp": false
+ }
+}
