@@ -18,7 +18,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     partes = []
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path="/opt/pw-browsers/chromium" if os.path.exists("/opt/pw-browsers/chromium") else None)
         pg = b.new_page()
         for nome, paisagem in (("kit", False), ("a3", True)):
             pg.goto("file://" + os.path.join(ROOT, nome + ".html"))
@@ -34,7 +34,7 @@ def main():
     final = os.path.join(OUT, "kaizen_do_cafe.pdf")
     doc.save(final)
     for k, page in enumerate(doc, 1):
-        page.get_pixmap(dpi=80).save(os.path.join(OUT, f"pagina_{k}.png"))
+        page.get_pixmap(dpi=150).save(os.path.join(OUT, f"pagina_{k}.png"))
     print(final, len(doc), "páginas")
 
 
