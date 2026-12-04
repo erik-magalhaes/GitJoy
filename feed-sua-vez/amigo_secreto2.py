@@ -36,7 +36,7 @@ JOGOS = [
      "Desvende crimes procurando pistas num mapa gigante da cidade."),
     ("sheriff.png", "o amigo que mente\nna cara dura", "SHERIFF OF NOTTINGHAM", "3 a 6 jogadores · 60 min · 14+",
      "Contrabandeia na sacola e convence o xerife de que é só maçã."),
-    ("critter.png", "quem vive postando\no que cozinhou", "CRITTER KITCHEN", "1 a 5 jogadores · 60 min · 12+",
+    ("critter.png", "quem vive postando\nfoto de comida", "CRITTER KITCHEN", "1 a 5 jogadores · 60 min · 12+",
      "Bichinhos chefs pegando ingredientes e montando os melhores pratos."),
     ("survive.png", "quem ama ver o\ncaos acontecer", "SURVIVE: THE ISLAND", "2 a 5 jogadores · 45 min · 8+",
      "Fuja da ilha que tá afundando... e solte tubarões nos barcos dos amigos."),
