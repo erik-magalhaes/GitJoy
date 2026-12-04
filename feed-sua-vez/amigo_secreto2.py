@@ -188,28 +188,81 @@ def presente_aberto(img, jogo, cx, ybase, alt_jogo, larg_cx=520, seed=0):
     img.alpha_composite(cp, (int(cx - cp.width / 2), int(ybase - hc - y0)))
 
 
+OURO = (214, 170, 60)
+CREME = (255, 250, 238)
+
+
+def brilho(img, cx, cy, r):
+    m = Image.new("L", img.size, 0)
+    ImageDraw.Draw(m).ellipse((cx - r, cy - r, cx + r, cy + r), fill=170)
+    m = m.filter(ImageFilter.GaussianBlur(r * 0.35))
+    img.alpha_composite(Image.composite(Image.new("RGBA", img.size, (255, 236, 160, 255)),
+                                        Image.new("RGBA", img.size, (0, 0, 0, 0)), m))
+
+
+def enfeite(img, arq, cx, top, alt, rot=-4, fio_de=90, larg=None):
+    """Caixa do jogo pendurada no pisca-pisca como bola de Natal: fio dourado + tampinha com argola."""
+    jg = E.jogo(os.path.join(A, arq), alt, larg or int(alt * 1.2))
+    d = ImageDraw.Draw(img)
+    d.line((cx, fio_de, cx, top), fill=OURO, width=5)
+    k = alt / 430
+    tampa = Image.new("RGBA", (int(120 * k), int(70 * k)), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tampa)
+    td.ellipse((42 * k, 0, 78 * k, 30 * k), outline=OURO, width=max(3, int(6 * k)))
+    td.rounded_rectangle((8 * k, 22 * k, 112 * k, 66 * k), int(10 * k), fill=OURO, outline=MAR, width=max(3, int(4 * k)))
+    brilho(img, cx, top + 40 * k + jg.height / 2, int(jg.height * 0.7))
+    j = jg.rotate(rot, expand=True, resample=Image.BICUBIC)
+    img.alpha_composite(j, (int(cx - j.width / 2), int(top + 40 * k)))
+    img.alpha_composite(tampa, (int(cx - tampa.width / 2), int(top - 15 * k)))
+
+
+def quem(perfil):
+    t = perfil.replace("\n", " ")
+    for pre in ("o amigo que ", "a amiga que ", "quem "):
+        if t.startswith(pre):
+            t = t[len(pre):]
+    t = "PRA QUEM " + t.upper()
+    if len(t) > 24:  # quebra em 2 linhas no espaço mais perto do meio
+        esp = [i for i, c in enumerate(t) if c == " "]
+        m = min(esp, key=lambda i: abs(i - len(t) / 2))
+        t = t[:m] + "\n" + t[m + 1:]
+    return t
+
+
 def tela_jogo(k):
     arq, perfil, nome, ficha, frase = JOGOS[k]
     img = fundo()
-    presente_aberto(img, os.path.join(A, arq), W / 2, Y(1025), int(S(470)), int(S(500)), seed=k)
-    pendura(img, etiqueta(perfil, 700, 270), W / 2 + 40, Y(120), -3 if k % 2 else 3)
-    ch = int(S(235))
-    card = E.bloco(960, ch, (255, 250, 238), raio=34, ow=7, sombra=12)
-    img.alpha_composite(card, (54, int(Y(1090))))
-    E.cola(img, E.pilula(f"PRESENTE: {nome}", int(S(44)), AMA, MAR, fonte_titulo=True), W / 2, Y(1090), -1, 1, 1)
-    E.cola(img, E.texto(frase, int(S(33)), MAR, 800, larg_max=880, entre=1.15), W / 2, Y(1090) + S(105), 0, 1, 1)
-    E.cola(img, E.pilula(ficha, int(S(28)), PET, BR), W / 2, Y(1090) + S(195), 0, 1, 1)
+    q = H == 1350
+    enfeite(img, arq, W / 2, 410 if q else 330, 540 if q else 410, rot=-4 if k % 2 else 4)
+    tit = E.titulo(quem(perfil), 78 if q else 64, AMA, larg_max=980)
+    if tit.width > 990:
+        tit = tit.resize((990, int(tit.height * 990 / tit.width)), Image.LANCZOS)
+    E.cola(img, tit, W / 2, 255 if q else 205, -1, 1, 1)
+    E.cola(img, E.pilula(f"PRESENTE: {nome}", 44 if q else 40, VERM, BR, fonte_titulo=True), W / 2,
+           1120 if q else 885, -1, 1, 1)
+    tx = E.texto(frase, 32 if q else 28, BR, 800, larg_max=920 if q else 960, entre=1.12)
+    yf = (1195 if q else 948) + (tx.height - (32 if q else 28) * 1.5) / 2
+    sombra = Image.new("RGBA", tx.size, (0, 0, 0, 0))
+    sombra.putalpha(tx.getchannel("A").filter(ImageFilter.GaussianBlur(4)).point(lambda v: int(v * 0.8)))
+    E.cola(img, sombra, W / 2 + 2, yf + 3, 0, 1, 1)
+    E.cola(img, tx, W / 2, yf, 0, 1, 1)
+    E.cola(img, E.pilula(ficha, 30 if q else 26, CREME, MAR), W / 2, yf + tx.height / 2 + (42 if q else 34), 1, 1, 1)
     return img.convert("RGB")
 
 
 def tela_capa():
     img = fundo()
-    E.cola(img, E.titulo("QUEM VOCÊ\nTIROU NO\nAMIGO SECRETO?", int(S(110)), AMA), W / 2, Y(400), -2, 1, 1)
-    E.cola(img, E.pilula("a gente tem o presente certo!", int(S(44)), BR, MAR, fonte_titulo=True), W / 2, Y(640), 1, 1,
-           1)
-    pendura(img, etiqueta("???", 480, 220), W / 2 - 250, Y(720), 5)
-    presente_aberto(img, os.path.join(A, "sheriff.png"), W / 2 + 220, Y(1210), int(S(430)), int(S(380)))
-    E.cola(img, E.pilula("ARRASTA PRO LADO →", int(S(36)), AMA, MAR, fonte_titulo=True), W / 2, Y(1275), -1, 1, 1)
+    q = H == 1350
+    for arq, cx, top, alt, rot in (("mlem.png", 205, 560 if q else 470, 300 if q else 250, 5),
+                                   ("sheriff.png", 540, 640 if q else 520, 360 if q else 290, -3),
+                                   ("survive.png", 875, 580 if q else 480, 300 if q else 250, -6)):
+        enfeite(img, arq, cx, top, alt, rot, fio_de=90)
+    E.cola(img, E.titulo("QUEM VOCÊ TIROU NO\nAMIGO SECRETO?", 92 if q else 80, AMA), W / 2, 300 if q else 250, -2,
+           1, 1)
+    E.cola(img, E.pilula("a gente tem o presente certo!", 44 if q else 38, VERM, BR, fonte_titulo=True), W / 2,
+           1130 if q else 900, 1, 1, 1)
+    E.cola(img, E.pilula("ARRASTA PRO LADO →", 36 if q else 32, CREME, MAR, fonte_titulo=True), W / 2,
+           1230 if q else 990, -1, 1, 1)
     return img.convert("RGB")
 
 
