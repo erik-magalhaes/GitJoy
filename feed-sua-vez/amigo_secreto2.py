@@ -6,6 +6,7 @@ estavam no amigo secreto de out/2026 nem nos posts recentes. Final = VALE-PRESEN
 
     /usr/bin/python3 amigo_secreto2.py [--quadrado]     # out/amigo_secreto2[_1x1]/01..08.png + stories/
 """
+import math
 import os
 import random
 import sys
@@ -74,14 +75,14 @@ def etiqueta(perfil, w=820, h=360):
         x, y = rnd.uniform(c, w - 8), rnd.uniform(8, h - 8)
         d.point((x, y), fill=KRAFT2)
     d.ellipse((38, h / 2 - 20, 78, h / 2 + 20), fill=(30, 90, 56), outline=MAR, width=6)
-    d.text((c + 50, 58), "PARA:", font=E.lilita(52), fill=VERM, anchor="lm")
-    s = 66
+    d.text((c + 50, h * 0.19), "PARA:", font=E.lilita(int(h * 0.16)), fill=VERM, anchor="lm")
+    s = int(h * 0.2)
     f = E.lilita(s)
     while max(d.textlength(l, font=f) for l in perfil.split("\n")) > w - c - 100:
         s -= 2
         f = E.lilita(s)
     for k, l in enumerate(perfil.split("\n")):
-        d.text((c + 50, 150 + k * s * 1.12), l, font=f, fill=MAR, anchor="lm")
+        d.text((c + 50, h * 0.47 + k * s * 1.12), l, font=f, fill=MAR, anchor="lm")
     return im
 
 
@@ -95,59 +96,116 @@ def pendura(img, tag, cx, ytopo, rot):
     img.alpha_composite(t, (int(cx - t.width / 2), int(ytopo)))
 
 
-def caixa_presente(w, h, cor=VERM, fita=AMA):
-    """Caixa de presente ABERTA (frente) — a tampa fica atrás, inclinada (desenhada à parte)."""
-    sh = 14
-    im = Image.new("RGBA", (w + sh, h + sh), (0, 0, 0, 0))
+def _rabisco(pts, rnd, passo=18, amp=2.6, fechado=True):
+    """Subdivide a linha e treme cada ponto: traço de lápis/caneta feito à mão."""
+    if fechado:
+        pts = pts + [pts[0]]
+    out = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / passo))
+        for k in range(n):
+            u = k / n
+            out.append((x0 + (x1 - x0) * u + rnd.gauss(0, amp), y0 + (y1 - y0) * u + rnd.gauss(0, amp)))
+    out.append((pts[-1][0] + rnd.gauss(0, amp), pts[-1][1] + rnd.gauss(0, amp)))
+    return out
+
+
+def _contorno(d, pts, rnd, cor=MAR, w=5, fechado=True):
+    for k in range(2):  # duas passadas tremidas, como sketch
+        d.line(_rabisco(pts, rnd, amp=2.2 + k), fill=cor, width=w - k * 2, joint="curve")
+
+
+def _hachura(im, mask, cor, esp=13, ang=1.0, larg=4, rnd=None):
+    """Riscos diagonais de lápis de cor dentro da máscara (o fundo da cor aparece entre eles)."""
+    rnd = rnd or random.Random(1)
+    h = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(h)
+    W_, H_ = im.size
+    for c in range(-H_, W_ + H_, esp):
+        x0 = c + rnd.gauss(0, 2)
+        d.line((x0, H_ + 5, x0 + (H_ + 10) * ang, -5), fill=cor, width=larg)
+    im.alpha_composite(Image.composite(h, Image.new("RGBA", im.size, (0, 0, 0, 0)), mask))
+
+
+def _elipse(cx, cy, rx, ry, n=36, rot=0.0):
+    return [(cx + rx * math.cos(2 * math.pi * k / n) * math.cos(rot) - ry * math.sin(2 * math.pi * k / n) *
+             math.sin(rot), cy + rx * math.cos(2 * math.pi * k / n) * math.sin(rot) + ry *
+             math.sin(2 * math.pi * k / n) * math.cos(rot)) for k in range(n)]
+
+
+def caixa_presente(w, h, cor=VERM, fita=AMA, seed=0):
+    """Caixa de presente em SKETCH: cor chapada com hachura de lápis, contorno de caneta tremido em 2 passadas,
+    fita e laço rabiscados por cima."""
+    rnd = random.Random(seed + w)
+    pad = 30
+    lh = int(w * 0.12)                     # o laço fica na FRENTE da caixa (só as alças passam um pouco)
+    im = Image.new("RGBA", (w + 2 * pad, h + lh + 2 * pad), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rectangle((sh, sh, w + sh, h + sh), fill=MAR)
-    d.rectangle((0, 0, w, h), fill=cor, outline=MAR, width=7)
-    rnd = random.Random(w)
+    x0, y0, x1, y1 = pad, pad + lh, pad + w, pad + lh + h
+    corpo = [(x0, y0), (x1, y0 + 3), (x1 - 2, y1), (x0 + 3, y1 - 2)]
+    m = Image.new("L", im.size, 0)
+    ImageDraw.Draw(m).polygon(corpo, fill=255)
+    im.paste(Image.new("RGBA", im.size, cor + (255,)), (0, 0), m)
+    escura = tuple(int(c * 0.72) for c in cor)
     clara = tuple(min(255, int(c + (255 - c) * 0.35)) for c in cor)
-    for _ in range(int(w * h / 2600)):
-        x, y = rnd.uniform(14, w - 14), rnd.uniform(14, h - 14)
-        d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=clara)
-    fw = w // 8
-    d.rectangle((w / 2 - fw / 2, 0, w / 2 + fw / 2, h), fill=fita, outline=MAR, width=5)
-    return im
-
-
-def tampa(w, cor=VERM, fita=AMA):
-    h = int(w * 0.2)
-    im = Image.new("RGBA", (w + 14, h + 14 + 90), (0, 0, 0, 0))
+    _hachura(im, m, escura + (150,), esp=15, ang=0.9, larg=3, rnd=rnd)
+    _hachura(im, m, clara + (120,), esp=23, ang=-0.7, larg=3, rnd=rnd)
+    # fita vertical
+    fw = w // 7
+    fx0, fx1 = (x0 + x1) / 2 - fw / 2, (x0 + x1) / 2 + fw / 2
+    mf = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mf).polygon([(fx0, y0), (fx1, y0 + 2), (fx1 + 2, y1), (fx0 - 1, y1)], fill=255)
+    im.paste(Image.new("RGBA", im.size, fita + (255,)), (0, 0), mf)
+    _hachura(im, mf, (220, 150, 10, 170), esp=11, ang=0.8, larg=3, rnd=rnd)
     d = ImageDraw.Draw(im)
-    y0 = 90
-    d.rectangle((14, y0 + 14, w + 14, y0 + h + 14), fill=MAR)
-    d.rectangle((0, y0, w, y0 + h), fill=cor, outline=MAR, width=7)
-    fw = w // 8
-    d.rectangle((w / 2 - fw / 2, y0, w / 2 + fw / 2, y0 + h), fill=fita, outline=MAR, width=5)
-    r = w * 0.17
-    cx = w / 2
-    d.ellipse((cx - r * 1.05, y0 - r * 0.9, cx - r * 0.05, y0 + r * 0.1), fill=fita, outline=MAR, width=5)
-    d.ellipse((cx + r * 0.05, y0 - r * 0.9, cx + r * 1.05, y0 + r * 0.1), fill=fita, outline=MAR, width=5)
-    d.ellipse((cx - fw * 0.6, y0 - fw * 0.5, cx + fw * 0.6, y0 + fw * 0.5), fill=fita, outline=MAR, width=5)
-    return im
+    _contorno(d, corpo, rnd)
+    _contorno(d, [(fx0, y0), (fx0 - 1, y1)], rnd, w=4, fechado=False)
+    _contorno(d, [(fx1, y0 + 2), (fx1 + 2, y1)], rnd, w=4, fechado=False)
+    # laço: 2 alças + nó
+    cx, cy = (x0 + x1) / 2, y0 + h * 0.42
+    lh = h * 0.55
+    for lado in (-1, 1):
+        pts = _elipse(cx + lado * w * 0.13, cy - lh * 0.42, w * 0.14, lh * 0.36, rot=lado * 0.5)
+        ml = Image.new("L", im.size, 0)
+        ImageDraw.Draw(ml).polygon(pts, fill=255)
+        im.paste(Image.new("RGBA", im.size, fita + (255,)), (0, 0), ml)
+        _hachura(im, ml, (220, 150, 10, 170), esp=11, ang=0.8 * lado, larg=3, rnd=rnd)
+        d = ImageDraw.Draw(im)
+        _contorno(d, pts, rnd, w=5)
+        # pontas da fita caindo
+        _contorno(d, [(cx, cy), (cx + lado * w * 0.16, cy + lh * 0.55)], rnd, w=5, fechado=False)
+    no = _elipse(cx, cy - lh * 0.12, w * 0.05, lh * 0.16)
+    d.polygon(no, fill=fita)
+    _contorno(d, no, rnd, w=5)
+    # risquinhos de brilho (doodle)
+    for ang, dist in ((-2.4, 0.55), (-0.75, 0.55)):
+        bx, by = cx + math.cos(ang) * w * dist, cy - lh * 0.1 + math.sin(ang) * lh * 1.2
+        for k in (-1, 0, 1):
+            a2 = ang + k * 0.35
+            d.line((bx, by, bx + math.cos(a2) * 34, by + math.sin(a2) * 34), fill=(255, 245, 210), width=5)
+    return im, y0  # y0 = onde começa o corpo da caixa
 
 
-def presente_aberto(img, jogo, cx, ybase, alt_jogo, larg_cx=560):
-    """Tampa voando atrás à esquerda, jogo saindo de dentro da caixa, frente da caixa por cima."""
-    hc = int(larg_cx * 0.42)
-    jg = E.jogo(jogo, alt_jogo, int(larg_cx * 0.95))
+def presente_aberto(img, jogo, cx, ybase, alt_jogo, larg_cx=520, seed=0):
+    """Jogo GRANDE saindo de dentro do presente; a caixa (sketch) fica na frente da parte de baixo do jogo."""
+    hc = int(larg_cx * 0.40)
+    jg = E.jogo(jogo, alt_jogo, int(larg_cx * 1.1))
     brilho = Image.new("L", img.size, 0)
-    ImageDraw.Draw(brilho).ellipse((cx - larg_cx * 0.6, ybase - hc - jg.height * 0.9, cx + larg_cx * 0.6,
-                                    ybase - hc * 0.4), fill=150)
-    brilho = brilho.filter(ImageFilter.GaussianBlur(60))
+    ImageDraw.Draw(brilho).ellipse((cx - larg_cx * 0.75, ybase - hc - jg.height * 0.95, cx + larg_cx * 0.75,
+                                    ybase - hc * 0.3), fill=150)
+    brilho = brilho.filter(ImageFilter.GaussianBlur(70))
     img.alpha_composite(Image.composite(Image.new("RGBA", img.size, (255, 236, 160, 255)),
                                         Image.new("RGBA", img.size, (0, 0, 0, 0)), brilho))
-    img.alpha_composite(jg, (int(cx - jg.width / 2), int(ybase - hc * 0.55 - jg.height)))
-    img.alpha_composite(caixa_presente(larg_cx, hc), (int(cx - larg_cx / 2), int(ybase - hc)))
+    img.alpha_composite(jg, (int(cx - jg.width / 2), int(ybase - hc + 45 - jg.height)))
+    cp, y0 = caixa_presente(larg_cx, hc, seed=seed)
+    img.alpha_composite(cp, (int(cx - cp.width / 2), int(ybase - hc - y0)))
 
 
 def tela_jogo(k):
     arq, perfil, nome, ficha, frase = JOGOS[k]
     img = fundo()
-    pendura(img, etiqueta(perfil), W / 2 + 40, Y(150), -3 if k % 2 else 3)
-    presente_aberto(img, os.path.join(A, arq), W / 2, Y(1040), int(S(450 if H == 1350 else 400)), int(S(540)))
+    presente_aberto(img, os.path.join(A, arq), W / 2, Y(1025), int(S(470)), int(S(500)), seed=k)
+    pendura(img, etiqueta(perfil, 700, 270), W / 2 + 40, Y(120), -3 if k % 2 else 3)
     ch = int(S(235))
     card = E.bloco(960, ch, (255, 250, 238), raio=34, ow=7, sombra=12)
     img.alpha_composite(card, (54, int(Y(1090))))
@@ -163,7 +221,7 @@ def tela_capa():
     E.cola(img, E.pilula("a gente tem o presente certo!", int(S(44)), BR, MAR, fonte_titulo=True), W / 2, Y(640), 1, 1,
            1)
     pendura(img, etiqueta("???", 480, 220), W / 2 - 250, Y(720), 5)
-    presente_aberto(img, os.path.join(A, "sheriff.png"), W / 2 + 230, Y(1200), int(S(360)), int(S(400)))
+    presente_aberto(img, os.path.join(A, "sheriff.png"), W / 2 + 220, Y(1210), int(S(430)), int(S(380)))
     E.cola(img, E.pilula("ARRASTA PRO LADO →", int(S(36)), AMA, MAR, fonte_titulo=True), W / 2, Y(1275), -1, 1, 1)
     return img.convert("RGB")
 
