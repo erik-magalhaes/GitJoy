@@ -161,22 +161,9 @@ def caixa_presente(w, h, cor=VERM, fita=AMA, seed=0):
     _contorno(d, corpo, rnd)
     _contorno(d, [(fx0, y0), (fx0 - 1, y1)], rnd, w=4, fechado=False)
     _contorno(d, [(fx1, y0 + 2), (fx1 + 2, y1)], rnd, w=4, fechado=False)
-    # laço: 2 alças + nó
     cx, cy = (x0 + x1) / 2, y0 + h * 0.42
     lh = h * 0.55
-    for lado in (-1, 1):
-        pts = _elipse(cx + lado * w * 0.13, cy - lh * 0.42, w * 0.14, lh * 0.36, rot=lado * 0.5)
-        ml = Image.new("L", im.size, 0)
-        ImageDraw.Draw(ml).polygon(pts, fill=255)
-        im.paste(Image.new("RGBA", im.size, fita + (255,)), (0, 0), ml)
-        _hachura(im, ml, (220, 150, 10, 170), esp=11, ang=0.8 * lado, larg=3, rnd=rnd)
-        d = ImageDraw.Draw(im)
-        _contorno(d, pts, rnd, w=5)
-        # pontas da fita caindo
-        _contorno(d, [(cx, cy), (cx + lado * w * 0.16, cy + lh * 0.55)], rnd, w=5, fechado=False)
-    no = _elipse(cx, cy - lh * 0.12, w * 0.05, lh * 0.16)
-    d.polygon(no, fill=fita)
-    _contorno(d, no, rnd, w=5)
+    d = ImageDraw.Draw(im)  # sem laço (pedido dele: ficou feio)
     # risquinhos de brilho (doodle)
     for ang, dist in ((-2.4, 0.55), (-0.75, 0.55)):
         bx, by = cx + math.cos(ang) * w * dist, cy - lh * 0.1 + math.sin(ang) * lh * 1.2
