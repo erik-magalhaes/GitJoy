@@ -110,10 +110,10 @@ def t_jogos():
     return img.convert("RGB")
 
 
-def t_foto(arq, seg, leg, titulo, texto, ay=0.5, seed=3.0, rot=-3):
+def t_foto(arq, seg, leg, titulo, texto, ay=0.5, seed=3.0, rot=-3, pw=760, ph=560):
     img = base(seed)
     E.cola(img, E.titulo(titulo, 96, LAR), 540, 420, -2, 1, 1)
-    p = M.polaroide(arq, seg, 760, 560, leg, ay)
+    p = M.polaroide(arq, seg, pw, ph, leg, ay)
     E.cola(img, p, 540, 870, rot, 1, 1)
     M.fita(img, 540, 870 - p.height / 2 + 8, rot + 4)
     E.cola(img, E.pilula(texto, 32, BR, MAR), 540, 1250, 1, 1, 1)
@@ -144,8 +144,8 @@ TELAS = [t_capa, t_amigo, t_jogos,
          lambda: t_foto(os.path.join(M.NOV06, "20261106_150657.mp4"), 4.0, "os doces do Beca’s",
                         "O LANCHE DA CONFRA", "R$ 25 do ingresso viram consumação no café: é só escolher!", ay=0.3,
                         seed=2.9),
-         lambda: t_foto(M.DIA, 13.0, "a tarde de 20/11", "FECHA O ANO JOGANDO",
-                        "Uma tarde pra rir, competir e conhecer gente nova antes das festas.", ay=0.3, seed=3.4, rot=3),
+         lambda: t_foto(M.DIA, 4.0, "a tarde de 20/11", "FECHA O ANO JOGANDO",
+                        "Uma tarde pra rir, competir e conhecer gente nova antes das festas.", ay=0.0, seed=3.4, rot=3, pw=500, ph=620),
          t_turma, t_final]
 
 
