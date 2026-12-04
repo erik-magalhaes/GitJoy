@@ -144,20 +144,43 @@ TELAS = [t_capa, t_amigo, t_jogos,
          lambda: t_foto(os.path.join(M.NOV06, "20261106_150657.mp4"), 4.0, "os doces do Beca’s",
                         "O LANCHE DA CONFRA", "R$ 25 do ingresso viram consumação no café: é só escolher!", ay=0.3,
                         seed=2.9),
-         lambda: t_foto(M.DIA, 4.0, "a tarde de 20/11", "FECHA O ANO JOGANDO",
-                        "Uma tarde pra rir, competir e conhecer gente nova antes das festas.", ay=0.0, seed=3.4, rot=3, pw=500, ph=620),
+         lambda: t_foto(M.DIA, 16.0, "a tarde de 20/11", "FECHA O ANO JOGANDO",
+                        "Uma tarde pra rir, competir e conhecer gente nova antes das festas.", ay=0.1, seed=3.4, rot=3),
          t_turma, t_final]
 
 
+QUAD = 1080   # --quadrado: telas 1080x1080 (o conteúdo de y 330–1300 é encaixado em y 280–1045)
+
+
+def quadrado():
+    """Liga o modo 1:1: fundo cortado em 1080x1080 e cada E.cola na tela inteira com posição/escala remapeadas."""
+    global base, PASTA
+    PASTA = os.path.join(D.OUT, "domingo_natal_1x1")
+    base = lambda seed=3.0: DC.fundo_parado().crop((0, 0, CW, QUAD))  # noqa: E731
+    k = (1045 - 280) / (1300 - 330)
+    cola0 = E.cola
+
+    def cola(img, im, cx, cy, rot=0.0, esc=1.0, alpha=1.0):
+        if img.size == (CW, QUAD):
+            cy, esc = 280 + (cy - 330) * k, esc * k
+            cx = 540 + (cx - 540) * k
+        return cola0(img, im, cx, cy, rot, esc, alpha)
+    E.cola = cola
+
+
 def main():
+    import sys
+    if "--quadrado" in sys.argv:
+        quadrado()
     os.makedirs(os.path.join(PASTA, "stories"), exist_ok=True)
     ims = [f() for f in TELAS]
     for k, im in enumerate(ims):
         im.save(os.path.join(PASTA, f"{k + 1:02d}.png"))
-        DC.story_de(im, k == len(ims) - 1).save(os.path.join(PASTA, "stories", f"story_{k + 1:02d}.png"))
+        if im.size[1] == CH:
+            DC.story_de(im, k == len(ims) - 1).save(os.path.join(PASTA, "stories", f"story_{k + 1:02d}.png"))
     sh = Image.new("RGB", (len(ims) * 340, 425), "white")
     for k, im in enumerate(ims):
-        sh.paste(im.resize((340, 425)), (k * 340, 0))
+        sh.paste(im.resize((340, int(340 * im.size[1] / CW))), (k * 340, 0))
     sh.save(os.path.join(PASTA, "previa.jpg"), quality=88)
     print("ok", PASTA)
 
