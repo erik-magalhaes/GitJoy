@@ -36,13 +36,25 @@ def seta():
     s = Image.new("RGBA", (120, 140), (0, 0, 0, 0))
     d = ImageDraw.Draw(s)
     pts = [(42, 0), (78, 0), (78, 70), (112, 70), (60, 136), (8, 70), (42, 70)]
-    d.polygon(pts, fill=VERM)
+    d.polygon(pts, fill=AMA)
     d.line(pts + [pts[0]], fill=MAR, width=6)
     return s
 
 
+def fundo():
+    """Mesmo laranja das fotos/artes do site (combos.LARANJA_SITE), mais claro no meio (pedido dela, 6/dez)."""
+    import numpy as np
+    from PIL import Image
+    import combos as C
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((xx - W / 2) / (W * 0.9)) ** 2 + ((yy - H * 0.5) / (H * 0.7)) ** 2)
+    luz = np.clip(1 - r, 0, 1)[..., None]
+    img = np.array(C.LARANJA_SITE, np.float32) * (0.9 + 0.17 * luz)
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
 def main():
-    img = DV.fundo(W, H)
+    img = fundo()
     DV.faixa_topo(img, y=110)
     E.cola(img, E.titulo("COMO FUNCIONAM\nOS COMBOS?", 92, BR), W / 2, 362, -2, 1, 1)
     E.cola(img, E.pilula("jogos que combinam, alugados juntos com desconto", 31, PET, BR), W / 2, 497, 1, 1, 1)
