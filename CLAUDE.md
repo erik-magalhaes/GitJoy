@@ -1748,3 +1748,8 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   → o fim de cada pedaço agora segue a ENERGIA (total + agudos, `borda()`), até 0,7 s depois da palavra, sem passar da
   palavra seguinte. **Regra para cortes de fala: nunca usar o fim do Whisper sozinho; conferir o agudo no fim de cada
   pedaço.** Para caber em 60 s saíram "E a pontuação é o seguinte" e "aí é hora de contar os pontos finais...". 77,7 s.
+- **ESTRATÉGIA DE INSTAGRAM (6/dez):** análise de posts públicos de ago–nov/2026 em `estrategia/analise_instagram_nov2026.md`
+  (o que rende: descoberta/entretenimento com rosto e prova local; o que não rende: tabela de preço e tutorial sozinhos).
+  Posicionamento: "a curadoria de Mauá que escolhe o jogo certo pro seu rolê e ensina sem você precisar ler manual".
+  Calendário de 4 semanas (7/12/2026 a 3/1/2027, 3 posts por semana + stories, oferta só a cada 15 dias com ocasião) em
+  `estrategia/calendario_4_semanas_dez2026.md`, com os pontos a confirmar (assinatura/combo, vagas reais, preços).
