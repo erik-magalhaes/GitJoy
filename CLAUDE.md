@@ -1759,3 +1759,9 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   (3 pelo preço de 2), gato "deixou" → Convidados Indesejados 1 + 2, sapo culpa o dado → Dungeon Fighter + Fogo Neles!,
   panda nem percebeu → Linha Micro 1, 2 e 3, hamster dramático → Final Girl + Happy Trails. Capa "(e o combo certo pra
   você)", final "TEM COMBO NOVO NO SITE!". 8 telas + stories. Precisa de opencv no /usr/bin/python3.
+- **"QUE TIPO DE FÃ VOCÊ É?" (`feed-sua-vez/seu_fa.py`, 6/dez):** bichinhos NOVOS do Gemini (folha 3x2
+  `assets/seu_fa/gemini_fa.jpg` → `_x4` com Real-ESRGAN; modelo baixado do huggingface Meeperomi/RealESRGAN_x4-onnx,
+  `pip install onnxruntime huggingface_hub`), mesmo layout do `seu_perde_combos.py`, cada fã com um combo do site:
+  guaxinim super-herói → Marvel United + Aranhaverso, morcego terror → Final Girl + Mansão Creech, passarinho karaokê →
+  Festa Hitster, raposa mistério → Convidados Indesejados 1 + 2, preguiça jogo rapidinho → Linha Micro 4, 5 e 6, polvo
+  desafio → Dungeon Fighter + Fogo Neles!. 8 telas + stories.
