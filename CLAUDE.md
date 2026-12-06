@@ -1753,3 +1753,9 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   Posicionamento: "a curadoria de Mauá que escolhe o jogo certo pro seu rolê e ensina sem você precisar ler manual".
   Calendário de 4 semanas (7/12/2026 a 3/1/2027, 3 posts por semana + stories, oferta só a cada 15 dias com ocasião) em
   `estrategia/calendario_4_semanas_dez2026.md`, com os pontos a confirmar (assinatura/combo, vagas reais, preços).
+- **"COMO VOCÊ REAGE QUANDO PERDE?" + COMBOS (`feed-sua-vez/seu_perde_combos.py`, 6/dez, pedido dele: ligar os bichinhos aos
+  combos do site Rejoy, `combos/combos.py`):** mesmos 6 bichinhos; no lugar do jogo, o combo (leque das caixas + oferta em
+  pílula + "combo: nome"): touro vira a mesa → Marvel United + Pantera Negra (cooperativo), galo revanche → Festa Hitster
+  (3 pelo preço de 2), gato "deixou" → Convidados Indesejados 1 + 2, sapo culpa o dado → Dungeon Fighter + Fogo Neles!,
+  panda nem percebeu → Linha Micro 1, 2 e 3, hamster dramático → Final Girl + Happy Trails. Capa "(e o combo certo pra
+  você)", final "TEM COMBO NOVO NO SITE!". 8 telas + stories. Precisa de opencv no /usr/bin/python3.
