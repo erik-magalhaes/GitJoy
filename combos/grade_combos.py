@@ -25,6 +25,9 @@ OUT = os.path.join(C.OUT, "divulga")
 SITE = os.path.join(REPO, "site-fundo", "out")
 FONTE = G.FONTE
 BORDA = (128, 30, 30)
+# 6/dez (ela): SEM tela final de link — no Stories o adesivo fica o vídeo TODO, então a tela final com espaço só no fim
+# não funciona. O vídeo acaba na última arte (12 s); o adesivo vai embaixo da arte (y ≈ 1610–1880, só o fundo desfocado).
+DUR = G.T_FIM
 
 # fotos do site (fundo laranja; os Marvel United das fotos novas padronizadas)
 GRADE = {
@@ -108,13 +111,12 @@ def main():
         b = a.resize((H, H)).crop(((H - W) // 2, 0, (H - W) // 2 + W, H)).filter(ImageFilter.GaussianBlur(30))
         bgs.append(Image.blend(b, Image.new("RGB", b.size, (60, 25, 5)), 0.35).convert("RGBA"))
     let = letreiro()
-    fim = fecho()
     cells = {k: cel(p, G.CX[k[1]][1] - G.CX[k[1]][0], G.CY[k[0]][1] - G.CY[k[0]][0]) for k, p in GRADE.items()}
     tmp = os.path.join(OUT, "_grade_combos.mp4")
     p = subprocess.Popen([ff, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r",
                           str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", tmp],
                          stdin=subprocess.PIPE)
-    for i in range(int(G.DUR * FPS)):
+    for i in range(int(DUR * FPS)):
         t = i / FPS
         if t < G.T_CHEIA:
             fr = Image.new("RGB", (W, H), BORDA)
@@ -124,28 +126,24 @@ def main():
                     fr.paste(cells[(lin, col)], (x0, y0))
                 else:
                     fr.paste((10, 8, 8), (x0, y0, G.CX[col][1], G.CY[lin][1]))
-        elif t < G.T_FIM:
+        else:
             k = max(j for j, c in enumerate(G.CORTES) if c <= t)
             t1 = G.CORTES[k + 1] if k + 1 < len(G.CORTES) else G.T_FIM
             u = (t - G.CORTES[k]) / (t1 - G.CORTES[k])
             fr = tela_combo(artes[k % len(artes)], bgs[k % len(artes)], u)
             fr.alpha_composite(let, (0, 90))
-        else:
-            fr = fim.copy()
-            if t - G.T_FIM < 0.25:
-                fr = Image.blend(fr, Image.new("RGBA", fr.size, (255, 255, 255, 255)), (1 - (t - G.T_FIM) / 0.25) * 0.6)
         p.stdin.write(fr.convert("RGB").tobytes())
     p.stdin.close()
     p.wait()
     sem = os.path.join(OUT, "grade_combos_stories_para_musica_final.mp4")
-    subprocess.run([ff, "-v", "error", "-y", "-i", tmp, "-f", "lavfi", "-t", str(G.DUR), "-i",
+    subprocess.run([ff, "-v", "error", "-y", "-i", tmp, "-f", "lavfi", "-t", str(DUR), "-i",
                     "anullsrc=r=48000:cl=stereo", "-c:v", "copy", "-c:a", "aac", "-shortest", "-movflags", "+faststart",
                     sem], check=True)
     print(sem)
     if G.REF:
         com = os.path.join(OUT, "grade_combos_stories_com_trend_final.mp4")
         subprocess.run([ff, "-v", "error", "-y", "-i", tmp, "-i", G.REF, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                        "-c:a", "aac", "-b:a", "192k", "-af", f"afade=t=out:st={G.DUR - 0.8}:d=0.8", "-shortest",
+                        "-c:a", "aac", "-b:a", "192k", "-af", f"afade=t=out:st={DUR - 0.8}:d=0.8", "-shortest",
                         "-movflags", "+faststart", com], check=True)
         print(com)
     os.remove(tmp)

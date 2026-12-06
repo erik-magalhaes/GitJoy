@@ -70,6 +70,9 @@ tudo antes de começar um vídeo novo: aqui está o que funcionou, o que não fu
   WhatsApp/link na bio, sem buraco) e versão Stories (espaço LIVRE no MEIO, y≈1350–1580, para o adesivo de link, com
   "garanta sua mesa aqui:" + seta). Carrossel 1080x1350 + as mesmas telas como Stories 1080x1920 (tela no meio, y 285–1635;
   último Story com o espaço do link). Ver `becas-reels/no_becas.py` (`--reels`/`--stories`, `salva()`, `story_de()`).
+- **Vídeo de Stories: NUNCA tela final com o espaço do link só no fim** (6/dez, ela: "já falamos isso"): o adesivo fica
+  na tela o vídeo INTEIRO, então o espaço livre tem que existir do começo ao fim (ex.: `combos/grade_combos.py` acaba
+  na última arte e o adesivo vai embaixo dela). Trend de Natal grade 3x3: `becas-reels/grade_natal.py` (tempos medidos).
 
 ## O que todo vídeo precisa ter
 
