@@ -27,6 +27,8 @@ FONTE = G.FONTE
 BORDA = (128, 30, 30)
 # 6/dez (ela): SEM tela final de link — no Stories o adesivo fica o vídeo TODO, então a tela final com espaço só no fim
 # não funciona. O vídeo acaba na última arte (12 s); o adesivo vai embaixo da arte (y ≈ 1610–1880, só o fundo desfocado).
+# --v1 (6/dez, ela: "só a primeira versão, sem a tela final"): sem selos de %, sem fecho; a última arte segue até a música acabar
+V1 = "--v1" in sys.argv
 DUR = 12.9   # 6/dez: com o áudio da referência (a música acaba em ~12,9 s); 12,0–12,9 = '-66%' sobre a grade
 
 # fotos do site (fundo laranja; os Marvel United das fotos novas padronizadas)
@@ -134,27 +136,28 @@ def main():
                     fr.paste(cells[(lin, col)], (x0, y0))
                 else:
                     fr.paste((10, 8, 8), (x0, y0, G.CX[col][1], G.CY[lin][1]))
-        elif t >= G.T_FIM:  # fecho curto: grade escurecida + até 66% (sem espaço de link)
+        elif t >= G.T_FIM and not V1:  # fecho curto: grade escurecida + até 66% (sem espaço de link)
             fr = Image.blend(grade, grade_esc, min(1, (t - G.T_FIM) / 0.15)).convert("RGBA")
             fr.alpha_composite(let, (0, 520))
             G2.cola_esc(fr, oferta, W / 2, 1100, G2.pop(t - G.T_FIM), rot=-3)
         else:
             k = max(j for j, c in enumerate(G.CORTES) if c <= t)
             t1 = G.CORTES[k + 1] if k + 1 < len(G.CORTES) else G.T_FIM
-            u = (t - G.CORTES[k]) / (t1 - G.CORTES[k])
+            u = min(1.0, (t - G.CORTES[k]) / (t1 - G.CORTES[k]))
             fr = tela_combo(artes[k % len(artes)], bgs[k % len(artes)], u)
             fr.alpha_composite(let, (0, 90))
-            G2.cola_esc(fr, selos[k % len(artes)], 165, 600, G2.pop(t - G.CORTES[k], 0.12))
+            if not V1:
+                G2.cola_esc(fr, selos[k % len(artes)], 165, 600, G2.pop(t - G.CORTES[k], 0.12))
         p.stdin.write(fr.convert("RGB").tobytes())
     p.stdin.close()
     p.wait()
-    sem = os.path.join(OUT, "grade_combos_stories_para_musica_final.mp4")
+    sem = os.path.join(OUT, f"grade_combos_stories{'_v1' if V1 else ''}_para_musica_final.mp4")
     subprocess.run([ff, "-v", "error", "-y", "-i", tmp, "-f", "lavfi", "-t", str(DUR), "-i",
                     "anullsrc=r=48000:cl=stereo", "-c:v", "copy", "-c:a", "aac", "-shortest", "-movflags", "+faststart",
                     sem], check=True)
     print(sem)
     if G.REF:
-        com = os.path.join(OUT, "grade_combos_stories_com_trend_final.mp4")
+        com = os.path.join(OUT, f"grade_combos_stories{'_v1' if V1 else ''}_com_trend_final.mp4")
         subprocess.run([ff, "-v", "error", "-y", "-i", tmp, "-i", G.REF, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                         "-c:a", "aac", "-b:a", "192k", "-af", f"afade=t=out:st={DUR - 0.3}:d=0.3", "-shortest",
                         "-movflags", "+faststart", com], check=True)
