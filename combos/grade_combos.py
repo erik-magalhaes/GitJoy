@@ -27,7 +27,7 @@ FONTE = G.FONTE
 BORDA = (128, 30, 30)
 # 6/dez (ela): SEM tela final de link — no Stories o adesivo fica o vídeo TODO, então a tela final com espaço só no fim
 # não funciona. O vídeo acaba na última arte (12 s); o adesivo vai embaixo da arte (y ≈ 1610–1880, só o fundo desfocado).
-DUR = G.T_FIM
+DUR = 12.9   # 6/dez: com o áudio da referência (a música acaba em ~12,9 s); 12,0–12,9 = '-66%' sobre a grade
 
 # fotos do site (fundo laranja; os Marvel United das fotos novas padronizadas)
 GRADE = {
@@ -111,7 +111,15 @@ def main():
         b = a.resize((H, H)).crop(((H - W) // 2, 0, (H - W) // 2 + W, H)).filter(ImageFilter.GaussianBlur(30))
         bgs.append(Image.blend(b, Image.new("RGB", b.size, (60, 25, 5)), 0.35).convert("RGBA"))
     let = letreiro()
+    import grade_combos2 as G2
+    cb = {c["slug"]: c for c in C.combos()}
+    selos = [G2.selo(G2.pct(cb[s])) for s in ordem]
+    grade = Image.new("RGB", (W, H), BORDA)
     cells = {k: cel(p, G.CX[k[1]][1] - G.CX[k[1]][0], G.CY[k[0]][1] - G.CY[k[0]][0]) for k, p in GRADE.items()}
+    for (lin, col), im in cells.items():
+        grade.paste(im, (G.CX[col][0], G.CY[lin][0]))
+    oferta = G2.oferta()
+    grade_esc = Image.blend(grade.filter(ImageFilter.GaussianBlur(14)), Image.new("RGB", grade.size, (50, 12, 8)), 0.5)
     tmp = os.path.join(OUT, "_grade_combos.mp4")
     p = subprocess.Popen([ff, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r",
                           str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", tmp],
@@ -126,12 +134,17 @@ def main():
                     fr.paste(cells[(lin, col)], (x0, y0))
                 else:
                     fr.paste((10, 8, 8), (x0, y0, G.CX[col][1], G.CY[lin][1]))
+        elif t >= G.T_FIM:  # fecho curto: grade escurecida + até 66% (sem espaço de link)
+            fr = Image.blend(grade, grade_esc, min(1, (t - G.T_FIM) / 0.15)).convert("RGBA")
+            fr.alpha_composite(let, (0, 520))
+            G2.cola_esc(fr, oferta, W / 2, 1100, G2.pop(t - G.T_FIM), rot=-3)
         else:
             k = max(j for j, c in enumerate(G.CORTES) if c <= t)
             t1 = G.CORTES[k + 1] if k + 1 < len(G.CORTES) else G.T_FIM
             u = (t - G.CORTES[k]) / (t1 - G.CORTES[k])
             fr = tela_combo(artes[k % len(artes)], bgs[k % len(artes)], u)
             fr.alpha_composite(let, (0, 90))
+            G2.cola_esc(fr, selos[k % len(artes)], 165, 600, G2.pop(t - G.CORTES[k], 0.12))
         p.stdin.write(fr.convert("RGB").tobytes())
     p.stdin.close()
     p.wait()
@@ -143,7 +156,7 @@ def main():
     if G.REF:
         com = os.path.join(OUT, "grade_combos_stories_com_trend_final.mp4")
         subprocess.run([ff, "-v", "error", "-y", "-i", tmp, "-i", G.REF, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                        "-c:a", "aac", "-b:a", "192k", "-af", f"afade=t=out:st={DUR - 0.8}:d=0.8", "-shortest",
+                        "-c:a", "aac", "-b:a", "192k", "-af", f"afade=t=out:st={DUR - 0.3}:d=0.3", "-shortest",
                         "-movflags", "+faststart", com], check=True)
         print(com)
     os.remove(tmp)
