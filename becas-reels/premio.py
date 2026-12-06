@@ -39,7 +39,7 @@ def info(w=940):
     return c
 
 
-def arte(h):
+def arte(h, reels=False):
     """Post 1080x1350 ou Story 1080x1920 (no Story tudo sobe um pouco e fica livre ~y 1470–1640 pro adesivo de link)."""
     img = D.fundo(3.0).crop((0, 0, W, h)) if h == 1350 else D.fundo(3.0)
     oy = 0 if h == 1350 else 40
@@ -60,6 +60,10 @@ def arte(h):
     E.cola(img, info(), 540, oy + 1142, 0, 0.86, 1)
     if h == 1350:
         E.cola(img, E.pilula("VAGAS LIMITADAS · RESERVE PELO LINK NA BIO", 32, PET, BR, fonte_titulo=True), 540, 1308,
+               0, 1, 1)
+        return img.convert("RGB")
+    if reels:  # Reels: sem o espaço do adesivo de link
+        E.cola(img, E.pilula("VAGAS LIMITADAS · RESERVE PELO LINK NA BIO", 34, PET, BR, fonte_titulo=True), 540, 1355,
                0, 1, 1)
         return img.convert("RGB")
     E.cola(img, E.pilula("VAGAS LIMITADAS · GARANTA A SUA AQUI:", 38, PET, BR, fonte_titulo=True), 540, 1355, 0, 1, 1)
