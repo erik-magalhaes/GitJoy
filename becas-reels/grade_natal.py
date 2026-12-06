@@ -144,7 +144,7 @@ def letreiro():
 
 
 def final(stories):
-    return P.arte(1920, reels=not stories).convert("RGBA")
+    return P.arte(1920, reels=True).convert("RGBA")  # 6/dez: nada de espaço de link só no fim, nem no Stories
 
 
 def main():
