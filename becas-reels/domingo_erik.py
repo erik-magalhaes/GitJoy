@@ -45,26 +45,24 @@ GR_BROLL = ("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920
 
 # --- falas: (arquivo, ini, fim, perto?, cobertura [(desde_s, clipe, t0_no_clipe, rótulo)], stickers [(palavra, ...)])
 # cobertura: lista de (início relativo à fala, nome do clipe, início no clipe, rótulo no pé) — até a próxima
+VEL = 1.08     # fala um pouco mais rápida (ele: "não ficou dinâmico o suficiente")
+GAP = 0.06     # entre falas
+# cobertura: (tempo NO BRUTO a partir do qual cobre, clipe, início no clipe, rótulo)
 FALAS = [
-    dict(arq="093105", a=15.30, b=19.95, perto=True, gap=0.15),
-    dict(arq="093224", a=31.35, b=35.60, perto=False, gap=0.15,
-         cob=[(1.45, "jardim", 3.2, None)]),
-    dict(arq="093359", a=30.85, b=34.95, perto=True, gap=0.12,
-         cob=[(1.30, "dia", 39.0, None), (2.75, "dia", 27.0, None)]),
-    dict(arq="093359", a=82.35, b=85.10, perto=False, gap=0.05),
-    dict(arq="093359", a=112.40, b=115.75, perto=False, gap=0.15,
-         cob=[(0.0, "santorini", 7.6, "SANTORINI"), (0.85, "tikal", 13.2, "TIKAL"),
-              (1.65, "dbd", 10.0, "DEAD BY DAYLIGHT"), (2.45, "dia", 0.0, None)]),
-    dict(arq="093654", a=2.95, b=9.45, perto=True, gap=0.15),
-    dict(arq="093812", a=48.75, b=54.35, perto=False, gap=0.15,
-         cob=[(1.35, "dia", 30.0, None), (3.40, "dia", 15.0, None)]),
-    dict(arq="093812", a=15.70, b=20.60, perto=True, gap=0.15,
-         cob=[(2.75, "bolo", 0.2, None)]),
-    dict(arq="093654", a=24.30, b=28.00, perto=False, gap=0.05),
-    dict(arq="093654", a=31.95, b=34.10, perto=False, gap=0.05),
-    dict(arq="093654", a=43.10, b=44.45, perto=True, gap=0.15),
-    dict(arq="093654", a=46.80, b=49.45, perto=False, gap=0.15),
-    dict(arq="093922", a=2.80, b=7.75, perto=True, gap=0.15),
+    dict(arq="093224", a=31.35, b=35.60, cob=[(32.80, "jardim", 3.2, None)]),
+    dict(arq="093359", a=30.95, b=34.95, cob=[(32.15, "dia", 39.0, None), (33.60, "dia", 27.0, None)]),
+    dict(arq="093359", a=83.10, b=85.10),
+    dict(arq="093359", a=112.45, b=115.70,
+         cob=[(112.45, "santorini", 7.6, "SANTORINI"), (113.25, "tikal", 13.2, "TIKAL"),
+              (114.05, "dbd", 21.0, "DEAD BY DAYLIGHT"), (114.85, "dia", 0.0, None)]),
+    dict(arq="093654", a=3.38, b=9.45),
+    dict(arq="093812", a=48.95, b=54.30, cob=[(50.10, "dia", 30.0, None), (52.15, "dia", 15.0, None)]),
+    dict(arq="093812", a=15.70, b=20.50, cob=[(18.45, "bolo", 0.2, None)]),
+    dict(arq="093654", a=24.62, b=28.00),
+    dict(arq="093654", a=32.56, b=34.10),
+    dict(arq="093654", a=43.12, b=44.40),
+    dict(arq="093654", a=46.80, b=49.45),
+    dict(arq="093922", a=3.12, b=7.72),
 ]
 
 CLIPES = {  # nome → (arquivo, rotação extra)
@@ -78,7 +76,6 @@ CLIPES = {  # nome → (arquivo, rotação extra)
 
 # legenda: o que ele FALOU (corrigido do Whisper)
 TEXTOS = [
-    "Você já pensou em um evento que une jogos de tabuleiro com um cafezinho bem gostoso?",
     "Domingo agora tem a Tarde de Jogos especial de Natal no Beca’s Café, e você deveria ir.",
     "No evento a gente vai levar vários jogos e a gente vai estar lá pra ensinar vocês a jogarem todos eles.",
     "Então, mesmo que você só conheça o UNO,",
@@ -99,14 +96,67 @@ TAIL = 3.6   # tela final
 
 
 # ------------------------------------------------------------------ tempos
+def _energia(arq):
+    p = os.path.join(CACHE, f"e16_{arq}.npy")
+    if not os.path.exists(p):
+        os.makedirs(CACHE, exist_ok=True)
+        r = subprocess.run([ffmpeg(), "-v", "error", "-i", os.path.join(BR_, "dez07", arq + ".mp4"), "-ac", "1",
+                            "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True)
+        a = np.frombuffer(r.stdout, np.float32)
+        a = a[:len(a) // 160 * 160].reshape(-1, 160)
+        np.save(p, 20 * np.log10(np.sqrt((a ** 2).mean(1)) + 1e-9))
+    return np.load(p)
+
+
+def pedacos(arq, a, b, sil=-42, pre=0.03, pos=0.05):
+    """Trechos com voz (10 ms); toda pausa (≥ 40 ms abaixo de −42 dB) sai: vira corte seco."""
+    db = _energia(arq)
+    i0, i1 = int(a * 100), int(b * 100)
+    m = db[i0:i1] > sil
+    runs, i = [], 0
+    while i < len(m):
+        if m[i]:
+            j = i
+            while j < len(m) and (m[j] or m[j:j + 4].any()):
+                j += 1
+            runs.append([i0 + i, i0 + j])
+            i = j
+        else:
+            i += 1
+    out = []
+    for s0, e0 in runs:
+        s1, e1 = max(a, s0 / 100 - pre), min(b, e0 / 100 + pos)
+        if out and s1 - out[-1][1] < 0.05:
+            out[-1][1] = e1
+        elif e1 - s1 > 0.08:
+            out.append([s1, e1])
+    return out
+
+
 def linha_do_tempo():
     t = 0.0
-    out = []
+    tl = []
+    n = 0
     for f in FALAS:
-        d = f["b"] - f["a"]
-        out.append(dict(f, ini=t, dur=d))
-        t += d + f["gap"]
-    return out, t
+        ps = []
+        for sa, sb in pedacos(f["arq"], f["a"], f["b"]):
+            ps.append(dict(sa=sa, sb=sb, ini=t, dur=(sb - sa) / VEL, perto=n % 2 == 0, n=n))
+            t += (sb - sa) / VEL
+            n += 1
+        tl.append(dict(f, ini=ps[0]["ini"], dur=t - ps[0]["ini"], ps=ps, gap=GAP))
+        t += GAP
+    return tl, t
+
+
+def mapa(k, s):
+    """Tempo do bruto (fala k) → tempo no vídeo."""
+    f = TL[k]
+    for p in f["ps"]:
+        if s < p["sa"]:
+            return p["ini"]
+        if s <= p["sb"]:
+            return p["ini"] + (s - p["sa"]) / VEL
+    return f["ini"] + f["dur"]
 
 
 TL, T_FIM = linha_do_tempo()
@@ -117,40 +167,50 @@ def fala_em(t):
     for k, f in enumerate(TL):
         if t < f["ini"] + f["dur"] + f["gap"]:
             return k, f
-    return None, None
+    return len(TL) - 1, TL[-1]
 
 
 # ------------------------------------------------------------------ quadros
-def _extrai(pasta, arq, t0, d, vf):
+def _extrai(pasta, arq, t0, d, vf, vel=1.0):
     if os.path.isdir(pasta) and os.listdir(pasta):
         return
     os.makedirs(pasta, exist_ok=True)
-    subprocess.run([ffmpeg(), "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{d + 0.3:.3f}", "-i", arq, "-vf",
-                    f"fps={FPS},{vf}", "-q:v", "2", os.path.join(pasta, "%04d.jpg")], check=True)
+    subprocess.run([ffmpeg(), "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{d * vel + 0.3:.3f}", "-i", arq, "-vf",
+                    f"setpts=PTS/{vel},fps={FPS},{vf}", "-q:v", "2", os.path.join(pasta, "%04d.jpg")], check=True)
     print("cache:", os.path.basename(pasta), len(os.listdir(pasta)), flush=True)
 
 
-def _pasta_fala(k):
-    return os.path.join(CACHE, f"fala{k:02d}")
+def _pasta_p(p):
+    return os.path.join(CACHE, f"p_{p['n']:03d}_{p['sa']:.2f}_{'p' if p['perto'] else 'a'}")
+
+
+def cobs(k):
+    """[(início no vídeo, fim no vídeo, clipe, t0, rótulo)]"""
+    f = TL[k]
+    c = f.get("cob", [])
+    fim = f["ini"] + f["dur"] + f["gap"]
+    out = []
+    for j, (src, nome, t0, rot) in enumerate(c):
+        a = mapa(k, src)
+        b = mapa(k, c[j + 1][0]) if j + 1 < len(c) else fim
+        out.append((a, b, nome, t0, rot))
+    return out
 
 
 def _pasta_cob(k, j):
-    return os.path.join(CACHE, f"cob{k:02d}_{j}")
-
-
-def cob_dur(f, j):
-    cob = f.get("cob", [])
-    fim = f["dur"] + f["gap"]
-    return (cob[j + 1][0] if j + 1 < len(cob) else fim) - cob[j][0]
+    a, b, nome, t0, _ = cobs(k)[j]
+    return os.path.join(CACHE, f"cob_{nome}_{t0:.2f}_{b - a:.2f}")
 
 
 def prepara():
     for k, f in enumerate(TL):
-        crop = CROP_PERTO if f["perto"] else CROP_ABERTO
-        _extrai(_pasta_fala(k), os.path.join(BR_, "dez07", f["arq"] + ".mp4"), f["a"], f["dur"] + f["gap"],
-                f"{crop},{GR_ERIK}")
-        for j, (_, nome, t0, _) in enumerate(f.get("cob", [])):
-            _extrai(_pasta_cob(k, j), os.path.join(BR_, CLIPES[nome]), t0, cob_dur(f, j), GR_BROLL)
+        for p in f["ps"]:
+            crop = CROP_PERTO if p["perto"] else CROP_ABERTO
+            ext = GAP if p is f["ps"][-1] else 0
+            _extrai(_pasta_p(p), os.path.join(BR_, "dez07", f["arq"] + ".mp4"), p["sa"], p["dur"] + ext,
+                    f"{crop},{GR_ERIK}", VEL)
+        for j, (a, b, nome, t0, _) in enumerate(cobs(k)):
+            _extrai(_pasta_cob(k, j), os.path.join(BR_, CLIPES[nome]), t0, b - a, GR_BROLL)
 
 
 @lru_cache(maxsize=64)
@@ -164,13 +224,16 @@ def _q(pasta, u):
 
 
 def base_fala(k, f, t):
-    u = t - f["ini"]
-    for j in range(len(f.get("cob", [])) - 1, -1, -1):
-        s, nome, t0, rot = f["cob"][j]
-        if u >= s:
-            img = _q(_pasta_cob(k, j), u - s)
-            return img, rot, True
-    return _q(_pasta_fala(k), u), None, False
+    cs = cobs(k)
+    for j in range(len(cs) - 1, -1, -1):
+        a, b, nome, t0, rot = cs[j]
+        if t >= a:
+            return _q(_pasta_cob(k, j), t - a), (rot, a), True
+    p = f["ps"][0]
+    for q in f["ps"]:
+        if t >= q["ini"]:
+            p = q
+    return _q(_pasta_p(p), t - p["ini"]), None, False
 
 
 # ------------------------------------------------------------------ peças
@@ -189,11 +252,11 @@ def caixa_hitster(h=330):
 
 
 def palavra_t(k, palavra):
-    """Tempo (no vídeo) da 1ª palavra que começa com `palavra` na fala k (Whisper medium do bruto)."""
-    f = TL[k]
+    """Tempo (no vídeo) da 1ª palavra que começa com `palavra` na fala k (numeração antiga: 1 = "domingo agora")."""
+    f = TL[k - 1]
     for w in PALAVRAS.get(f["arq"], []):
-        if f["a"] - 0.05 <= w["s"] <= f["b"] and w["w"].strip().lower().startswith(palavra.lower()):
-            return f["ini"] + w["s"] - f["a"]
+        if f["a"] - 0.1 <= w["s"] <= f["b"] and w["w"].strip().lower().startswith(palavra.lower()):
+            return mapa(k - 1, w["s"])
     return f["ini"] + 0.3
 
 
@@ -203,11 +266,8 @@ PALAVRAS = json.load(open(os.path.join(BR_, "dez07", "transc.json")))
 def stickers(img, t, k, f, cob):
     """Informações na tela no momento em que ele fala."""
     u0 = f["ini"]
-    if k == 0:
-        K.escurece(img, 1020, 1360, 150)
-        K.poe(img, K.titulo("JOGOS DE TABULEIRO", 92, BR), W / 2, 1110, t, 0.1, -2)
-        K.poe(img, K.titulo("+ CAFEZINHO?", 120, AMA), W / 2, 1250, t, palavra_t(0, "cafezinho"), 2)
-    elif k == 1:
+    if k == 1:
+        K.poe(img, E.pilula("DOMINGO, 13/12", 54, AMA, MAR, fonte_titulo=True), W / 2, 1330, t, 0.05, 2)
         if cob:
             K.escurece(img, 560, 1330, 120)
         K.poe(img, D.selo_fim_de_ano(46), W / 2, 700, t, palavra_t(1, "especial"), -2)
@@ -222,8 +282,9 @@ def stickers(img, t, k, f, cob):
         u = t - u0
         if cob and cob != "gente":
             pass
-        if u > 2.45:
-            K.poe(img, K.etiqueta("+ GENTE NOVA!", 64, AMA, MAR), W / 2, 1220, t, u0 + 2.5, -2)
+        tg = mapa(3, 114.85)
+        if t >= tg:
+            K.poe(img, K.etiqueta("+ GENTE NOVA!", 64, AMA, MAR), W / 2, 1220, t, tg + 0.05, -2)
     elif k == 5:
         t_d = palavra_t(5, "desafio")
         if t < t_d:
@@ -249,12 +310,12 @@ def stickers(img, t, k, f, cob):
         K.poe(img, E.pilula("+ JOGOS E MONITORIA", 40, VERDE, BR, fonte_titulo=True), W / 2, 1335, t,
               palavra_t(7, "diverte"), -1)
     elif 8 <= k <= 10:
-        t8, t9, t10 = TL[8]["ini"], TL[9]["ini"], TL[10]["ini"]
-        K.poe(img, E.pilula("BECA’S CAFÉ · RUA SOROCABA, 35 · MAUÁ", 36, BR, MAR, fonte_titulo=True), W / 2, 1275, t,
+        t9, t10 = TL[8]["ini"], TL[9]["ini"]
+        K.poe(img, E.pilula("BECA’S CAFÉ · RUA SOROCABA, 35 · MAUÁ", 36, BR, MAR, fonte_titulo=True), W / 2, 1325, t,
               palavra_t(8, "becas"), -1)
-        K.poe(img, K.titulo("DOMINGO, 13/12", 100, AMA), W / 2, 1170, t, palavra_t(8, "13"), -2)
-        K.poe(img, K.etiqueta("DAS 13H ÀS 19H", 52, PET, BR), W / 2, 1360, t, t9 + 0.2, 2)
-        K.poe(img, K.etiqueta("AS VAGAS ESTÃO ACABANDO!", 48, (206, 38, 44), BR), W / 2, 1445, t, t10 + 0.05, -2)
+        K.poe(img, K.titulo("DOMINGO, 13/12", 96, AMA), W / 2, 1235, t, palavra_t(8, "13"), -2)
+        K.poe(img, K.etiqueta("DAS 13H ÀS 19H", 50, PET, BR), W / 2, 1395, t, t9 + 0.2, 2)
+        K.poe(img, K.etiqueta("AS VAGAS ESTÃO ACABANDO!", 48, (206, 38, 44), BR), W / 2, 1460, t, t10 + 0.05, -2)
     elif k == 11:
         K.poe(img, K.titulo("GARANTA\nSUA VAGA!", 128, AMA), W / 2, 1120, t, palavra_t(11, "garante"), -2)
         K.poe(img, E.pilula("LINK NA BIO", 52, PET, BR, fonte_titulo=True), W / 2, 1330, t, palavra_t(11, "link"), 2)
@@ -279,7 +340,6 @@ def _palavras_fala(k):
     txt = TEXTOS[k].split()
     if not ws:
         return []
-    # reparte o tempo do Whisper entre as palavras do TEXTO (mesmo número → 1:1; senão pelas letras)
     if len(ws) == len(txt):
         ts = [(w["s"], w["e"]) for w in ws]
     else:
@@ -290,8 +350,7 @@ def _palavras_fala(k):
             a = s0 + (s1 - s0) * acc / tot
             acc += len(x)
             ts.append((a, s0 + (s1 - s0) * acc / tot))
-    cl = lambda v: min(max(v, f["a"]), f["b"])  # noqa: E731
-    return [(x, f["ini"] + cl(a) - f["a"], f["ini"] + cl(b) - f["a"]) for x, (a, b) in zip(txt, ts)]
+    return [(x, mapa(k, a), mapa(k, b)) for x, (a, b) in zip(txt, ts)]
 
 
 @lru_cache(None)
@@ -362,15 +421,13 @@ def quadro(t, leg=True):
     k, f = fala_em(t)
     base, rot, cob = base_fala(k, f, t)
     img.alpha_composite(base)
-    if rot:
-        u = t - f["ini"]
-        s = [c[0] for c in f["cob"] if c[3] == rot][0]
-        rotulo_jogo(img, rot, t, f["ini"] + s)
+    if rot and rot[0]:
+        rotulo_jogo(img, rot[0], t, rot[1])
     # pisca-pisca no alto e logo no canto
     img.alpha_composite(_luzes(int(t * 2.5) % 2), (0, 0))
     lg = K.logo(150)
     img.alpha_composite(lg, (W - 185, 150))
-    stickers(img, t, k, f, cob)
+    stickers(img, t, k + 1, f, cob)
     if leg:
         legenda(img, t)
     return img.convert("RGB")
@@ -390,10 +447,11 @@ VOZ = ("highpass=f=80,afftdn=nr=10:nf=-45:tn=1,equalizer=f=250:t=q:w=1:g=-2,equa
 
 
 def _wav(arq, a, d):
-    p = os.path.join(CACHE, f"voz_{arq}_{a:.2f}_{d:.2f}.f32")
+    p = os.path.join(CACHE, f"voz_{arq}_{a:.2f}_{d:.2f}_{VEL}.f32")
     if not os.path.exists(p):
         r = subprocess.run([ffmpeg(), "-v", "error", "-ss", f"{a:.3f}", "-t", f"{d:.3f}", "-i",
-                            os.path.join(BR_, "dez07", arq + ".mp4"), "-af", VOZ, "-ac", "1", "-ar", str(SR),
+                            os.path.join(BR_, "dez07", arq + ".mp4"), "-af", VOZ + f",atempo={VEL}", "-ac", "1",
+                            "-ar", str(SR),
                             "-f", "f32le", "-"], capture_output=True, check=True)
         open(p, "wb").write(r.stdout)
     return np.frombuffer(open(p, "rb").read(), np.float32).copy()
@@ -408,13 +466,14 @@ def audio():
     n = int(DUR * SR) + SR
     voz = np.zeros(n, np.float32)
     for f in TL:
-        x = _wav(f["arq"], f["a"], f["dur"])
-        x *= 0.12 / nivel(x)                    # ganho FIXO por fala (sem bombear)
-        fd = int(0.012 * SR)
-        x[:fd] *= np.linspace(0, 1, fd)
-        x[-fd:] *= np.linspace(1, 0, fd)
-        i = int(f["ini"] * SR)
-        voz[i:i + len(x)] += x[: n - i]
+        g = 0.12 / nivel(_wav(f["arq"], f["a"], f["b"] - f["a"]))   # ganho FIXO por fala (sem bombear)
+        for p in f["ps"]:
+            x = _wav(f["arq"], p["sa"], p["sb"] - p["sa"]) * g
+            fd = int(0.008 * SR)
+            x[:fd] *= np.linspace(0, 1, fd)
+            x[-fd:] *= np.linspace(1, 0, fd)
+            i = int(p["ini"] * SR)
+            voz[i:i + len(x)] += x[: n - i]
     mus = S.musica_pop(DUR + 1, 0.0)[:n]
     mus = np.pad(mus, (0, max(0, n - len(mus))))[:n].astype(np.float32)
     # ducking: a trilha abaixa onde há voz
