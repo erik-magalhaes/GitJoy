@@ -38,6 +38,7 @@ CAIXAS = {  # slug do site → foto 3D oficial
     "flip-7-with-a-vengeance": f"{REPO}/gravados-reels/assets/top10/flip_7_a_vinganca.png",
     "codenames-pictures": f"{HC}/c_digo_secreto_imagens.png",
     "segue-o-fluxo": f"{HC}/segue_o_fluxo.png",
+    "marvel-united-multiverse": f"{MU}/multiverse.png",  # 7/dez: a do site já é laranja (foto real); ela pediu igual aos outros Marvel
     "disney-coup-artimanhas-ardilosas": f"{OF}/disney_coup.png",
     "infinity-gauntlet-a-love-letter-game": f"{OF}/manopla.png",
 }
