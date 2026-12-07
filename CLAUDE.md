@@ -1765,3 +1765,11 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   guaxinim super-herói → Marvel United + Aranhaverso, morcego terror → Final Girl + Mansão Creech, passarinho karaokê →
   Festa Hitster, raposa mistério → Convidados Indesejados 1 + 2, preguiça jogo rapidinho → Linha Micro 4, 5 e 6, polvo
   desafio → Dungeon Fighter + Fogo Neles!. 8 telas + stories.
+- **Vídeo GRAVADO do Domingo de Jogos 13/12 (`becas-reels/domingo_erik.py`, 7/dez):** roteiro meu, o Erik gravou SOZINHO na
+  estante com o Hitster (6 vídeos 20261207_0931–0939 → `brutos/dez07/`, fora do git; `transc.json` = Whisper medium).
+  **Regra dele: NUNCA mostrar o topo da estante (bagunça)** → todo plano dele é recortado de y≥286 do bruto (`TOPO`) e o
+  pisca-pisca fica por cima. Pedidos: corte dinâmico, informação na tela no momento da fala, usar material ainda não usado:
+  cenas de jogo de 28–29/nov (Drive de brutos, `brutos/nov28/`: 29_144011 Santorini com mãos, 29_145810 Tikal, 29_143332
+  Dead by Daylight, 170418 escuro/sem uso) e trechos novos do 180822 (20/11). Ele não diz o horário do Desafio Hitster.
+  13 falas (última tentativa boa de cada; o microfone dele zera o silêncio, então a energia acha os cortes), cobertura por
+  fala (`cob`), stickers por palavra, legenda palavra a palavra, tela final vermelha do `domingo.py`. ~56 s.
