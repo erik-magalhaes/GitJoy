@@ -49,15 +49,13 @@ VEL = 1.08     # fala um pouco mais rápida (ele: "não ficou dinâmico o sufici
 GAP = 0.06     # entre falas
 # cobertura: (tempo NO BRUTO a partir do qual cobre, clipe, início no clipe, rótulo)
 FALAS = [
-    dict(arq="093224", a=31.35, b=35.60, cob=[(32.80, "jardim", 3.2, None)]),
-    dict(arq="093359", a=30.95, b=34.95, cob=[(32.15, "dia", 39.0, None), (33.60, "dia", 27.0, None)]),
+    dict(arq="093224", a=31.35, b=35.60, pip=[(33.30, "jardim", 3.2, 1.6, "o Beca’s Café")]),
+    dict(arq="093359", a=30.95, b=34.95, pip=[(31.90, "dia", 39.0, 1.3, "a mesa de jogos"), (33.40, "dia", 27.0, 1.3, "a gente ensina")]),
     dict(arq="093359", a=83.10, b=85.10),
-    dict(arq="093359", a=112.45, b=115.70,
-         cob=[(112.45, "santorini", 7.6, "SANTORINI"), (113.25, "tikal", 13.2, "TIKAL"),
-              (114.05, "dbd", 21.0, "DEAD BY DAYLIGHT"), (114.85, "dia", 0.0, None)]),
-    dict(arq="093654", a=3.38, b=9.45),
-    dict(arq="093812", a=48.95, b=54.30, cob=[(50.10, "dia", 30.0, None), (52.15, "dia", 15.0, None)]),
-    dict(arq="093812", a=15.70, b=20.50, cob=[(18.45, "bolo", 0.2, None)]),
+    dict(arq="093359", a=112.45, b=115.70, pip=[(114.75, "dia", 0.0, 1.2, "gente nova")]),
+    dict(arq="093654", a=3.38, b=9.45, pip=[(4.30, "santorini", 14.0, 0.8, "Santorini"), (4.95, "tikal", 16.5, 0.8, "Tikal")]),
+    dict(arq="093812", a=48.95, b=54.30, pip=[(50.30, "dia", 30.0, 1.4, "dia 20/11"), (52.40, "dia", 15.0, 1.4, "mesas cheias")]),
+    dict(arq="093812", a=15.70, b=20.50, pip=[(18.30, "bolo", 0.2, 1.6, "consumação no café")]),
     dict(arq="093654", a=24.62, b=28.00),
     dict(arq="093654", a=32.56, b=34.10),
     dict(arq="093654", a=43.12, b=44.40),
@@ -184,22 +182,20 @@ def _pasta_p(p):
     return os.path.join(CACHE, f"p_{p['n']:03d}_{p['sa']:.2f}_{'p' if p['perto'] else 'a'}")
 
 
-def cobs(k):
-    """[(início no vídeo, fim no vídeo, clipe, t0, rótulo)]"""
-    f = TL[k]
-    c = f.get("cob", [])
-    fim = f["ini"] + f["dur"] + f["gap"]
+PIP_W, PIP_H = 330, 440
+
+
+def pips(k):
+    """[(início no vídeo, fim, clipe, t0, legenda, lado)] — quadrinhos pequenos por cima do vídeo dele."""
     out = []
-    for j, (src, nome, t0, rot) in enumerate(c):
+    for j, (src, nome, t0, d, leg) in enumerate(TL[k].get("pip", [])):
         a = mapa(k, src)
-        b = mapa(k, c[j + 1][0]) if j + 1 < len(c) else fim
-        out.append((a, b, nome, t0, rot))
+        out.append((a, a + d, nome, t0, leg, (k + j) % 2))
     return out
 
 
-def _pasta_cob(k, j):
-    a, b, nome, t0, _ = cobs(k)[j]
-    return os.path.join(CACHE, f"cob_{nome}_{t0:.2f}_{b - a:.2f}")
+def _pasta_pip(nome, t0, d):
+    return os.path.join(CACHE, f"pip_{nome}_{t0:.2f}_{d:.2f}")
 
 
 def prepara():
@@ -209,8 +205,10 @@ def prepara():
             ext = GAP if p is f["ps"][-1] else 0
             _extrai(_pasta_p(p), os.path.join(BR_, "dez07", f["arq"] + ".mp4"), p["sa"], p["dur"] + ext,
                     f"{crop},{GR_ERIK}", VEL)
-        for j, (a, b, nome, t0, _) in enumerate(cobs(k)):
-            _extrai(_pasta_cob(k, j), os.path.join(BR_, CLIPES[nome]), t0, b - a, GR_BROLL)
+        for a, b, nome, t0, _, _ in pips(k):
+            _extrai(_pasta_pip(nome, t0, b - a), os.path.join(BR_, CLIPES[nome]), t0, b - a,
+                    f"scale={PIP_W}:{PIP_H}:force_original_aspect_ratio=increase,crop={PIP_W}:{PIP_H},"
+                    "hqdn3d=2:2:3:3,eq=contrast=1.03:saturation=1.05")
 
 
 @lru_cache(maxsize=64)
@@ -224,11 +222,6 @@ def _q(pasta, u):
 
 
 def base_fala(k, f, t):
-    cs = cobs(k)
-    for j in range(len(cs) - 1, -1, -1):
-        a, b, nome, t0, rot = cs[j]
-        if t >= a:
-            return _q(_pasta_cob(k, j), t - a), (rot, a), True
     p = f["ps"][0]
     for q in f["ps"]:
         if t >= q["ini"]:
@@ -237,6 +230,34 @@ def base_fala(k, f, t):
 
 
 # ------------------------------------------------------------------ peças
+@lru_cache(None)
+def _moldura(leg):
+    w, h = PIP_W + 32, PIP_H + 96
+    m = Image.new("RGBA", (w + 24, h + 24), (0, 0, 0, 0))
+    sh = Image.new("RGBA", m.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((16, 18, w + 16, h + 18), 14, fill=(30, 18, 10, 120))
+    m.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+    ImageDraw.Draw(m).rounded_rectangle((8, 8, w + 8, h + 8), 14, fill=(255, 252, 245, 255))
+    if leg:
+        f = E.lilita(38)
+        ImageDraw.Draw(m).text((8 + w / 2, 8 + PIP_H + 16 + 40), leg, font=f, fill=MAR, anchor="mm")
+    return m
+
+
+def pip(img, quadro_, leg, lado, u, falta):
+    """Polaroide pequena no alto (esquerda ou direita), entra e sai com um pulinho."""
+    m = _moldura(leg).copy()
+    m.alpha_composite(quadro_.convert("RGBA"), (24, 24))
+    esc = min(1.0, u / 0.18, falta / 0.15)
+    esc = max(0.0, esc)
+    if esc <= 0:
+        return
+    s = 0.6 + 0.4 * (1 - (1 - esc) ** 3) if esc < 1 else 1.0
+    x = 205 if lado == 0 else W - 205
+    E.cola(img, m, x, 590, -5 if lado == 0 else 5, s * 0.92, min(1.0, esc * 1.5))
+
+
+
 @lru_cache(None)
 def caixa_lucha(h=330):
     im = Image.open(os.path.join(ROOT, "..", "promo", "assets", "premio", "1_2_3_lucha.png")).convert("RGBA")
@@ -267,24 +288,17 @@ def stickers(img, t, k, f, cob):
     """Informações na tela no momento em que ele fala."""
     u0 = f["ini"]
     if k == 1:
-        K.poe(img, E.pilula("DOMINGO, 13/12", 54, AMA, MAR, fonte_titulo=True), W / 2, 1330, t, 0.05, 2)
-        if cob:
-            K.escurece(img, 560, 1330, 120)
-        K.poe(img, D.selo_fim_de_ano(46), W / 2, 700, t, palavra_t(1, "especial"), -2)
-        K.poe(img, K.titulo("TARDE\nDE JOGOS", 150, LAR), W / 2, 930, t, palavra_t(1, "tarde"), -2)
-        K.poe(img, K.etiqueta("NO BECA’S CAFÉ", 60, PET, BR), W / 2, 1190, t, palavra_t(1, "becas"), 2)
+        K.poe(img, E.pilula("DOMINGO, 13/12", 56, AMA, MAR, fonte_titulo=True), W / 2, 1060, t, 0.05, 2)
+        K.poe(img, K.titulo("TARDE DE JOGOS", 104, LAR), W / 2, 1180, t, palavra_t(1, "tarde"), -2)
+        K.poe(img, D.selo_fim_de_ano(42), 330, 1300, t, palavra_t(1, "especial"), -3)
+        K.poe(img, K.etiqueta("NO BECA’S CAFÉ", 52, PET, BR), 760, 1310, t, palavra_t(1, "becas"), 3)
     elif k == 2:
         K.poe(img, K.etiqueta("A GENTE LEVA OS JOGOS", 54, AMA, MAR), W / 2, 1150, t, palavra_t(2, "levar"), -2)
         K.poe(img, K.etiqueta("E ENSINA TODOS ELES!", 54, BR, MAR), W / 2, 1260, t, palavra_t(2, "ensinar"), 2)
     elif k == 3:
         K.poe(img, K.titulo("SÓ CONHECE\nO UNO?", 120, AMA), W / 2, 1330, t, palavra_t(3, "mesmo"), -2)
     elif k == 4:
-        u = t - u0
-        if cob and cob != "gente":
-            pass
-        tg = mapa(3, 114.85)
-        if t >= tg:
-            K.poe(img, K.etiqueta("+ GENTE NOVA!", 64, AMA, MAR), W / 2, 1220, t, tg + 0.05, -2)
+        pass   # ele entra com a pilha de jogos: a cena fala por si
     elif k == 5:
         t_d = palavra_t(5, "desafio")
         if t < t_d:
@@ -302,8 +316,6 @@ def stickers(img, t, k, f, cob):
         K.poe(img, E.pilula("FAZ NA MESA DE JOGOS!", 46, VERDE, BR, fonte_titulo=True), W / 2, 1370, t,
               palavra_t(6, "ótimo"), -1)
     elif k == 7:
-        if cob:
-            K.escurece(img, 900, 1400, 120)
         K.poe(img, K.titulo("R$ 40", 190, AMA), W / 2, 1060, t, palavra_t(7, "40") - 0.05, -2)
         K.poe(img, E.pilula("R$ 25 VIRAM CONSUMAÇÃO NO CAFÉ", 42, BR, MAR, fonte_titulo=True), W / 2, 1230, t,
               palavra_t(7, "25") - 0.05, 2)
@@ -419,10 +431,11 @@ def quadro(t, leg=True):
         final(img, t)
         return img.convert("RGB")
     k, f = fala_em(t)
-    base, rot, cob = base_fala(k, f, t)
+    base, _, cob = base_fala(k, f, t)
     img.alpha_composite(base)
-    if rot and rot[0]:
-        rotulo_jogo(img, rot[0], t, rot[1])
+    for a, b, nome, t0, leg, lado in pips(k):
+        if a <= t < b:
+            pip(img, _q(_pasta_pip(nome, t0, b - a), t - a), leg, lado, t - a, b - t)
     # pisca-pisca no alto e logo no canto
     img.alpha_composite(_luzes(int(t * 2.5) % 2), (0, 0))
     lg = K.logo(150)
