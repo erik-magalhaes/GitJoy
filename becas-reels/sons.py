@@ -533,3 +533,65 @@ def musica_chip(dur, ini=0.0, bpm=126):
         if k % 2 == 1:
             add(out, chimbal(0.03), t, 0.12)
     return out[:int(dur * SR)]
+
+
+# ---------------------------------------------------------------- Natal: "Deck the Halls" (domínio público), 7/dez/2026
+def _celesta(f, d):
+    t = t_(d)
+    s = (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 5)
+         + 0.25 * np.sin(2 * np.pi * 3.0 * f * t) * np.exp(-t * 9) + 0.1 * np.sin(2 * np.pi * 4.07 * f * t) * np.exp(-t * 14))
+    return s * env(d, 0.002, 0.45)
+
+
+def _pizz(f, d=0.5):
+    t = t_(d)
+    s = sum(np.sin(2 * np.pi * f * k * t) / k ** 1.4 for k in range(1, 6))
+    return lp_fft(s, 2400) * env(d, 0.003, 0.09)
+
+
+def _guizo():
+    d = 0.09
+    out = np.zeros(int(d * SR))
+    for k in range(4):
+        add(out, bp_fft(ruido(0.04), 5500, 12000) * env(0.04, 0.0005, 0.01), k * 0.008, 0.6)
+    return out
+
+
+DECK = [  # (nota, batidas) — 8 compassos: "Deck the halls..." / "Fa la la..." 2x
+    ("G4", 1.5), ("F4", .5), ("E4", 1), ("D4", 1), ("C4", 1), ("D4", 1), ("E4", 1), ("C4", 1),
+    ("D4", .5), ("E4", .5), ("F4", .5), ("D4", .5), ("E4", 1.5), ("D4", .5), ("C4", 1), ("B3", 1), ("C4", 2),
+] * 2
+DECK_ACORDES = ["C", "G", "C", "C", "G", "C", "G", "C"] * 2   # um a cada 2 batidas
+_TRI = {"C": ["C4", "E4", "G4"], "G": ["B3", "D4", "G4"], "F": ["A3", "C4", "F4"]}
+_RAIZ = {"C": "C2", "G": "G2", "F": "F2"}
+
+
+def musica_natal(dur, bpm=118):
+    """Trilha de Natal própria (sem direitos): celesta na melodia (uma oitava acima), pizzicato nos acordes,
+    baixo andando, guizos em colcheia, bumbo leve e palma no 2 e 4. 32 batidas = 8 compassos."""
+    b = 60 / bpm
+    out = np.zeros(int(dur * SR) + SR)
+    t = 0.0
+    for nota, n in DECK:
+        f = hz(nota) * 2
+        add(out, _celesta(f, 1.2), t, 0.5)
+        t += n * b
+        if t > dur:
+            break
+    nb = int(dur / b) + 1
+    for k in range(nb):
+        tk = k * b
+        a = DECK_ACORDES[(k // 2) % len(DECK_ACORDES)]
+        add(out, kick(), tk, 0.45 if k % 2 == 0 else 0.25)
+        if k % 2 == 1:
+            add(out, clap(), tk, 0.22)
+        add(out, _guizo(), tk, 0.35)
+        add(out, _guizo(), tk + b / 2, 0.22)
+        for i, nt in enumerate(_TRI[a]):         # pizzicato em contratempo
+            add(out, _pizz(hz(nt)), tk + b / 2 + i * 0.012, 0.18)
+        raiz = hz(_RAIZ[a]) * (1.5 if k % 2 else 1)   # baixo: raiz / quinta
+        add(out, baixo(raiz, b * 0.85), tk, 0.5)
+    out = out[:int(dur * SR)]
+    f = int(0.5 * SR)
+    out[-f:] *= np.linspace(1, 0, f)
+    return out

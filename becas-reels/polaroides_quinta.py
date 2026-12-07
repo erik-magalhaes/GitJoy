@@ -50,7 +50,7 @@ POLAS = [
 T0 = B            # 1ª polaroide
 PASSO = 2 * B     # uma a cada 2 batidas
 T_FIM_POLAS = T0 + PASSO * len(POLAS)
-DUR = T_FIM_POLAS + 6 * B
+DUR = 32 * B   # 8 compassos: a trilha de Natal fecha a frase no fim (antes: T_FIM_POLAS + 6 batidas)
 PW, PH = 560, 700   # foto dentro da polaroide (cabe a 720x962 com recorte leve)
 random.seed(4)
 POSE = [(540 + random.uniform(-90, 90), 915 + random.uniform(-30, 30), random.uniform(-11, 11)) for _ in POLAS]
@@ -168,7 +168,7 @@ def main():
     import numpy as np
     ev = [(T0 + k * PASSO, S.cartao(), 0.55) for k in range(len(POLAS))]
     com, sem = os.path.join(D.OUT, f"_{NOME}_com.wav"), os.path.join(D.OUT, f"_{NOME}_sem.wav")
-    mus = S.musica_pop(DUR + 0.5, 0.0)
+    mus = S.musica_natal(DUR + 0.5)   # 7/dez: trilha nova (ela: 'sempre o mesmo fundo')
     S.grava(com, DUR, ev, mus, musica_ganho=0.5, fx_ganho=0.6)
     S.grava(sem, DUR, [(0.0, np.full(int(DUR * S.SR), 1e-4), 1.0)] + ev, None, fx_ganho=0.6)
     K.entrega(NOME, DUR, render, com, sem)
