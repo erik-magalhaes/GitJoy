@@ -120,3 +120,24 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def opc_d():
+    """3ª rodada: o take da A (sorrindo com o Hitster) com o FUNDO DE VERDADE (a estante de jogos, ele gostou),
+    recortado de y≥286. Título numa linha no espaço acima da cabeça; data e lugar à esquerda, sobre a camiseta."""
+    img = Image.open(os.path.join(CAPA, "erik_hitster.jpg")).convert("RGB").resize((W, H), Image.LANCZOS)
+    img = img.convert("RGBA")
+    deg = Image.new("L", (1, H), 0)
+    for y in range(H):
+        deg.putpixel((0, y), int(150 * max(0.0, 1 - abs(y - 360) / 260)))
+    sombra = Image.new("RGBA", (W, H), (25, 12, 6, 255))
+    sombra.putalpha(deg.resize((W, H)))
+    img.alpha_composite(sombra)
+    img.alpha_composite(D._luzes(0), (0, 0))
+    lg = E.logo(170)
+    img.alpha_composite(lg, (W - lg.width - 24, 130))
+    E.cola(img, E.titulo("DOMINGO DE JOGOS", 112, AMA), W / 2, 420, -2, 1, 1)
+    E.cola(img, D.selo_fim_de_ano(40), 330, 312, -3, 1, 1)
+    E.cola(img, E.pilula("DOMINGO, 13/12", 46, AMA, MAR, fonte_titulo=True), 250, 1380, -3, 1, 1)
+    E.cola(img, E.pilula("NO BECA’S CAFÉ", 46, PET, BR, fonte_titulo=True), 250, 1475, 2, 1, 1)
+    return img.convert("RGB")
