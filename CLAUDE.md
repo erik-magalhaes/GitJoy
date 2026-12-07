@@ -1773,3 +1773,8 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   Dead by Daylight, 170418 escuro/sem uso) e trechos novos do 180822 (20/11). Ele não diz o horário do Desafio Hitster.
   13 falas (última tentativa boa de cada; o microfone dele zera o silêncio, então a energia acha os cortes), cobertura por
   fala (`cob`), stickers por palavra, legenda palavra a palavra, tela final vermelha do `domingo.py`. ~56 s.
+  **v2/v3 (7/dez, ele: "não ficou dinâmico, muita respirada"):** começa direto no "Domingo agora tem..."; RESPIROS no
+  começo das falas achados pela voz (autocorrelação baixa) e cortados, conferindo no Whisper que o texto não mudou; fala
+  1,08x, GAP 0,06, zoom alternando por frase. **Cenas do evento/jogos em TELA CHEIA por cima dele = "horrível"**: agora
+  entram PEQUENAS, como polaroides (330x440) num canto de cima, com legenda, enquanto ele fala (`pip`). A cena dele
+  entrando com a pilha de jogos fica INTEIRA e sem nada por cima. 43,7 s.
