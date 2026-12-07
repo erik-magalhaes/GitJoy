@@ -377,11 +377,11 @@ def quadro(t, leg=True):
 
 
 def render_leg(fi):
-    return quadro(fi / FPS, True)
+    return quadro(fi / FPS, True).tobytes()
 
 
 def render_sem(fi):
-    return quadro(fi / FPS, False)
+    return quadro(fi / FPS, False).tobytes()
 
 
 # ------------------------------------------------------------------ som
