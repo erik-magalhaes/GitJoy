@@ -29,6 +29,7 @@ DUR = 11.0
 # modo: (título, frase do selo de cima, comenta do Reels)
 MODOS = {
     "semana": ("FALTA 1\nSEMANA!", "DOMINGO DE JOGOS · ESPECIAL DE NATAL", "Comenta: com quem você vem?"),
+    "essa": ("É ESSE\nDOMINGO!", "DOMINGO DE JOGOS · ESPECIAL DE NATAL", "Comenta: com quem você vem?"),  # 7/dez
     "ultimas": ("ÚLTIMAS\nVAGAS!", "DOMINGO DE JOGOS · ESPECIAL DE NATAL", "Marca quem não pode ficar de fora!"),
     "amanha": ("É AMANHÃ!", "DOMINGO DE JOGOS · ESPECIAL DE NATAL", "Comenta: qual jogo você quer jogar?"),
     "hoje": ("É HOJE!", "DOMINGO DE JOGOS · ESPECIAL DE NATAL", "Te esperamos no Beca’s!"),
