@@ -42,6 +42,9 @@ tudo antes de começar um vídeo novo: aqui está o que funcionou, o que não fu
   e o cliente escolheu a Sua Vez mesmo assim. Ele vai pedir avaliação e autorização para depoimento. **NÃO fazer post "nosso
   primeiro aluguel"** (eles já deram a entender em público que alugaram antes).
 
+- **PREÇOS NOVOS no site (Rejoy, conferidos 8/dez/2026):** Pocket **R$ 12,99 / 5 dias** (R$ 14,99 / 7), Família **R$ 24,99 / 5 dias**
+  (R$ 29,99 / 7). Os R$ 15/30/45/60 abaixo e o `comum/dados/acervo_site.json` são de out/2026: conferir na API do Rejoy
+  (`api.rejoy.com.br/api/boardgames`, cabeçalho `x-tenant-id: suavez`, campo `price_category.prices`) antes de pôr preço em arte.
 - **Donos: Erik e Jéssica.** A Jéssica também pede peças (13/out/2026). Endereço: **Av. da Saudade, 96 – Mauá**.
   Pagamento Pix ou cartão. Plataforma do site: Acervo de Jogos. **Categorias e preços avulsos:** Pocket R$ 15 / 5 dias,
   Família R$ 30 / 5 dias, Estratégico R$ 45 / 5 dias, **Deluxe R$ 60 / 7 dias** (só Final Girl, Flamecraft, Wonderland's

@@ -30,6 +30,9 @@ VERM = (200, 36, 44)
 VERDE = (34, 120, 70)
 DOURADO = (232, 180, 60)
 CREME = (255, 249, 236)
+# 8/dez: preços do site NOVO (Rejoy, 5 dias): Família R$ 24,99, Pocket R$ 12,99 (o acervo_site.json é de out/2026)
+PRECO_ATUAL = {"PASSAPORTE MUNDO": "24,99", "SPYFALL": "24,99", "HAPPY SALMON": "24,99", "UGA BUGA": "12,99",
+               "COUP": "24,99", "SUSHI GO!": "24,99"}
 SITE = json.load(open(os.path.join(REPO, "comum", "dados", "acervo_site.json")))
 AC = os.path.join(REPO, "hobby-reels", "assets", "acervo")
 
@@ -190,7 +193,8 @@ def cartao_lugar(l1, l2, w=900):
 
 
 def cartao_leva(jogo, site, frase, w=960):
-    ficha = SITE[site]
+    ficha = dict(SITE[site])
+    ficha["preco"] = PRECO_ATUAL.get(jogo, ficha["preco"])
     h = 330
     c = E.bloco(w, h, BR, raio=30, ow=7, sombra=12).copy()
     d = ImageDraw.Draw(c)
