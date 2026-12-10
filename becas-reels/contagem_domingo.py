@@ -60,6 +60,28 @@ def calendario():
 SB.OBJ["cal_dez13"] = calendario
 
 
+def circulo(u):
+    """Círculo de caneta em volta do 13: menor que o do LB (não encosta no "DEZEMBRO"), 2 voltas finas e
+    levemente desencontradas, como risco de marcador."""
+    def f(sp):
+        S_ = sp.width
+        cx, cy = S_ / 2, S_ / 2
+        hx = cx - 0.055 * LB.W_UMB
+        top = cy + LB.FIO - 6 + 14 + 0.75 * LB.W_UMB + 2 + 34
+        ox, oy = hx - 6 * (LB.KC - 1) + 4, top + 297 * LB.KC
+        d = ImageDraw.Draw(sp)
+        n = int(140 * u)
+        pts = []
+        for k in range(n + 1):
+            v = k / 140
+            a = -2.0 + 2 * math.pi * 1.18 * v
+            r = 1 + 0.035 * math.sin(2 * a + 0.6) + 0.05 * v
+            pts.append((ox + 165 * LB.KC * r * math.cos(a), oy + 122 * LB.KC * r * math.sin(a)))
+        if len(pts) > 1:
+            d.line(pts, fill=(214, 30, 40), width=9, joint="curve")
+    return f
+
+
 @lru_cache(None)
 def seta_branca():
     im = Image.new("RGBA", (90, 110), (0, 0, 0, 0))
@@ -82,7 +104,7 @@ def quadro(t, modo, formato="reels", parado=False):
     u = min(1, max(0, (t - LB.T_CIRC[0]) / (LB.T_CIRC[1] - LB.T_CIRC[0])))
     entra = 1.0 if parado else min(1.0, t / 0.6)
     cam = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    SB.pendulo(cam, W / 2, ang, LB.W_UMB, ROSA, LB.FIO + 40, "cal_dez13", LB.circulo(u) if u > 0 else None)
+    SB.pendulo(cam, W / 2, ang, LB.W_UMB, ROSA, LB.FIO + 40, "cal_dez13", circulo(u) if u > 0 else None)
     img.alpha_composite(cam, (0, int(-(1 - D.T.out_back(entra, 1.2)) * 900) - 40))
     y0 = 1050 if "\n" not in tit else 1090
     K.poe(img, K.titulo(tit, 150, AMA), W / 2, y0, t, 1.8, -2)
