@@ -28,8 +28,8 @@ AC = os.path.join(REPO, "hobby-reels", "assets", "acervo")
 RO = os.path.join(REPO, "roleta-reels", "assets")
 
 MOTIVOS = [  # (motivo, frase que liga ao jogo, nome do jogo, caixa)
-    ("TEM PRÊMIO NA MESA", "Às 16h rola o Desafio Hitster entre as mesas: quem acertar mais anos de música leva um "
-     "1, 2, 3, Lucha! pra casa.", "HITSTER", "hitster"),
+    ("TEM PRÊMIO NA MESA", "Durante a tarde rola o Desafio Hitster entre as mesas: quem acertar mais anos de música "
+     "leva um 1, 2, 3, Lucha! pra casa.", "HITSTER", "hitster"),
     ("NÃO PRECISA SABER JOGAR", "Se você aprende o Taco Gato Cabra Queijo Pizza em 1 minuto, aprende qualquer um. "
      "E a gente ensina tudo na mesa.", "TACO GATO CABRA QUEIJO PIZZA", os.path.join(RO, "taco_gato.png")),
     ("TEM CAFÉ DE VERDADE", "No Coffee Rush você é o barista correndo contra a fila. No Beca’s, R$ 25 do ingresso viram "
