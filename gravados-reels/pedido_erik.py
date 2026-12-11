@@ -341,8 +341,8 @@ def audio(path):
         w.setsampwidth(2)
         w.setframerate(sr)
         w.writeframes((np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes())
-    som.build(path, DUR, cues(), musica="travessa", voz=[(vp, 0.0)], fx_ganho=0.4, duck=0.6, musica_ganho=0.3,
-              satura=False)
+    # 11/dez, ele: "tira essas musiquinhas, deixa sem música" → só a voz do gancho (sem trilha e sem efeitos)
+    som.build(path, DUR, (), musica=None, voz=[(vp, 0.0)], fx_ganho=0.0, duck=0.6, musica_ganho=0.0, satura=False)
     r = subprocess.run([ffmpeg(), "-hide_banner", "-i", path, "-af", "loudnorm=I=-15.5:TP=-2:LRA=11:print_format=json",
                         "-f", "null", "-"], capture_output=True, text=True)
     m = json.loads(r.stderr[r.stderr.rindex("{"):r.stderr.rindex("}") + 1])
