@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aviso de CANCELAMENTO do Domingo de Jogos 13/12 (11/dez, pedido deles: "faz uma arte e coloca pra lerem a
+"""Aviso de ADIAMENTO (era cancelamento; 11/dez virou adiado) do Domingo de Jogos 13/12 (11/dez, pedido deles: "faz uma arte e coloca pra lerem a
 legenda"). Mesmo fundo vermelho do kit (reconhecem o evento); cartão creme com o aviso, data riscada, "LEIA A
 LEGENDA" + seta. Sem motivo na arte (vai na legenda).
 
@@ -26,7 +26,7 @@ def cartao():
     E.cola(c, E.texto("DOMINGO DE JOGOS", 60, MAR, 900), w / 2, 362, 0, 1, 1)
     p = E.pilula("13/12 · BECA’S CAFÉ", 44, AMA, MAR, fonte_titulo=True)
     E.cola(c, p, w / 2, 452, -2, 1, 1)
-    E.cola(c, E.titulo("FOI CANCELADO", 88, BR, contorno=VERM), w / 2, 570, -1, 1, 1)
+    E.cola(c, E.titulo("FOI ADIADO", 88, BR, contorno=VERM), w / 2, 570, -1, 1, 1)
     E.cola(c, E.texto("Quem já reservou:\na gente te chama no WhatsApp.", 36, MAR, 700, larg_max=820),
            w / 2, 680, 0, 1, 1)
     im.alpha_composite(c)
