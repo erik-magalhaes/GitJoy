@@ -333,7 +333,10 @@ def audio(path):
     e = np.sqrt(np.convolve(x ** 2, np.ones(q) / q, "same"))
     x = x * 10 ** (-20 / 20) / (np.sqrt((x[e > e.max() * 0.12] ** 2).mean()) + 1e-9)
     f = int(0.02 * sr)
-    x[:f] *= np.linspace(0, 1, f)
+    # respiração antes do "Vamos" (0,15–0,57 s do bruto): silêncio + subida de 30 ms até a voz (0,58 s)
+    c0, c1 = int((0.55 - a) * sr), int((0.58 - a) * sr)
+    x[:c0] = 0
+    x[c0:c1] *= np.linspace(0, 1, c1 - c0)
     x[-f:] *= np.linspace(1, 0, f)
     vp = os.path.join(OUT, "pedido_erik_voz.wav")
     with wave.open(vp, "wb") as w:
