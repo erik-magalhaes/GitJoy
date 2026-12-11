@@ -66,6 +66,10 @@ tudo antes de começar um vídeo novo: aqui está o que funcionou, o que não fu
   Peças de 29/nov: carrossel PROVADOR "prova antes de comprar" (`feed-sua-vez/provador.py`, preço de loja = loja oficial
   Galápagos; Compara Jogos agora bloqueia com Cloudflare), imagem do lembrete no WhatsApp com a premiação
   (`becas-reels/whats_premio.py`) e Stories da caixinha Santorini/DbD (`gravados-reels/stories_caixinha.py`, sem som).
+- **11/dez/2026, ele: "tira essas musiquinhas que você coloca, deixa sem música".** Vídeos novos saem SEM trilha
+  sintetizada e SEM efeitos (pop/ding/whoosh): só o som gravado/voz; ele põe música no Instagram. Vídeo do pedido do Erik
+  (`gravados-reels/pedido_erik.py`, Hitster Lado B + King of Tokyo Duel + Clank! Catacombs + UNO Flip!, 7 dias R$ 119,96):
+  câmera da frente = hflip; ele NÃO quer takes com o rosto colado na câmera (ajeitando o celular, andando).
 - **MUDOU (26/nov/2026): site novo, SEM o prazo progressivo (3/5/7 jogos = 7/10/15 dias acabou).** Agora a pessoa
   escolhe **5 dias (preço menor) ou 7 dias (um pouco mais caro)**. NÃO usar mais "3 jogos = 7 dias" nas peças novas;
   ele prefere não pôr essa informação na imagem. O que está abaixo sobre o prazo progressivo é histórico.
