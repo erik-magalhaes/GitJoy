@@ -2,7 +2,7 @@
 """Reels "VAMOS SEPARAR UM PEDIDO COMIGO" (Erik, 11/dez/2026), na linha do pedidos.py (Jéssica, 19/out).
 Brutos em brutos/dez11/ (fora do git; câmera da FRENTE = espelhado → hflip em tudo):
   061047 = ele na mesa ("Vamos separar um pedido comigo" e depois olhando o computador = o pedido chegando)
-  061245 = pegando Hitster Lado B, Clank! Catacombs e UNO Flip! nas estantes
+  061245 = pegando Hitster Lado B, King of Tokyo Duel, Clank! Catacombs e UNO Flip! nas estantes
   061405 = pondo tudo na sacola
 Valores de 7 dias = site novo (suavez.rejoy.com.br) em 11/dez; preço de loja do Clank = loja oficial Galápagos.
 
@@ -41,12 +41,13 @@ CAM = "061245"
 # (nome, arquivo, ficha, 7 dias, procura a→b, mostra b→c)
 JOGOS = [
     ("Hitster Lado B", "hitster_lado_b", "2 a 10 jogadores · 30 min · 16+", 29.99, 0.0, 4.4, 7.4),
-    ("Clank! Catacombs", "clank_catacombs", "2 a 4 jogadores · 90 min · 13+", 44.99, 7.4, 20.3, 24.8),
+    ("King of Tokyo Duel", "king_of_tokyo_duel", "2 jogadores · 20 min · 8+", 29.99, 7.4, 11.4, 13.4),
+    ("Clank! Catacombs", "clank_catacombs", "2 a 4 jogadores · 90 min · 13+", 44.99, 13.4, 20.3, 24.8),
     ("UNO Flip!", "uno_flip", "2 a 10 jogadores · 30 min · 7+", 14.99, 24.8, 37.4, 40.4),
 ]
 VEL = {"procura": 3.2, "mostra": 1.0}
 SACOLA = ("061405", 1.0, 18.3, 1.6)
-TOTAL, COMENTA, FINAL = 4.2, 3.0, 4.0
+TOTAL, COMENTA, FINAL = 4.6, 3.0, 4.0
 LOJA_CLANK = "R$ 499,99"
 
 
@@ -154,10 +155,10 @@ def check(d, x, y, s, cor):
 
 
 def lista(img, t):
-    """Comanda do pedido no canto: os 3 jogos (? até aparecer), ✓ quando ele pega."""
+    """Comanda do pedido no canto: os 4 jogos (? até aparecer), ✓ quando ele pega."""
     if t < M["cam"] or t >= M["total"] + 0.3:
         return
-    w, h, top = 560, 300, 40
+    w, h, top = 560, 374, 40
     im = Image.new("RGBA", (w + 12, h + top + 12), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((12, top + 12, w + 11, top + h + 11), radius=30, fill=MARROM)
@@ -191,7 +192,7 @@ def notificacao(img, t):
     lg = logo_card(130)
     im.alpha_composite(lg, (24, (h - lg.height) // 2))
     im.alpha_composite(texto("NOVO PEDIDO!", "lilita", 62, LARANJA), (190, 26))
-    im.alpha_composite(texto("3 jogos · 7 dias de jogo", "figtree", 36, MARROM), (192, 106))
+    im.alpha_composite(texto("4 jogos · 7 dias de jogo", "figtree", 36, MARROM), (192, 106))
     u = out_back(seg(lt, 0.2, 0.55))
     cola(img, im, W / 2, 230 + 400 * 0 - 260 * (1 - u), sc=1.0, alpha=min(1, u * 1.5))
 
@@ -228,7 +229,7 @@ def overlay(t):
 
 def total(img, lt):
     """Cupom do pedido: os 3 jogos com o preço de 7 dias e o total."""
-    w, h = 900, 760
+    w, h = 900, 880
     im = Image.new("RGBA", (w + 14, h + 14), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((14, 14, w + 13, h + 13), radius=36, fill=MARROM)
@@ -249,22 +250,22 @@ def total(img, lt):
         im.alpha_composite(n, (40 + 120, int(y + 48 - n.height / 2)))
         p = texto(brl(j["preco"]), "lilita", 50, PETROLEO)
         im.alpha_composite(p, (w - 40 - p.width, int(y + 48 - p.height / 2)))
-    if lt > 1.1:
+    if lt > 1.4:
         for x in range(40, w - 40, 26):
-            d.line((x, 535, x + 14, 535), fill=MARROM, width=4)
+            d.line((x, 655, x + 14, 655), fill=MARROM, width=4)
         t1 = texto("TOTAL · 7 DIAS", "lilita", 58, MARROM)
         t2 = texto(brl(SOMA), "lilita", 84, VERDE, MARROM, 5, 4, MARROM)
-        im.alpha_composite(t1, (40, 570))
-        im.alpha_composite(t2, (w - 40 - t2.width, 552))
+        im.alpha_composite(t1, (40, 690))
+        im.alpha_composite(t2, (w - 40 - t2.width, 672))
         n = texto(f"Só o Clank! Catacombs custa {LOJA_CLANK} na loja 😱".replace(" 😱", ""), "figtree", 34, MARROM)
-        im.alpha_composite(n, ((w - n.width) // 2, 680))
+        im.alpha_composite(n, ((w - n.width) // 2, 800))
     cola(img, im, W / 2, 860, rot=-1.5, sc=out_back(seg(lt, 0.0, 0.35)))
 
 
 def tela_final(img, lt):
     cola(img, logo_card(380), W / 2, 250, sc=out_back(seg(lt, 0.0, 0.4)))
     for k, j in enumerate(M["jogos"]):
-        cola(img, caixa(j["arq"], 360), 230 + k * 310, 680, rot=(-5, 2, 6)[k], sc=out_back(seg(lt, 0.12 + 0.08 * k, 0.45 + 0.08 * k)))
+        cola(img, caixa(j["arq"], 300), 160 + k * 253, 680, rot=(-5, 3, -2, 5)[k], sc=out_back(seg(lt, 0.12 + 0.08 * k, 0.45 + 0.08 * k)))
     v = ease(seg(lt, 0.6, 1.0))
     linhas = [("ALUGUE POR 5 OU 7 DIAS", "lilita", 74, AMARELO),
               ("RETIRE EM MAUÁ OU RECEBA EM CASA", "figtree", 46, BRANCO),
@@ -315,8 +316,8 @@ def cues():
     for j in M["jogos"]:
         c += [(j["procura"], "whoosh", 0.35), (j["mostra"] + 0.3, "pop", 0.5), (j["pronto"], "ding", 0.55)]
     c += [(M["sacola"] + 0.4, "pop", 0.5), (M["total"], "whoosh", 0.4)]
-    c += [(M["total"] + 0.3 + 0.25 * k, "pop", 0.45) for k in range(3)]
-    c += [(M["total"] + 1.1, "chime", 0.55), (M["comenta"], "whoosh", 0.4), (M["comenta"] + 0.35, "pop", 0.5),
+    c += [(M["total"] + 0.3 + 0.25 * k, "pop", 0.45) for k in range(4)]
+    c += [(M["total"] + 1.4, "chime", 0.55), (M["comenta"], "whoosh", 0.4), (M["comenta"] + 0.35, "pop", 0.5),
           (M["final"], "whoosh", 0.4), (M["final"] + 0.5, "chime", 0.5)]
     return c
 
