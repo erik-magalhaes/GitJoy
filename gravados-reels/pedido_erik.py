@@ -35,18 +35,19 @@ MARROM, PETROLEO, LARANJA, AMARELO, BRANCO = (63, 36, 18), (28, 124, 150), (244,
 VERDE, ROSA, VERM = (46, 160, 90), (219, 39, 119), (206, 38, 44)
 GRADE = "hflip,hqdn3d=1.5:1.5:3:3,unsharp=5:5:0.35:5:5:0.0,eq=contrast=1.02:saturation=1.03"
 VOZ = "highpass=f=80,afftdn=nr=8:nf=-48,equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.4:g=1.5"
-INTRO = ("061047", 0.0, 2.35)            # "Vamos separar um pedido comigo"
-CHEGOU = ("061047", 3.0, 9.0, 2.0)        # ele no computador: o pedido chegando (2x)
+INTRO = ("061047", 0.0, 2.35)            # "Vamos separar um pedido comigo" (só o ÁUDIO: ele colado na câmera)
+INTRO_IMG = 3.0                          # imagem do gancho = ele sentado, de longe (pedido dele: sem close no rosto)
+CHEGOU = ("061047", 5.4, 11.4, 2.5)       # ele no computador: o pedido chegando
 CAM = "061245"
 # (nome, arquivo, ficha, 7 dias, procura a→b, mostra b→c)
 JOGOS = [
-    ("Hitster Lado B", "hitster_lado_b", "2 a 10 jogadores · 30 min · 16+", 29.99, 0.0, 4.4, 7.4),
-    ("King of Tokyo Duel", "king_of_tokyo_duel", "2 jogadores · 20 min · 8+", 29.99, 7.4, 11.4, 13.4),
-    ("Clank! Catacombs", "clank_catacombs", "2 a 4 jogadores · 90 min · 13+", 44.99, 13.4, 20.3, 24.8),
-    ("UNO Flip!", "uno_flip", "2 a 10 jogadores · 30 min · 7+", 14.99, 24.8, 37.4, 40.4),
+    ("Hitster Lado B", "hitster_lado_b", "2 a 10 jogadores · 30 min · 16+", 29.99, 1.2, 4.4, 7.0),
+    ("King of Tokyo Duel", "king_of_tokyo_duel", "2 jogadores · 20 min · 8+", 29.99, 7.5, 11.3, 12.45),
+    ("Clank! Catacombs", "clank_catacombs", "2 a 4 jogadores · 90 min · 13+", 44.99, 14.3, 20.3, 24.3),
+    ("UNO Flip!", "uno_flip", "2 a 10 jogadores · 30 min · 7+", 14.99, 32.3, 37.4, 39.3),
 ]
-VEL = {"procura": 3.2, "mostra": 1.0}
-SACOLA = ("061405", 1.0, 18.3, 1.6)
+VEL = {"procura": 4.0, "mostra": 1.15}
+SACOLA = ("061405", 1.3, 18.3, 2.0)
 TOTAL, COMENTA, FINAL = 4.6, 3.0, 4.0
 LOJA_CLANK = "R$ 499,99"
 
@@ -62,7 +63,7 @@ def nq(t0, d):
 def linha():
     tl, t, mk = [], 0.0, {"jogos": []}
     n = nq(t, INTRO[2] - INTRO[1])
-    tl.append(dict(src=INTRO[0], a=INTRO[1], vel=1.0, n=n))
+    tl.append(dict(src=INTRO[0], a=INTRO_IMG, vel=1.0, n=n))
     t += n / FPS
     mk["chegou"] = t
     n = nq(t, (CHEGOU[2] - CHEGOU[1]) / CHEGOU[3])
