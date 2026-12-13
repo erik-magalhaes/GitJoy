@@ -466,7 +466,7 @@ def audio(path):
             j0, j1 = round((tp - 0.02) * sr), round((tp + 0.25) * sr)   # a voz abaixa um pouco no PÁ
             total[j0:j1] *= 0.55
     voz_pico = np.percentile(np.abs(total), 99.9)
-    total += 1.15 * voz_pico / 0.9 * sfx
+    total += 1.8 * voz_pico / 0.9 * sfx
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
