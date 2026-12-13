@@ -55,7 +55,7 @@ CORRIGE = {"hitster": "Hitster", "delight": "Daylight", "dracula": "Drácula", "
 FIX = {("094520", 5.22): "Telma", ("094520", 5.32): ""}      # "Até uma," = Telma
 FINAL = 3.2
 # "PÁ!" (tempo do bruto) além do começo da resposta: no "caro", o logo entra no "Sua Vez" e o preço no "R$"
-PA_CARO = (91.7, 93.98)
+PA_CARO = (89.70, 93.98)
 ROSTO = os.path.join(ROOT, "assets", "modelos", "yunet.onnx")
 Z_PERG, Y_PERG = 1.15, 500      # reclamação: plano médio, rosto em y≈500
 Z_RESP, Y_RESP = 1.55, 420      # resposta: punch-in, rosto em y≈420
@@ -200,11 +200,12 @@ def rastros():
 
 # gesto de "segurar a placa" (tempo do bruto, centro entre as mãos x,y no quadro bruto 1080x1920, tamanho do pôster)
 GESTO = {
-    0: (5.20, 550, 1200, 560),     # Telma: abre os braços no nome
-    1: (43.80, 550, 1250, 540),    # Hitster: mãos na frente da barriga
-    2: (141.95, 535, 1000, 560),   # Dead by Daylight: levanta as duas mãos
-    3: (180.10, 400, 1300, 400),   # Drácula (sentado): mãos pra cima
-    4: (35.35, 540, 1075, 560),    # Say my Name: braços abertos
+    0: (4.55, 475, 1080, 430),     # Telma: mãos em garra na frente do peito (o "sinal")
+    1: (43.80, 580, 1150, 460),    # Hitster: mãos apresentando na frente da barriga
+    2: (141.45, 520, 1000, 420),   # Dead by Daylight: garra na frente do peito
+    3: (179.50, 385, 1100, 360),   # Drácula (sentado): mãos pra cima
+    4: (35.00, 510, 1010, 480),    # Say my Name: garra na frente do peito
+    5: (89.70, 430, 1030, 430),    # caro: mãos emoldurando → logo da Sua Vez
 }
 
 
@@ -213,15 +214,10 @@ def objeto(k):
     """(t do vídeo, x, y, tamanho) do que entra na mão; no 'caro' = logo no 'Sua Vez'."""
     p = TL[k]
     q, src, a, c, b, foto, *_ = FALAS[k]
-    if foto:
-        tg, x, y, sz = GESTO[k]
-    else:
-        tg, x, y, sz = PA_CARO[0], None, None, 460
+    tg, x, y, sz = GESTO[k]
     tv = p["t0"] + (tg - a)
     i = min(p["n"] - 1, max(0, round((tv - p["t0"]) * FPS)))
     fx, fy, fw = rastros()[k][i]
-    if x is None:
-        x, y = fx, fy + 0.62 * fw + 40 + sz / 2
     y = max(y, fy + 0.62 * fw + 25 + sz / 2)          # nunca em cima do queixo
     return tv, float(x), float(y), sz
 
@@ -248,7 +244,7 @@ def planos(p):
         pl[-1] = (m, tg, 1.72, 1.82, 1.8 * sg, "rosto:680")
     r = t1 - tg
     pl.append((tg, tg + 0.55 * r, 1.0, 1.07, 1.3 * sg, "mao"))   # PÁ: o jogo na mão
-    pl.append((tg + 0.55 * r, t1 + 1, 0.96, 1.01, -1.5 * sg, "mao"))
+    pl.append((tg + 0.55 * r, t1 + 1, 1.04, 1.10, -1.5 * sg, "mao"))
     return pl
 
 
@@ -258,9 +254,9 @@ def _encaixe(p):
     tv, ox, oy, sz = objeto(k)
     i = min(p["n"] - 1, max(0, round((tv - p["t0"]) * FPS)))
     fx, fy, fw = rastros()[k][i]
-    topo, base = fy - 1.0 * fw, oy + sz / 2 + 120
-    z = min(max(1230 / (base - topo), 1.0), 1.7)
-    cy = max(topo + (H / 2 - 250) / z, base - (1560 - H / 2) / z)      # a base (jogo + nome) sempre na área segura
+    topo, base = fy - 1.0 * fw, oy + sz / 2 + (160 if FALAS[k][5] else 250)
+    z = min(max(1520 / (base - topo), 1.28), 1.8)                          # do boné até o jogo: pernas fora
+    cy = max(topo + (H / 2 - 170) / z, base - (1760 - H / 2) / z)
     return z, (fx + ox) / 2, cy
 
 
@@ -313,10 +309,15 @@ def overlay(t):
     _, queixo = na_tela(p, t, fx, fy + 0.62 * fw)
     ya = queixo + 100
     tv, ox, oy, sz = objeto(p["k"])
+    qi = aspas_img(q)
+    sc = out_back(seg(lt, 0.0, 0.18))
     if t >= tv:
         _, topo = na_tela(p, t, ox, oy - sz / 2)
-        ya = max(ya, topo - 70)
-    cola(img, aspas_img(q), W / 2, min(ya, 1440), sc=out_back(seg(lt, 0.0, 0.18)))
+        # com o jogo na mão, a frase vai pra baixo dele (no "caro", embaixo do preço)
+        _, pe = na_tela(p, t, ox, oy + sz / 2 + (0 if FALAS[p["k"]][5] else 95))
+        ya = pe + qi.height / 2 + 18
+        sc = out_back(seg(t, tv, tv + 0.2))
+    cola(img, qi, W / 2, min(ya, 1760), sc=sc)
     return img          # sem legenda palavra a palavra (a referência não tem)
 
 
@@ -338,7 +339,6 @@ def na_mao(fr, p, t):
     r = (-4, 3)[k % 2]
     if foto:
         cola(im, poster(foto, sz - 40), ox, oy, rot=r, sc=pop(u))
-        cola(im, pilula(nome, 46, (VERM, PETROLEO, LARANJA)[k % 3]), ox, oy + sz / 2 + 30, rot=-r / 2, sc=pop(u))
     else:
         cola(im, logo_card(sz - 60), ox, oy, sc=pop(u))
         t2 = p["t0"] + (PA_CARO[1] - a)
@@ -414,17 +414,32 @@ def quadros():
         yield fundo
 
 
+PRE_PA = 0.14       # o "vuush" começa antes do PÁ
+
+
 def som_pa(sr=44100):
-    """'PÁ!': estalo de palma/tapa (ruído filtrado curtinho) + pancada grave."""
+    """'vuush... PÁ!': ar subindo (0,14 s) + tapa estalado com corpo e um rabinho de sala."""
     rng = np.random.default_rng(7)
-    n = int(0.22 * sr)
-    t = np.arange(n) / sr
-    ru = rng.standard_normal(n)
-    ru = np.convolve(ru, [1, -0.85], mode="same")           # mais agudo
-    estalo = ru * np.exp(-t / 0.018)
-    grave = np.sin(2 * np.pi * (95 - 40 * t) * t) * np.exp(-t / 0.06)
-    x = 0.55 * estalo / np.abs(estalo).max() + 0.6 * grave
-    return x / np.abs(x).max()
+    npre = int(PRE_PA * sr)
+    n = npre + int(0.35 * sr)
+    out = np.zeros(n)
+    # vuush: ruído passa-banda subindo de volume
+    ru = rng.standard_normal(npre)
+    ru = np.convolve(ru, np.ones(6) / 6, mode="same") - np.convolve(ru, np.ones(40) / 40, mode="same")
+    env = np.linspace(0, 1, npre) ** 2.2
+    out[:npre] = 0.35 * ru / np.abs(ru).max() * env
+    # PÁ
+    m = n - npre
+    t = np.arange(m) / sr
+    ru = rng.standard_normal(m)
+    hi = np.convolve(ru, [1, -0.9], mode="same")
+    mid = np.convolve(ru, np.ones(5) / 5, mode="same") - np.convolve(ru, np.ones(25) / 25, mode="same")
+    estalo = (0.6 * hi / np.abs(hi).max() + 1.0 * mid / np.abs(mid).max()) * np.exp(-t / 0.035)
+    grave = np.sin(2 * np.pi * (150 - 70 * t) * t) * np.exp(-t / 0.07)
+    cauda = rng.standard_normal(m) * np.exp(-t / 0.12) * 0.12
+    pa = estalo + 0.9 * grave + cauda
+    out[npre:] = pa / np.abs(pa).max()
+    return out / np.abs(out).max()
 
 
 # ---------------------------------------------------------------- áudio
@@ -443,10 +458,15 @@ def audio(path):
         i0 = round(p["t0"] * sr)
         total[i0:i0 + len(x)] += x
     pa = som_pa(sr)
+    sfx = np.zeros_like(total)
     for p in TL:
         for tp in pas(p):
-            i0 = round(tp * sr)
-            total[i0:i0 + len(pa)] += 0.5 * pa
+            i0 = round((tp - PRE_PA) * sr)
+            sfx[i0:i0 + len(pa)] += pa
+            j0, j1 = round((tp - 0.02) * sr), round((tp + 0.25) * sr)   # a voz abaixa um pouco no PÁ
+            total[j0:j1] *= 0.55
+    voz_pico = np.percentile(np.abs(total), 99.9)
+    total += 1.15 * voz_pico / 0.9 * sfx
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
