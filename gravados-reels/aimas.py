@@ -2,9 +2,10 @@
 """Reels "AI, MAS…" (Erik, 13/dez/2026; referência: "ai, mas não tem filme bom na Netflix" com o pôster do filme).
 Ele faz a reclamação com voz de chato e responde com um jogo, olhando pra câmera, na frente da estante.
 Brutos em brutos/dez13/ (fora do git; câmera de TRÁS, não espelhar): 094520 (3:27) e 094929 (1:39).
-Uso a ÚLTIMA tentativa boa de cada fala. A reclamação aparece escrita em amarelo; na resposta entra a FOTO DO SITE
-do jogo (render no fundo laranja, como pôster) + nome em pílula; legenda palavra a palavra só da resposta.
-Sem trilha e sem efeitos (pedido dele, 11/dez).
+Uso a ÚLTIMA tentativa boa de cada fala. Como a referência: a reclamação fica escrita
+entre aspas o trecho todo; na resposta a câmera fecha nele (punch-in, segue o rosto com o YuNet do OpenCV) e a FOTO
+DO SITE entra com um "PÁ!" (som + tranco) na altura das mãos dele; legenda palavra a palavra só da resposta.
+Sem trilha (pedido de 11/dez); o PÁ foi pedido dele (13/dez). Nada dele de costas: cortes começam com ele de frente.
 
     python3 aimas.py --frame 1 5 12      # out/frames_aimas.jpg
     python3 aimas.py                     # out/aimas.mp4
@@ -39,12 +40,10 @@ TR = json.load(open(os.path.join(BR, "transc_medium.json")))
 
 # reclamação escrita, arquivo, início, começo da resposta, fim, foto do site, nome, zoom (punch-in)
 FALAS = [
-    ("AI, MAS JOGO DE TABULEIRO\nDEMORA DEMAIS!", "094520", 1.95, 5.15, 8.05, "telma", "TELMA", 1.0),
-    ("AI, MAS É MUITO DIFÍCIL\nDE APRENDER!", "094520", 40.35, 42.98, 46.1, "hitster", "HITSTER", 1.07),
-    ("AI, MAS JOGO DE TABULEIRO\nÉ COISA DE CRIANÇA!", "094520", 139.85, 141.97, 145.6, "dead-by-daylight-the-board-game",
+    ("AI, MAS JOGO DE TABULEIRO\nDEMORA DEMAIS!", "094520", 3.07, 5.15, 8.05, "telma", "TELMA", 1.0),
+    ("AI, MAS É MUITO DIFÍCIL\nDE APRENDER!", "094520", 40.35, 42.98, 45.98, "hitster", "HITSTER", 1.07),
+    ("AI, MAS JOGO DE TABULEIRO\nÉ COISA DE CRIANÇA!", "094520", 139.85, 141.97, 145.45, "dead-by-daylight-the-board-game",
      "DEAD BY DAYLIGHT", 1.0),
-    ("AI, MAS LÁ EM CASA SÓ\nJOGA EM DUAS PESSOAS!", "094520", 178.03, 180.08, 184.05, "dracula-vs-van-helsing",
-     "DRÁCULA VS VAN HELSING", 1.07),
     ("AI, MAS LÁ EM CASA NÃO TEM\nNINGUÉM PRA JOGAR COMIGO!", "094929", 14.38, 16.75, 19.9, "final-girl", "FINAL GIRL", 1.0),
     ("AI, MAS AQUI EM CASA\nÉ MUITA GENTE!", "094929", 33.38, 35.38, 38.85, "say-my-name", "SAY MY NAME", 1.07),
     ("AI, MAS JOGO DE TABULEIRO\nÉ MUITO CARO!", "094929", 87.35, 89.95, 95.9, None, None, 1.0),
@@ -54,6 +53,12 @@ CORRIGE = {"hitster": "Hitster", "delight": "Daylight", "dracula": "Drácula", "
            "$12": "R$ 12,99", "99": ""}
 FIX = {("094520", 5.22): "Telma", ("094520", 5.32): ""}      # "Até uma," = Telma
 FINAL = 3.2
+# "PÁ!" (tempo do bruto) além do começo da resposta: no "caro", o logo entra no "Sua Vez" e o preço no "R$"
+PA_CARO = (91.7, 93.98)
+ROSTO = os.path.join(ROOT, "assets", "modelos", "yunet.onnx")
+Z_PERG, Y_PERG = 1.15, 500      # reclamação: plano médio, rosto em y≈500
+Z_RESP, Y_RESP = 1.55, 420      # resposta: punch-in, rosto em y≈420
+Y_ASPAS = 800
 
 
 def nq(t0, d):
@@ -149,6 +154,87 @@ def legenda(img, p, t):
             return
 
 
+# ---------------------------------------------------------------- câmera (segue o rosto)
+def _rosto_track(src, a, dur):
+    import cv2
+    d = cv2.FaceDetectorYN.create(ROSTO, "", (540, 960), 0.6)
+    passo = 1 / 6
+    r = subprocess.run([ffmpeg(), "-loglevel", "error", "-ss", f"{a:.3f}", "-t", f"{dur:.3f}", "-i",
+                        os.path.join(BR, src + ".mp4"), "-vf", "fps=6,scale=540:960", "-f", "rawvideo", "-pix_fmt",
+                        "bgr24", "-"], capture_output=True)
+    fr = np.frombuffer(r.stdout, np.uint8).reshape(-1, 960, 540, 3)
+    pts = []
+    for k, g in enumerate(fr):
+        _, f = d.detect(np.ascontiguousarray(g))
+        if f is not None:
+            x, y, w, h = max(f, key=lambda v: v[2])[:4]
+            if w > 60:
+                pts.append((k * passo, float(x + w / 2) * 2, float(y + h / 2) * 2, float(w) * 2))
+    return pts
+
+
+_CACHE = os.path.join(OUT, "_aimas_rosto.json")
+
+
+@lru_cache(None)
+def rastros():
+    cache = json.load(open(_CACHE)) if os.path.exists(_CACHE) else {}
+    out = {}
+    for p in TL:
+        chave = f"{p['src']}_{p['a']:.2f}_{p['n']}"
+        if chave not in cache:
+            cache[chave] = _rosto_track(p["src"], p["a"], p["n"] / FPS + 0.2)
+        pts = np.array(cache[chave])
+        ts = np.arange(p["n"]) / FPS
+        cols = [np.interp(ts, pts[:, 0], pts[:, c]) for c in (1, 2, 3)]
+        # suaviza (~0,6 s) para a câmera não tremer
+        k = 19
+        ker = np.ones(k) / k
+        cols = [np.convolve(np.pad(c, k // 2, mode="edge"), ker, mode="valid") for c in cols]
+        out[p["k"]] = np.stack(cols, 1)
+    os.makedirs(OUT, exist_ok=True)
+    json.dump(cache, open(_CACHE, "w"))
+    return out
+
+
+def pas(p):
+    """Instantes (tempo do vídeo) dos 'PÁ!' deste trecho."""
+    q, src, a, c, b, foto, *_ = FALAS[p["k"]]
+    if foto:
+        return [p["tc"]]
+    return [p["t0"] + (x - a) for x in PA_CARO]
+
+
+def camera(p, t):
+    """(zoom, esquerda, topo) do recorte do quadro bruto."""
+    i = min(p["n"] - 1, max(0, round((t - p["t0"]) * FPS)))
+    fx, fy, fw = rastros()[p["k"]][i]
+    resp = t >= p["tc"]
+    z, yalvo = (Z_RESP, Y_RESP) if resp else (Z_PERG, Y_PERG)
+    dx = dy = 0.0
+    for tp in pas(p):
+        u = t - tp
+        if 0 <= u < 0.22:            # tranco do PÁ: zoom que volta + tremidinha
+            e = np.exp(-u / 0.06)
+            z *= 1 + 0.05 * e
+            dx += 14 * e * np.sin(u * 140)
+            dy += 9 * e * np.cos(u * 170)
+    cw, ch = W / z, H / z
+    x0 = min(max(fx - cw / 2 + dx, 0), W - cw)
+    y0 = min(max(fy - yalvo / z + dy, 0), H - ch)
+    return z, x0, y0, fx, fy, fw
+
+
+def mao(p):
+    """Onde entra o pôster (coordenadas da tela): na altura das mãos, na frente do corpo."""
+    t = p["tc"]
+    z, x0, y0, fx, fy, fw = camera(p, t + 0.3)
+    hx, hy = fx, fy + 2.75 * fw
+    X = min(max((hx - x0) * z, 400), W - 400)
+    Y = min(max((hy - y0) * z, 1060), 1180)
+    return X, Y
+
+
 def overlay(t):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     if t >= T_FIM:
@@ -158,20 +244,39 @@ def overlay(t):
     p = next(x for x in TL if x["t0"] <= t < x["t1"] + 1e-6)
     q, src, a, c, b, foto, nome, z = FALAS[p["k"]]
     lt = t - p["t0"]
-    # reclamação: entra na hora, some quando começa a resposta
-    if t < p["tc"] + 0.1:
-        u = out_back(seg(lt, 0.0, 0.25))
-        cola(img, titulo(q, 76, AMARELO), W / 2, 1180, rot=-2, sc=u)
+    # a reclamação fica escrita entre aspas o trecho todo (como na referência)
+    cola(img, aspas_img(q), W / 2, Y_ASPAS, sc=out_back(seg(lt, 0.0, 0.18)))
+    X, Y = mao(p)
+    tps = pas(p)
+    if foto:
+        if t >= tps[0]:
+            u = t - tps[0]
+            sc = 1.35 - 0.35 * ease(min(1, u / 0.1)) if u < 0.1 else 1 + 0.04 * np.exp(-(u - 0.1) / 0.05) * np.cos((u - 0.1) * 60)
+            r = (-4, 3)[p["k"] % 2]
+            cola(img, poster(foto, 470), X, Y, rot=r, sc=sc)
+            cola(img, pilula(nome, 56, (VERM, PETROLEO, LARANJA)[p["k"] % 3]), X, Y + 290, rot=-r / 2, sc=sc)
     else:
-        u = out_back(seg(t, p["tc"], p["tc"] + 0.3))
-        if foto:
-            cola(img, poster(foto), W / 2, 1150, rot=(-3, 3)[p["k"] % 2], sc=u)
-            cola(img, pilula(nome, 58, (VERM, PETROLEO, LARANJA)[p["k"] % 3]), W / 2, 1430, rot=(2, -2)[p["k"] % 2], sc=u)
-        else:
-            cola(img, logo_card(380), W / 2, 1080, sc=u)
-            cola(img, pilula("ALUGUE A PARTIR DE R$ 12,99", 58, VERDE), W / 2, 1360, rot=-2, sc=out_back(seg(t, p["tc"] + 1.2, p["tc"] + 1.5)))
+        for n_, tp in enumerate(tps):
+            if t >= tp:
+                u = t - tp
+                sc = 1.35 - 0.35 * ease(min(1, u / 0.1)) if u < 0.1 else 1 + 0.04 * np.exp(-(u - 0.1) / 0.05) * np.cos((u - 0.1) * 60)
+                if n_ == 0:
+                    cola(img, logo_card(380), X, Y - 40, sc=sc)
+                else:
+                    cola(img, pilula("ALUGUE A PARTIR DE R$ 12,99", 56, VERDE), W / 2, Y + 190, rot=-2, sc=sc)
+    if t >= p["tc"]:
         legenda(img, p, t)
     return img
+
+
+@lru_cache(None)
+def aspas_img(q):
+    txt = "“" + q.replace("\n", " ").capitalize() + "”"
+    # quebra em 2 linhas equilibradas
+    pal = txt.split()
+    melhor = min(range(1, len(pal)), key=lambda k: abs(len(" ".join(pal[:k])) - len(" ".join(pal[k:]))))
+    txt = " ".join(pal[:melhor]) + "\n" + " ".join(pal[melhor:])
+    return texto(txt, "lilita", 70, AMARELO, MARROM, 7, 0, MARROM, entre=1.0)
 
 
 VERDE = (46, 160, 90)
@@ -181,7 +286,8 @@ def tela_final(img, lt):
     cola(img, logo_card(380), W / 2, 260, sc=out_back(seg(lt, 0.0, 0.4)))
     fotos = [f for f in (x[5] for x in FALAS) if f]
     for k, f in enumerate(fotos):
-        x = 230 + (k % 3) * 310
+        fila = 3 if k < 3 else len(fotos) - 3
+        x = W / 2 + ((k % 3) - (fila - 1) / 2) * 310
         y = 700 + (k // 3) * 330
         cola(img, poster(f, 270), x, y, rot=(-4, 3, -2, 4, -3, 2)[k], sc=out_back(seg(lt, 0.1 + 0.07 * k, 0.4 + 0.07 * k)))
     v = ease(seg(lt, 0.6, 1.0))
@@ -194,10 +300,9 @@ def tela_final(img, lt):
 
 
 # ---------------------------------------------------------------- vídeo
-def ler(src, a, n, z):
-    crop = "" if z == 1.0 else f",crop=iw/{z}:ih/{z}:(iw-iw/{z})/2:0,scale={W}:{H}"
+def ler(src, a, n):
     p = subprocess.Popen([ffmpeg(), "-loglevel", "error", "-ss", f"{a:.3f}", "-i", os.path.join(BR, src + ".mp4"),
-                          "-frames:v", str(n), "-vf", f"fps={FPS},scale={W}:{H}{crop},{GRADE}", "-an", "-f",
+                          "-frames:v", str(n), "-vf", f"fps={FPS},scale={W}:{H},{GRADE}", "-an", "-f",
                           "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     k, ultimo = 0, None
     while k < n:
@@ -217,13 +322,29 @@ def ler(src, a, n, z):
 def quadros():
     ultimo = None
     for p in TL:
-        for fr in ler(p["src"], p["a"], p["n"], p["z"]):
-            ultimo = fr
-            yield fr
+        for i, fr in enumerate(ler(p["src"], p["a"], p["n"])):
+            t = p["t0"] + i / FPS
+            z, x0, y0, *_ = camera(p, t)
+            im = Image.fromarray(fr).resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + W / z, y0 + H / z))
+            ultimo = np.asarray(im)
+            yield ultimo
     base = Image.fromarray(ultimo).filter(ImageFilter.GaussianBlur(20))
     fundo = np.asarray(Image.blend(base, Image.new("RGB", (W, H), PETROLEO), 0.78))
     for _ in range(round(FINAL * FPS) + 2):
         yield fundo
+
+
+def som_pa(sr=44100):
+    """'PÁ!': estalo de palma/tapa (ruído filtrado curtinho) + pancada grave."""
+    rng = np.random.default_rng(7)
+    n = int(0.22 * sr)
+    t = np.arange(n) / sr
+    ru = rng.standard_normal(n)
+    ru = np.convolve(ru, [1, -0.85], mode="same")           # mais agudo
+    estalo = ru * np.exp(-t / 0.018)
+    grave = np.sin(2 * np.pi * (95 - 40 * t) * t) * np.exp(-t / 0.06)
+    x = 0.55 * estalo / np.abs(estalo).max() + 0.6 * grave
+    return x / np.abs(x).max()
 
 
 # ---------------------------------------------------------------- áudio
@@ -241,6 +362,11 @@ def audio(path):
         x[-f:] *= np.linspace(1, 0, f)
         i0 = round(p["t0"] * sr)
         total[i0:i0 + len(x)] += x
+    pa = som_pa(sr)
+    for p in TL:
+        for tp in pas(p):
+            i0 = round(tp * sr)
+            total[i0:i0 + len(pa)] += 0.5 * pa
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
