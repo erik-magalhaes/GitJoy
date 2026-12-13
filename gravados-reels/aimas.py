@@ -44,7 +44,8 @@ FALAS = [
     ("AI, MAS É MUITO DIFÍCIL\nDE APRENDER!", "094520", 40.35, 42.98, 45.98, "hitster", "HITSTER", 1.07),
     ("AI, MAS JOGO DE TABULEIRO\nÉ COISA DE CRIANÇA!", "094520", 139.85, 141.97, 145.45, "dead-by-daylight-the-board-game",
      "DEAD BY DAYLIGHT", 1.0),
-    ("AI, MAS LÁ EM CASA NÃO TEM\nNINGUÉM PRA JOGAR COMIGO!", "094929", 14.38, 16.75, 19.9, "final-girl", "FINAL GIRL", 1.0),
+    ("AI, MAS LÁ EM CASA SÓ\nJOGA EM DUAS PESSOAS!", "094520", 178.03, 180.08, 184.05, "dracula-vs-van-helsing",
+     "DRÁCULA VS VAN HELSING", 1.0),
     ("AI, MAS AQUI EM CASA\nÉ MUITA GENTE!", "094929", 33.38, 35.38, 38.85, "say-my-name", "SAY MY NAME", 1.07),
     ("AI, MAS JOGO DE TABULEIRO\nÉ MUITO CARO!", "094929", 87.35, 89.95, 95.9, None, None, 1.0),
 ]
@@ -58,7 +59,7 @@ PA_CARO = (91.7, 93.98)
 ROSTO = os.path.join(ROOT, "assets", "modelos", "yunet.onnx")
 Z_PERG, Y_PERG = 1.15, 500      # reclamação: plano médio, rosto em y≈500
 Z_RESP, Y_RESP = 1.55, 420      # resposta: punch-in, rosto em y≈420
-Y_ASPAS = 800
+Y_ASPAS = 860
 
 
 def nq(t0, d):
@@ -149,7 +150,7 @@ def legenda(img, p, t):
             tw = sum(i.width for i in ims) - 4 * (len(ims) - 1)
             x = (W - tw) / 2
             for i in ims:
-                img.alpha_composite(i, (int(x), int(1560 - i.height / 2)))
+                img.alpha_composite(i, (int(x), int(1585 - i.height / 2)))
                 x += i.width - 4
             return
 
@@ -205,12 +206,29 @@ def pas(p):
     return [p["t0"] + (x - a) for x in PA_CARO]
 
 
+def planos(p):
+    """Planos do trecho: (início, fim, zoom de, zoom até, giro em graus, rosto em y). Cortes secos entre eles."""
+    k, t0, tc, t1 = p["k"], p["t0"], p["tc"], p["t1"]
+    sg = 1 if k % 2 == 0 else -1
+    d = t1 - tc
+    a, b = tc + 0.42 * d, tc + 0.72 * d
+    return [
+        (t0, tc, 1.10, 1.30, -1.8 * sg, 520),          # reclamação: aproxima devagar, meio torto
+        (tc, a, 1.55, 1.66, 1.2 * sg, 420),            # resposta: punch-in (com o PÁ)
+        (a, b, 1.85, 1.97, -2.2 * sg, 520),            # close no rosto
+        (b, t1 + 1, 1.50, 1.40, 0.6 * sg, 430),        # abre um pouco
+    ]
+
+
 def camera(p, t):
-    """(zoom, esquerda, topo) do recorte do quadro bruto."""
+    """(zoom, giro, centro x, centro y, rosto x, rosto y, largura do rosto) do quadro bruto."""
     i = min(p["n"] - 1, max(0, round((t - p["t0"]) * FPS)))
     fx, fy, fw = rastros()[p["k"]][i]
-    resp = t >= p["tc"]
-    z, yalvo = (Z_RESP, Y_RESP) if resp else (Z_PERG, Y_PERG)
+    for (pa_, pb, z0, z1, g, yalvo) in planos(p):
+        if pa_ <= t < pb:
+            u = ease(min(1.0, (t - pa_) / max(0.3, pb - pa_)))
+            z = z0 + (z1 - z0) * u
+            break
     dx = dy = 0.0
     for tp in pas(p):
         u = t - tp
@@ -219,20 +237,28 @@ def camera(p, t):
             z *= 1 + 0.05 * e
             dx += 14 * e * np.sin(u * 140)
             dy += 9 * e * np.cos(u * 170)
-    cw, ch = W / z, H / z
-    x0 = min(max(fx - cw / 2 + dx, 0), W - cw)
-    y0 = min(max(fy - yalvo / z + dy, 0), H - ch)
-    return z, x0, y0, fx, fy, fw
+    zc = z * (1 + 1.25 * abs(np.sin(np.radians(g))))   # margem para o giro não mostrar borda
+    cw, ch = W / zc, H / zc
+    cx = min(max(fx + dx, cw / 2), W - cw / 2)
+    cy = min(max(fy + (H / 2 - yalvo) / z + dy, ch / 2), H - ch / 2)
+    return z, g, cx, cy, fx, fy, fw
 
 
 def mao(p):
     """Onde entra o pôster (coordenadas da tela): na altura das mãos, na frente do corpo."""
     t = p["tc"]
-    z, x0, y0, fx, fy, fw = camera(p, t + 0.3)
+    z, g, cx, cy, fx, fy, fw = camera(p, t + 0.3)
     hx, hy = fx, fy + 2.75 * fw
-    X = min(max((hx - x0) * z, 400), W - 400)
-    Y = min(max((hy - y0) * z, 1060), 1180)
+    X = min(max(W / 2 + (hx - cx) * z, 400), W - 400)
+    Y = min(max(H / 2 + (hy - cy) * z, 1190), 1230)
     return X, Y
+
+
+def rosto_tela(p, t):
+    """y do rosto e do queixo na tela (sentado, o rosto fica baixo)."""
+    z, g, cx, cy, fx, fy, fw = camera(p, t)
+    sy = H / 2 + (fy - cy) * z
+    return sy, sy + 0.62 * fw * z, sy - 0.9 * fw * z
 
 
 def overlay(t):
@@ -245,7 +271,9 @@ def overlay(t):
     q, src, a, c, b, foto, nome, z = FALAS[p["k"]]
     lt = t - p["t0"]
     # a reclamação fica escrita entre aspas o trecho todo (como na referência)
-    cola(img, aspas_img(q), W / 2, Y_ASPAS, sc=out_back(seg(lt, 0.0, 0.18)))
+    sy, queixo, topo = rosto_tela(p, t)
+    ya = Y_ASPAS if sy < 640 else max(330, topo - 110)       # sentado: a frase vai pra cima da cabeça
+    cola(img, aspas_img(q), W / 2, ya, sc=out_back(seg(lt, 0.0, 0.18)))
     X, Y = mao(p)
     tps = pas(p)
     if foto:
@@ -253,8 +281,8 @@ def overlay(t):
             u = t - tps[0]
             sc = 1.35 - 0.35 * ease(min(1, u / 0.1)) if u < 0.1 else 1 + 0.04 * np.exp(-(u - 0.1) / 0.05) * np.cos((u - 0.1) * 60)
             r = (-4, 3)[p["k"] % 2]
-            cola(img, poster(foto, 470), X, Y, rot=r, sc=sc)
-            cola(img, pilula(nome, 56, (VERM, PETROLEO, LARANJA)[p["k"] % 3]), X, Y + 290, rot=-r / 2, sc=sc)
+            cola(img, poster(foto, 430), X, Y, rot=r, sc=sc)
+            cola(img, pilula(nome, 56, (VERM, PETROLEO, LARANJA)[p["k"] % 3]), X, Y + 265, rot=-r / 2, sc=sc)
     else:
         for n_, tp in enumerate(tps):
             if t >= tp:
@@ -324,8 +352,11 @@ def quadros():
     for p in TL:
         for i, fr in enumerate(ler(p["src"], p["a"], p["n"])):
             t = p["t0"] + i / FPS
-            z, x0, y0, *_ = camera(p, t)
-            im = Image.fromarray(fr).resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + W / z, y0 + H / z))
+            z, g, cx, cy, *_ = camera(p, t)
+            zc = z * (1 + 1.25 * abs(np.sin(np.radians(g))))
+            co, si = np.cos(np.radians(g)) / zc, np.sin(np.radians(g)) / zc
+            af = (co, -si, cx - co * W / 2 + si * H / 2, si, co, cy - si * W / 2 - co * H / 2)
+            im = Image.fromarray(fr).transform((W, H), Image.AFFINE, af, Image.BICUBIC)
             ultimo = np.asarray(im)
             yield ultimo
     base = Image.fromarray(ultimo).filter(ImageFilter.GaussianBlur(20))
