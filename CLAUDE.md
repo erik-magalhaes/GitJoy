@@ -1778,3 +1778,9 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   **O efeito do cabelo também foi REJEITADO (29/nov, "ficou ruim"): `CABELO = False` no nov28.py.**
   Luz roxa/lilás na parede (`luz_roxa`) foi REJEITADA ("ficou ruim"): manter a luz original. 6 vídeos entregues.
   Ficou de fora: rodada "filme feliz/triste" (a pista não se entende na gravação).
+- **13/dez:** Domingo de Jogos de 13/12 ADIADO (`becas-reels/cancelado.py`, arte "FOI ADIADO" + "leia a legenda").
+  Fotos dos jogos novos do site (Emblems, Kingdom Crossing, Kluster, Coffee Rush Grab & Go) em `site-fotos/novos_dez.py`
+  (Kluster ainda com a caixa da Borderline; a BR é da Buró, site não abre daqui → esperando foto deles). Stories da ceia
+  `feed-sua-vez/story_ceia.py`. Vídeos gravados: `gravados-reels/aimas.py` ("Ai, mas…" → "só tem jogo", 7 falas, foto do
+  site como pôster, SEM música, 46 s) e `gravados-reels/avril_uno.py` (trend "I'm With You" com o UNO Flip; vídeo deles com
+  texto da piada + CTA; versões com música e sem som).
