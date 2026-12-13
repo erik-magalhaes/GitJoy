@@ -198,67 +198,106 @@ def rastros():
     return out
 
 
+# gesto de "segurar a placa" (tempo do bruto, centro entre as mãos x,y no quadro bruto 1080x1920, tamanho do pôster)
+GESTO = {
+    0: (5.20, 550, 1200, 560),     # Telma: abre os braços no nome
+    1: (43.80, 550, 1250, 540),    # Hitster: mãos na frente da barriga
+    2: (141.95, 535, 1000, 560),   # Dead by Daylight: levanta as duas mãos
+    3: (180.10, 400, 1300, 400),   # Drácula (sentado): mãos pra cima
+    4: (35.35, 540, 1075, 560),    # Say my Name: braços abertos
+}
+
+
+@lru_cache(None)
+def objeto(k):
+    """(t do vídeo, x, y, tamanho) do que entra na mão; no 'caro' = logo no 'Sua Vez'."""
+    p = TL[k]
+    q, src, a, c, b, foto, *_ = FALAS[k]
+    if foto:
+        tg, x, y, sz = GESTO[k]
+    else:
+        tg, x, y, sz = PA_CARO[0], None, None, 460
+    tv = p["t0"] + (tg - a)
+    i = min(p["n"] - 1, max(0, round((tv - p["t0"]) * FPS)))
+    fx, fy, fw = rastros()[k][i]
+    if x is None:
+        x, y = fx, fy + 0.62 * fw + 40 + sz / 2
+    y = max(y, fy + 0.62 * fw + 25 + sz / 2)          # nunca em cima do queixo
+    return tv, float(x), float(y), sz
+
+
 def pas(p):
     """Instantes (tempo do vídeo) dos 'PÁ!' deste trecho."""
-    q, src, a, c, b, foto, *_ = FALAS[p["k"]]
-    if foto:
-        return [p["tc"]]
-    return [p["t0"] + (x - a) for x in PA_CARO]
+    k = p["k"]
+    if FALAS[k][5]:
+        return [objeto(k)[0]]
+    return [objeto(k)[0], p["t0"] + (PA_CARO[1] - FALAS[k][2])]
 
 
 def planos(p):
-    """Planos do trecho: (início, fim, zoom de, zoom até, giro em graus, rosto em y). Cortes secos entre eles."""
+    """Planos: (início, fim, zoom de, até, giro, modo). modo 'rosto:Y' = rosto em y=Y; 'mao' = enquadra rosto + jogo."""
     k, t0, tc, t1 = p["k"], p["t0"], p["tc"], p["t1"]
     sg = 1 if k % 2 == 0 else -1
-    d = t1 - tc
-    a, b = tc + 0.42 * d, tc + 0.72 * d
-    return [
-        (t0, tc, 1.10, 1.30, -1.8 * sg, 520),          # reclamação: aproxima devagar, meio torto
-        (tc, a, 1.55, 1.66, 1.2 * sg, 420),            # resposta: punch-in (com o PÁ)
-        (a, b, 1.85, 1.97, -2.2 * sg, 520),            # close no rosto
-        (b, t1 + 1, 1.50, 1.40, 0.6 * sg, 430),        # abre um pouco
-    ]
+    tg = objeto(k)[0]
+    m = t0 + 0.55 * (tc - t0)
+    pl = [(t0, m, 1.10, 1.24, -1.6 * sg, "rosto:600"),          # reclamação, aproximando
+          (m, tc, 1.72, 1.82, 1.8 * sg, "rosto:680")]           # close na cara de chato
+    if tg - tc > 0.25:
+        pl.append((tc, tg, 1.42, 1.50, -1.0 * sg, "rosto:440"))  # começa a responder
+    else:
+        pl[-1] = (m, tg, 1.72, 1.82, 1.8 * sg, "rosto:680")
+    r = t1 - tg
+    pl.append((tg, tg + 0.55 * r, 1.0, 1.07, 1.3 * sg, "mao"))   # PÁ: o jogo na mão
+    pl.append((tg + 0.55 * r, t1 + 1, 0.96, 1.01, -1.5 * sg, "mao"))
+    return pl
+
+
+def _encaixe(p):
+    """zoom e centro que mostram do boné até embaixo do jogo."""
+    k = p["k"]
+    tv, ox, oy, sz = objeto(k)
+    i = min(p["n"] - 1, max(0, round((tv - p["t0"]) * FPS)))
+    fx, fy, fw = rastros()[k][i]
+    topo, base = fy - 1.0 * fw, oy + sz / 2 + 120
+    z = min(max(1230 / (base - topo), 1.0), 1.7)
+    cy = max(topo + (H / 2 - 250) / z, base - (1560 - H / 2) / z)      # a base (jogo + nome) sempre na área segura
+    return z, (fx + ox) / 2, cy
 
 
 def camera(p, t):
-    """(zoom, giro, centro x, centro y, rosto x, rosto y, largura do rosto) do quadro bruto."""
+    """(escala, giro, centro x, centro y, rosto x, rosto y, largura do rosto)."""
     i = min(p["n"] - 1, max(0, round((t - p["t0"]) * FPS)))
     fx, fy, fw = rastros()[p["k"]][i]
-    for (pa_, pb, z0, z1, g, yalvo) in planos(p):
-        if pa_ <= t < pb:
-            u = ease(min(1.0, (t - pa_) / max(0.3, pb - pa_)))
-            z = z0 + (z1 - z0) * u
-            break
-    dx = dy = 0.0
+    pl = planos(p)
+    sh = next((x for x in pl if x[0] <= t < x[1]), pl[-1])
+    pa_, pb, z0, z1, g, modo = sh
+    u = ease(min(1.0, max(0.0, (t - pa_) / max(0.3, pb - pa_))))
+    if modo == "mao":
+        zf, cx, cy = _encaixe(p)
+        z = zf * (z0 + (z1 - z0) * u)
+    else:
+        yalvo = float(modo.split(":")[1])
+        z = z0 + (z1 - z0) * u
+        cx, cy = fx, fy + (H / 2 - yalvo) / z
     for tp in pas(p):
-        u = t - tp
-        if 0 <= u < 0.22:            # tranco do PÁ: zoom que volta + tremidinha
-            e = np.exp(-u / 0.06)
+        v = t - tp
+        if 0 <= v < 0.22:            # tranco do PÁ
+            e = np.exp(-v / 0.06)
             z *= 1 + 0.05 * e
-            dx += 14 * e * np.sin(u * 140)
-            dy += 9 * e * np.cos(u * 170)
+            cx += 14 * e * np.sin(v * 140) / z
+            cy += 9 * e * np.cos(v * 170) / z
     zc = z * (1 + 1.25 * abs(np.sin(np.radians(g))))   # margem para o giro não mostrar borda
     cw, ch = W / zc, H / zc
-    cx = min(max(fx + dx, cw / 2), W - cw / 2)
-    cy = min(max(fy + (H / 2 - yalvo) / z + dy, ch / 2), H - ch / 2)
-    return z, g, cx, cy, fx, fy, fw
+    cx = min(max(cx, cw / 2), W - cw / 2)
+    cy = min(max(cy, ch / 2), H - ch / 2)
+    return zc, g, cx, cy, fx, fy, fw
 
 
-def mao(p):
-    """Onde entra o pôster (coordenadas da tela): na altura das mãos, na frente do corpo."""
-    t = p["tc"]
-    z, g, cx, cy, fx, fy, fw = camera(p, t + 0.3)
-    hx, hy = fx, fy + 2.75 * fw
-    X = min(max(W / 2 + (hx - cx) * z, 400), W - 400)
-    Y = min(max(H / 2 + (hy - cy) * z, 1190), 1230)
-    return X, Y
-
-
-def rosto_tela(p, t):
-    """y do rosto e do queixo na tela (sentado, o rosto fica baixo)."""
-    z, g, cx, cy, fx, fy, fw = camera(p, t)
-    sy = H / 2 + (fy - cy) * z
-    return sy, sy + 0.62 * fw * z, sy - 0.9 * fw * z
+def na_tela(p, t, x, y):
+    zc, g, cx, cy, *_ = camera(p, t)
+    co, si = np.cos(np.radians(g)), np.sin(np.radians(g))
+    dx, dy = x - cx, y - cy
+    return W / 2 + zc * (co * dx + si * dy), H / 2 + zc * (-si * dx + co * dy)
 
 
 def overlay(t):
@@ -268,39 +307,49 @@ def overlay(t):
         return img
     img.alpha_composite(logo_card(150), (W - 186, 46))
     p = next(x for x in TL if x["t0"] <= t < x["t1"] + 1e-6)
-    q, src, a, c, b, foto, nome, z = FALAS[p["k"]]
+    q = FALAS[p["k"]][0]
     lt = t - p["t0"]
-    # a reclamação fica escrita entre aspas o trecho todo (como na referência)
-    sy, queixo, topo = rosto_tela(p, t)
-    ya = Y_ASPAS if sy < 640 else max(330, topo - 110)       # sentado: a frase vai pra cima da cabeça
-    cola(img, aspas_img(q), W / 2, ya, sc=out_back(seg(lt, 0.0, 0.18)))
-    X, Y = mao(p)
-    tps = pas(p)
+    zc, g, cx, cy, fx, fy, fw = camera(p, t)
+    _, queixo = na_tela(p, t, fx, fy + 0.62 * fw)
+    ya = queixo + 100
+    tv, ox, oy, sz = objeto(p["k"])
+    if t >= tv:
+        _, topo = na_tela(p, t, ox, oy - sz / 2)
+        ya = max(ya, topo - 70)
+    cola(img, aspas_img(q), W / 2, min(ya, 1440), sc=out_back(seg(lt, 0.0, 0.18)))
+    return img          # sem legenda palavra a palavra (a referência não tem)
+
+
+def pop(u):
+    if u < 0.1:
+        return 1.35 - 0.35 * ease(u / 0.1)
+    return 1 + 0.04 * np.exp(-(u - 0.1) / 0.05) * np.cos((u - 0.1) * 60)
+
+
+def na_mao(fr, p, t):
+    """Desenha o jogo (ou o logo) no quadro BRUTO, entre as mãos: a câmera mexe e ele vai junto."""
+    k = p["k"]
+    tv, ox, oy, sz = objeto(k)
+    if t < tv:
+        return fr
+    q, src, a, c, b, foto, nome, _ = FALAS[k]
+    im = Image.fromarray(fr).convert("RGBA")
+    u = t - tv
+    r = (-4, 3)[k % 2]
     if foto:
-        if t >= tps[0]:
-            u = t - tps[0]
-            sc = 1.35 - 0.35 * ease(min(1, u / 0.1)) if u < 0.1 else 1 + 0.04 * np.exp(-(u - 0.1) / 0.05) * np.cos((u - 0.1) * 60)
-            r = (-4, 3)[p["k"] % 2]
-            cola(img, poster(foto, 430), X, Y, rot=r, sc=sc)
-            cola(img, pilula(nome, 56, (VERM, PETROLEO, LARANJA)[p["k"] % 3]), X, Y + 265, rot=-r / 2, sc=sc)
+        cola(im, poster(foto, sz - 40), ox, oy, rot=r, sc=pop(u))
+        cola(im, pilula(nome, 46, (VERM, PETROLEO, LARANJA)[k % 3]), ox, oy + sz / 2 + 30, rot=-r / 2, sc=pop(u))
     else:
-        for n_, tp in enumerate(tps):
-            if t >= tp:
-                u = t - tp
-                sc = 1.35 - 0.35 * ease(min(1, u / 0.1)) if u < 0.1 else 1 + 0.04 * np.exp(-(u - 0.1) / 0.05) * np.cos((u - 0.1) * 60)
-                if n_ == 0:
-                    cola(img, logo_card(380), X, Y - 40, sc=sc)
-                else:
-                    cola(img, pilula("ALUGUE A PARTIR DE R$ 12,99", 56, VERDE), W / 2, Y + 190, rot=-2, sc=sc)
-    if t >= p["tc"]:
-        legenda(img, p, t)
-    return img
+        cola(im, logo_card(sz - 60), ox, oy, sc=pop(u))
+        t2 = p["t0"] + (PA_CARO[1] - a)
+        if t >= t2:
+            cola(im, pilula("ALUGUE A PARTIR DE R$ 12,99", 46, VERDE), ox, oy + sz / 2 + 10, rot=-2, sc=pop(t - t2))
+    return np.asarray(im.convert("RGB"))
 
 
 @lru_cache(None)
 def aspas_img(q):
     txt = "“" + q.replace("\n", " ").capitalize() + "”"
-    # quebra em 2 linhas equilibradas
     pal = txt.split()
     melhor = min(range(1, len(pal)), key=lambda k: abs(len(" ".join(pal[:k])) - len(" ".join(pal[k:]))))
     txt = " ".join(pal[:melhor]) + "\n" + " ".join(pal[melhor:])
@@ -352,8 +401,8 @@ def quadros():
     for p in TL:
         for i, fr in enumerate(ler(p["src"], p["a"], p["n"])):
             t = p["t0"] + i / FPS
-            z, g, cx, cy, *_ = camera(p, t)
-            zc = z * (1 + 1.25 * abs(np.sin(np.radians(g))))
+            fr = na_mao(fr, p, t)
+            zc, g, cx, cy, *_ = camera(p, t)
             co, si = np.cos(np.radians(g)) / zc, np.sin(np.radians(g)) / zc
             af = (co, -si, cx - co * W / 2 + si * H / 2, si, co, cy - si * W / 2 - co * H / 2)
             im = Image.fromarray(fr).transform((W, H), Image.AFFINE, af, Image.BICUBIC)
