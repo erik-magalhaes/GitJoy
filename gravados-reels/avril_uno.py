@@ -28,6 +28,7 @@ MARROM, AMARELO, BRANCO, ROSA = (63, 36, 18), (255, 199, 31), (250, 250, 250), (
 DUR = 30.4
 T_MAIS5 = 16.6      # o +5 entra na mesa
 T_CTA = 26.4
+FIM = 28.0         # termina aqui (depois o Erik dá risada)
 
 
 def titulo(txt, s, cor=BRANCO):
@@ -51,7 +52,7 @@ def overlay(t):
 
 
 def quadros():
-    p = subprocess.Popen([ffmpeg(), "-loglevel", "error", "-i", SRC, "-vf", f"fps={FPS},scale={W}:{H}", "-an", "-f",
+    p = subprocess.Popen([ffmpeg(), "-loglevel", "error", "-t", str(FIM), "-i", SRC, "-vf", f"fps={FPS},scale={W}:{H}", "-an", "-f",
                           "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     while True:
         buf = p.stdout.read(W * H * 3)
@@ -79,8 +80,8 @@ def main():
         return
     com = os.path.join(OUT, "avril_uno_com_musica.mp4")
     p = subprocess.Popen([ffmpeg(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                          "-framerate", str(FPS), "-i", "-", "-i", SRC, "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
-                          "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                          "-framerate", str(FPS), "-i", "-", "-t", str(FIM), "-i", SRC, "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
+                          "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-af", f"afade=t=out:st={FIM - 0.15}:d=0.15", "-c:a", "aac", "-b:a", "192k",
                           "-shortest", "-movflags", "+faststart", com], stdin=subprocess.PIPE)
     for n, fr in enumerate(quadros()):
         im = Image.fromarray(fr).convert("RGBA")
