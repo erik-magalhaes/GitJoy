@@ -30,17 +30,18 @@ _R = lambda *p: os.path.join(REPO, *p)  # noqa: E731
 # tela, bola (texto, raio, cor), rótulo, jogo (caixa, nome, fichas) ou None = [JOGO], frase
 TELAS = [
     dict(bola=("2 A 3", 95, PETROLEO), rotulo="CEIA PEQUENA", sub="2 a 3 pessoas", jogo=(
-        _R("hobby-reels/assets/acervo/bandido.png"), "BANDIDO", ["1 a 4 pessoas", "15 min"]),
-         frase="Todo mundo do mesmo lado: juntos pra prender o bandido antes que ele fuja."),
+        _R("hobby-reels/assets/caixas/santorini.png"), "SANTORINI", ["2 a 4 pessoas", "20 min"]),
+         frase="Constrói, sobe e chega primeiro no topo: rápido de aprender, difícil de largar."),
     dict(bola=("4 A 6", 112, LARANJA), rotulo="CEIA MÉDIA", sub="4 a 6 pessoas", jogo=(
-        _R("roleta-reels/assets/eu_sou_banana.png"), "EU SOU UMA BANANA", ["4 a 8 pessoas", "20 min"]),
-         frase="Pra família que adora adivinhar (e rir de quem chuta errado)."),
+        _R("hobby-reels/assets/caixas/c_digo_secreto_imagens.png"), "CÓDIGO SECRETO: IMAGENS",
+        ["2 a 8 pessoas", "15 min"]),
+         frase="Dois times, uma dica só: perfeito pra família dividir a mesa em times."),
     dict(bola=("7 A 10", 130, VERM), rotulo="CEIA GRANDE", sub="7 a 10 pessoas", jogo=(
-        _R("promo/assets/criancas/orig/cores_com_dicas_grok.png"), "CORES COM DICAS", ["3 a 10 pessoas", "30 min"]),
-         frase="Pra mesa lotada: uma dica, e todo mundo tenta achar a cor certa."),
+        _R("hobby-reels/assets/acervo/mascarade_second_edition.png"), "MASCARADE", ["4 a 12 pessoas", "30 min"]),
+         frase="Quanto mais gente, mais blefe: ninguém sabe direito quem é quem."),
     dict(bola=("VÓ\n& VÔ", 112, OURO), rotulo="CEIA COM VÓ E VÔ", sub="idades misturadas", jogo=(
-        _R("gravados-reels/assets/perguntas/bananagrams.png"), "BANANAGRAMS", ["1 a 8 pessoas", "15 min"]),
-         frase="Pra quem ama palavra cruzada: é só montar palavras, sem complicação."),
+        _R("hobby-reels/assets/caixas/dixit.png"), "DIXIT", ["3 a 6 pessoas", "30 min"]),
+         frase="Sem precisar ler manual: é só olhar a carta e contar uma história."),
 ]
 
 
