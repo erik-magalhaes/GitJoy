@@ -44,8 +44,6 @@ FALAS = [
     ("AI, MAS É MUITO DIFÍCIL\nDE APRENDER!", "094520", 40.35, 42.98, 45.98, "hitster", "HITSTER", 1.07),
     ("AI, MAS JOGO DE TABULEIRO\nÉ COISA DE CRIANÇA!", "094520", 139.85, 141.97, 145.45, "dead-by-daylight-the-board-game",
      "DEAD BY DAYLIGHT", 1.0),
-    ("AI, MAS LÁ EM CASA SÓ\nJOGA EM DUAS PESSOAS!", "094520", 178.03, 180.08, 184.05, "dracula-vs-van-helsing",
-     "DRÁCULA VS VAN HELSING", 1.0),
     ("AI, MAS AQUI EM CASA\nÉ MUITA GENTE!", "094929", 33.38, 35.38, 38.85, "say-my-name", "SAY MY NAME", 1.07),
     ("AI, MAS JOGO DE TABULEIRO\nÉ MUITO CARO!", "094929", 87.35, 89.95, 95.9, None, None, 1.0),
 ]
@@ -203,9 +201,8 @@ GESTO = {
     0: (5.22, 500, 1150, 450),     # "Telma": mãos abertas dos lados
     1: (43.12, 580, 1150, 430),    # "Hitster": mãos apresentando na frente da barriga
     2: (142.12, 540, 1080, 450),   # "Dead by Daylight": mãos abertas
-    3: (180.16, 380, 1180, 380),   # "Drácula" (sentado): palmas pra cima
-    4: (35.52, 530, 1150, 450),    # "Say my Name": mãos apresentando
-    5: (91.78, None, None, 400),   # "Sua Vez" → logo no peito
+    3: (35.52, 530, 1150, 450),    # "Say my Name": mãos apresentando
+    4: (91.78, None, None, 400),   # "Sua Vez" → logo no peito
 }
 
 
@@ -378,10 +375,9 @@ def tela_final(img, lt):
     cola(img, logo_card(380), W / 2, 260, sc=out_back(seg(lt, 0.0, 0.4)))
     fotos = [f for f in (x[5] for x in FALAS) if f]
     for k, f in enumerate(fotos):
-        fila = 3 if k < 3 else len(fotos) - 3
-        x = W / 2 + ((k % 3) - (fila - 1) / 2) * 310
-        y = 700 + (k // 3) * 330
-        cola(img, poster(f, 270), x, y, rot=(-4, 3, -2, 4, -3, 2)[k], sc=out_back(seg(lt, 0.1 + 0.07 * k, 0.4 + 0.07 * k)))
+        x = W / 2 + ((k % 2) - 0.5) * 340
+        y = 640 + (k // 2) * 330
+        cola(img, poster(f, 290), x, y, rot=(-4, 3, -2, 4, -3, 2)[k], sc=out_back(seg(lt, 0.1 + 0.07 * k, 0.4 + 0.07 * k)))
     v = ease(seg(lt, 0.6, 1.0))
     linhas = [("ALUGUE POR 5 OU 7 DIAS", "lilita", 70, AMARELO),
               ("RETIRE EM MAUÁ OU RECEBA EM CASA", "figtree", 44, BRANCO),
