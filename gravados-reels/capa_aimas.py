@@ -83,7 +83,42 @@ def capa(k):
     return img
 
 
+def balao_lado(txt, s=120):
+    """Balão com o rabinho saindo pela ESQUERDA (aponta pra boca dele)."""
+    t = E.titulo(txt, s, E.MARROM, E.BRANCO, sw=0, sombra=0)
+    bw, bh = t.width + 110, t.height + 80
+    R = 70
+    im = Image.new("RGBA", (R + bw + 30, bh + 30), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for dx, sombra in ((14, True), (0, False)):
+        cor = E.MARROM if sombra else E.BRANCO
+        d.polygon([(dx, bh * 0.70 + dx), (R + 40 + dx, bh * 0.40 + dx), (R + 50 + dx, bh * 0.78 + dx)],
+                  fill=cor, outline=E.MARROM, width=9)
+        d.rounded_rectangle((R + dx, dx, R + bw + dx, bh + dx), radius=70, fill=cor, outline=E.MARROM, width=9)
+    d.polygon([(R - 4, bh * 0.43), (R + 30, bh * 0.42), (R + 36, bh * 0.75), (R - 4, bh * 0.72)], fill=E.BRANCO)
+    im.alpha_composite(t, (int(R + bw / 2 - t.width / 2), int(bh / 2 - t.height / 2)))
+    return im
+
+
+def capa_maos():
+    """Quadro 2 da folha (094520 a 4,7 s, mãos abertas): os jogos aparecem ENTRE AS MÃOS, como no vídeo."""
+    img = fundo("094520", 4.7, 1.15, 480, 200)
+    E.cola(img, balao_lado("AI,\nMAS…", 95), 858, 640, rot=-4)
+    cx, cy = 530, 1015
+    for i, j in enumerate(JOGOS):
+        c = Image.open(os.path.join(A, j + ".jpg")).convert("RGB")
+        c.thumbnail((200, 200))
+        cart = E.bloco(c.width + 16, c.height + 16, E.BRANCO, raio=14, ow=5, sombra=7)
+        cart.paste(c, (8, 8))
+        E.cola(img, cart, cx + (i - 1.5) * 150, cy + abs(i - 1.5) * 22, rot=(14, 5, -5, -14)[i])
+    p = E.pilula("TODA DESCULPA TEM UM JOGO!", 52, E.AMARELO, E.MARROM, fonte_titulo=True)
+    E.cola(img, p, W / 2, 1330, rot=-2)
+    E.cola(img, E.logo(190), 150, 375, rot=-4)
+    return img
+
+
 def main():
+    capa_maos().convert("RGB").save(os.path.join(OUT, "capa_aimas_maos.png"))
     for k in QUADROS:
         capa(k).convert("RGB").save(os.path.join(OUT, f"capa_aimas_{k}.png"))
     print("ok")
