@@ -106,15 +106,15 @@ def capa_maos():
     """Quadro 2 da folha (094520, mãos abertas; 4,8 s = o mais nítido perto de 4,7): SEM ampliar o quadro (zoom 1,
     pixel original) e caixas RECORTADAS em alta (fotos do site de 1024 px → assets/capa_aimas/) entre as mãos."""
     img = fundo("094520", 4.8, 1.0, 540, 0)
-    E.cola(img, balao_lado("AI,\nMAS…", 95), 815, 770, rot=-4)
-    cx, cy = 470, 1090
+    E.cola(img, balao_lado("AI,\nMAS…", 82), 858, 770, rot=-4)
+    cx, cy = 470, 1235
     caixas = ["telma", "hitster", "dbd", "say-my-name"]
     for i, j in enumerate(caixas):
         cx_i = cx + (i - 1.5) * 175
         E.cola(img, E.jogo(os.path.join(ROOT, "assets", "capa_aimas", j + ".png"), 300, larg=260),
                cx_i, cy + abs(i - 1.5) * 18, rot=(10, 4, -4, -10)[i])
     p = E.pilula("TODA DESCULPA TEM UM JOGO!", 52, E.AMARELO, E.MARROM, fonte_titulo=True)
-    E.cola(img, p, W / 2, 1405, rot=-2)
+    E.cola(img, p, W / 2, 1500, rot=-2)
     E.cola(img, E.logo(190), 150, 375, rot=-4)
     return img
 
