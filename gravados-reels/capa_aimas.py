@@ -38,9 +38,11 @@ def fundo(bruto, t, z, cx, topo):
     im = quadro(bruto, t)
     w, h = W / z, H / z
     x0 = min(max(0, cx - w / 2), im.width - w)
-    im = im.crop((int(x0), int(topo), int(x0 + w), int(topo + h))).resize((W, H), Image.LANCZOS)
+    im = im.crop((int(x0), int(topo), int(x0 + w), int(topo + h)))
+    if im.size != (W, H):
+        im = im.resize((W, H), Image.LANCZOS)
     im = ImageEnhance.Contrast(im).enhance(1.04)
-    im = im.filter(ImageFilter.UnsharpMask(2, 60, 2)).convert("RGBA")
+    im = im.filter(ImageFilter.UnsharpMask(1.6, 35, 3)).convert("RGBA")
     # escurece o pé pra destacar o texto
     g = Image.new("L", (1, H))
     for y in range(H):
@@ -101,18 +103,18 @@ def balao_lado(txt, s=120):
 
 
 def capa_maos():
-    """Quadro 2 da folha (094520 a 4,7 s, mãos abertas): os jogos aparecem ENTRE AS MÃOS, como no vídeo."""
-    img = fundo("094520", 4.7, 1.15, 480, 200)
-    E.cola(img, balao_lado("AI,\nMAS…", 95), 858, 640, rot=-4)
-    cx, cy = 530, 1015
-    for i, j in enumerate(JOGOS):
-        c = Image.open(os.path.join(A, j + ".jpg")).convert("RGB")
-        c.thumbnail((200, 200))
-        cart = E.bloco(c.width + 16, c.height + 16, E.BRANCO, raio=14, ow=5, sombra=7)
-        cart.paste(c, (8, 8))
-        E.cola(img, cart, cx + (i - 1.5) * 150, cy + abs(i - 1.5) * 22, rot=(14, 5, -5, -14)[i])
+    """Quadro 2 da folha (094520, mãos abertas; 4,8 s = o mais nítido perto de 4,7): SEM ampliar o quadro (zoom 1,
+    pixel original) e caixas RECORTADAS em alta (fotos do site de 1024 px → assets/capa_aimas/) entre as mãos."""
+    img = fundo("094520", 4.8, 1.0, 540, 0)
+    E.cola(img, balao_lado("AI,\nMAS…", 95), 815, 770, rot=-4)
+    cx, cy = 470, 1090
+    caixas = ["telma", "hitster", "dbd", "say-my-name"]
+    for i, j in enumerate(caixas):
+        cx_i = cx + (i - 1.5) * 175
+        E.cola(img, E.jogo(os.path.join(ROOT, "assets", "capa_aimas", j + ".png"), 300, larg=260),
+               cx_i, cy + abs(i - 1.5) * 18, rot=(10, 4, -4, -10)[i])
     p = E.pilula("TODA DESCULPA TEM UM JOGO!", 52, E.AMARELO, E.MARROM, fonte_titulo=True)
-    E.cola(img, p, W / 2, 1330, rot=-2)
+    E.cola(img, p, W / 2, 1405, rot=-2)
     E.cola(img, E.logo(190), 150, 375, rot=-4)
     return img
 
