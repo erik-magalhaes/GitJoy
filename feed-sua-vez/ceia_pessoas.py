@@ -29,17 +29,18 @@ _R = lambda *p: os.path.join(REPO, *p)  # noqa: E731
 
 # tela, bola (texto, raio, cor), rótulo, jogo (caixa, nome, fichas) ou None = [JOGO], frase
 TELAS = [
-    dict(bola=("2 A 3", 95, PETROLEO), rotulo="CEIA PEQUENA", sub="2 a 3 pessoas", jogo=None,
-         frase="Pouca gente, mais jogadas: ninguém fica esperando a vez."),
-    dict(bola=("4 A 6", 112, LARANJA), rotulo="CEIA MÉDIA", sub="4 a 6 pessoas",
-         jogo=(_R("feed-sua-vez/assets/ceia/telma.png"), "TELMA", ["4 a 8 pessoas", "20 min"]),
-         frase="Pra família barulhenta que inventa apelido pra todo mundo."),
-    dict(bola=("7 A 10", 130, VERM), rotulo="CEIA GRANDE", sub="7 a 10 pessoas",
-         jogo=(_R("gravados-reels/assets/lista/hitster.png"), "HITSTER", ["2 a 10 pessoas"]),
-         frase="Pra família que canta junto (mesmo errando a letra)."),
+    dict(bola=("2 A 3", 95, PETROLEO), rotulo="CEIA PEQUENA", sub="2 a 3 pessoas", jogo=(
+        _R("hobby-reels/assets/acervo/bandido.png"), "BANDIDO", ["1 a 4 pessoas", "15 min"]),
+         frase="Todo mundo do mesmo lado: juntos pra prender o bandido antes que ele fuja."),
+    dict(bola=("4 A 6", 112, LARANJA), rotulo="CEIA MÉDIA", sub="4 a 6 pessoas", jogo=(
+        _R("roleta-reels/assets/eu_sou_banana.png"), "EU SOU UMA BANANA", ["4 a 8 pessoas", "20 min"]),
+         frase="Pra família que adora adivinhar (e rir de quem chuta errado)."),
+    dict(bola=("7 A 10", 130, VERM), rotulo="CEIA GRANDE", sub="7 a 10 pessoas", jogo=(
+        _R("promo/assets/criancas/orig/cores_com_dicas_grok.png"), "CORES COM DICAS", ["3 a 10 pessoas", "30 min"]),
+         frase="Pra mesa lotada: uma dica, e todo mundo tenta achar a cor certa."),
     dict(bola=("VÓ\n& VÔ", 112, OURO), rotulo="CEIA COM VÓ E VÔ", sub="idades misturadas", jogo=(
-        _R("gravados-reels/assets/lista/dixit.png"), "DIXIT", ["3 a 8 pessoas"]),
-         frase="Sem precisar ler manual: é só olhar a carta e contar uma história."),
+        _R("gravados-reels/assets/perguntas/bananagrams.png"), "BANANAGRAMS", ["1 a 8 pessoas", "15 min"]),
+         frase="Pra quem ama palavra cruzada: é só montar palavras, sem complicação."),
 ]
 
 
