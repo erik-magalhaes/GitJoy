@@ -44,7 +44,7 @@ FALAS = [
     ("AI, MAS É MUITO DIFÍCIL\nDE APRENDER!", "094520", 40.35, 42.98, 45.95, "hitster", "HITSTER", 1.07),
     ("AI, MAS JOGO DE TABULEIRO\nÉ COISA DE CRIANÇA!", "094520", 139.85, 141.97, 145.38, "dead-by-daylight-the-board-game",
      "DEAD BY DAYLIGHT", 1.0),
-    ("AI, MAS AQUI EM CASA\nÉ MUITA GENTE!", "094929", 33.38, 35.38, 38.85, "say-my-name", "SAY MY NAME", 1.07),
+    ("AI, MAS AQUI EM CASA\nÉ MUITA GENTE!", "094929", 33.38, 35.38, 38.03, "say-my-name", "SAY MY NAME", 1.07),
     ("AI, MAS JOGO DE TABULEIRO\nÉ MUITO CARO!", "094929", 87.35, 89.95, 95.9, None, None, 1.0),
 ]
 # o que o Whisper (medium) errou: palavra → texto ("" = some)
@@ -74,7 +74,7 @@ def palavras(src, a, b):
 
 
 # silêncio entre o gesto e o nome do jogo (tempo do bruto): sai, a fala emenda no gesto
-FIM_IMG = {3: 38.48}      # Say my Name: a imagem para aqui (depois ele vira), a voz termina o "diversão"
+FIM_IMG = {}      # (Say my Name termina no "todo lado": no "muita diversão" ele vira de costas)
 CORTE = {0: (4.85, 5.14), 1: (42.55, 42.88), 2: (141.72, 141.94), 3: (35.12, 35.28), 4: (89.38, 89.62)}
 
 
@@ -257,10 +257,10 @@ def planos(p):
     tg = objeto(k)[0]
     if k % 2 == 1:                                               # de vez em quando: corta pro close no fim da reclamação
         m = t0 + 0.6 * (tg - t0)
-        pl = [(t0, m, 1.12, 1.20, 0, "rosto:600"), (m, tg, 1.50, 1.56, 0, "rosto:640")]
+        pl = [(t0, m, 1.14, 1.18, 0, "rosto:600"), (m, tg, 1.45, 1.48, 0, "rosto:640")]
     else:
-        pl = [(t0, tg, 1.12, 1.30, 0, "rosto:600")]              # reclamação, aproximando devagar
-    pl.append((tg, t1 + 1, 1.0, 1.06, 0, "mao"))                 # o jogo na mão, zoom bem lento
+        pl = [(t0, tg, 1.14, 1.20, 0, "rosto:600")]              # reclamação, aproximando devagar
+    pl.append((tg, t1 + 1, 1.0, 1.03, 0, "mao"))                 # o jogo na mão, zoom bem lento
     return pl
 
 
@@ -313,7 +313,7 @@ def camera(p, t):
     for tp in pas(p):
         v = t - tp
         if 0 <= v < 0.25:            # só um soquinho de zoom no PÁ
-            z *= 1 + 0.03 * np.exp(-v / 0.07)
+            z *= 1 + 0.015 * np.exp(-v / 0.07)
     zc = z * (1 + 1.25 * abs(np.sin(np.radians(g))))   # margem para o giro não mostrar borda
     cw, ch = W / zc, H / zc
     cx = min(max(cx, cw / 2), W - cw / 2)
