@@ -125,8 +125,8 @@ def cartao_jogo(t, ch):
         fichas = ["2 a 3 pessoas"]
     else:
         caixa, nome, fichas = t["jogo"]
-        j = E.jogo(caixa, hcx, larg=560)
-        c.alpha_composite(j, (int(cw / 2 - j.width / 2), 36))
+        j = E.jogo(caixa, hcx, larg=700)
+        c.alpha_composite(j, (int(cw / 2 - j.width / 2), int(36 + max(0, hcx - j.height) / 2)))
     y = 40 + hcx + 10
     if nome:
         nt = E.titulo(nome, 74, AMARELO, MARROM, larg_max=cw - 80)
