@@ -40,9 +40,9 @@ TR = json.load(open(os.path.join(BR, "transc_medium.json")))
 
 # reclamação escrita, arquivo, início, começo da resposta, fim, foto do site, nome, zoom (punch-in)
 FALAS = [
-    ("AI, MAS JOGO DE TABULEIRO\nDEMORA DEMAIS!", "094520", 3.07, 5.15, 8.05, "telma", "TELMA", 1.0),
-    ("AI, MAS É MUITO DIFÍCIL\nDE APRENDER!", "094520", 40.35, 42.98, 45.98, "hitster", "HITSTER", 1.07),
-    ("AI, MAS JOGO DE TABULEIRO\nÉ COISA DE CRIANÇA!", "094520", 139.85, 141.97, 145.45, "dead-by-daylight-the-board-game",
+    ("AI, MAS JOGO DE TABULEIRO\nDEMORA DEMAIS!", "094520", 3.07, 5.15, 7.95, "telma", "TELMA", 1.0),
+    ("AI, MAS É MUITO DIFÍCIL\nDE APRENDER!", "094520", 40.35, 42.98, 45.95, "hitster", "HITSTER", 1.07),
+    ("AI, MAS JOGO DE TABULEIRO\nÉ COISA DE CRIANÇA!", "094520", 139.85, 141.97, 145.38, "dead-by-daylight-the-board-game",
      "DEAD BY DAYLIGHT", 1.0),
     ("AI, MAS AQUI EM CASA\nÉ MUITA GENTE!", "094929", 33.38, 35.38, 38.85, "say-my-name", "SAY MY NAME", 1.07),
     ("AI, MAS JOGO DE TABULEIRO\nÉ MUITO CARO!", "094929", 87.35, 89.95, 95.9, None, None, 1.0),
@@ -74,6 +74,7 @@ def palavras(src, a, b):
 
 
 # silêncio entre o gesto e o nome do jogo (tempo do bruto): sai, a fala emenda no gesto
+FIM_IMG = {3: 38.48}      # Say my Name: a imagem para aqui (depois ele vira), a voz termina o "diversão"
 CORTE = {0: (4.85, 5.14), 1: (42.55, 42.88), 2: (141.72, 141.94), 3: (35.12, 35.28), 4: (89.38, 89.62)}
 
 
@@ -247,24 +248,19 @@ def pas(p):
     k = p["k"]
     if FALAS[k][5]:
         return [objeto(k)[0]]
-    return [objeto(k)[0], p["t0"] + v_local(k, PA_CARO[1])]
+    return [objeto(k)[0]]          # o preço entra sem barulho
 
 
 def planos(p):
-    """Planos: (início, fim, zoom de, até, giro, modo). modo 'rosto:Y' = rosto em y=Y; 'mao' = enquadra rosto + jogo."""
+    """Planos: (início, fim, zoom de, até, giro, modo). Câmera calma: sem giro, só zoom lento; close de vez em quando."""
     k, t0, tc, t1 = p["k"], p["t0"], p["tc"], p["t1"]
-    sg = 1 if k % 2 == 0 else -1
     tg = objeto(k)[0]
-    m = t0 + 0.55 * (tc - t0)
-    pl = [(t0, m, 1.10, 1.24, -1.6 * sg, "rosto:600"),          # reclamação, aproximando
-          (m, tc, 1.72, 1.82, 1.8 * sg, "rosto:680")]           # close na cara de chato
-    if tg - tc > 0.25:
-        pl.append((tc, tg, 1.42, 1.50, -1.0 * sg, "rosto:440"))  # começa a responder
+    if k % 2 == 1:                                               # de vez em quando: corta pro close no fim da reclamação
+        m = t0 + 0.6 * (tg - t0)
+        pl = [(t0, m, 1.12, 1.20, 0, "rosto:600"), (m, tg, 1.50, 1.56, 0, "rosto:640")]
     else:
-        pl[-1] = (m, tg, 1.72, 1.82, 1.8 * sg, "rosto:680")
-    r = t1 - tg
-    pl.append((tg, tg + 0.55 * r, 1.0, 1.07, 1.3 * sg, "mao"))   # PÁ: o jogo na mão
-    pl.append((tg + 0.55 * r, t1 + 1, 1.04, 1.10, -1.5 * sg, "mao"))
+        pl = [(t0, tg, 1.12, 1.30, 0, "rosto:600")]              # reclamação, aproximando devagar
+    pl.append((tg, t1 + 1, 1.0, 1.06, 0, "mao"))                 # o jogo na mão, zoom bem lento
     return pl
 
 
@@ -290,6 +286,14 @@ def _encaixe(p):
     return z, (fx + ox) / 2, cy
 
 
+@lru_cache(None)
+def rosto_medio(k, i0, i1):
+    r = rastros()[k]
+    i0 = max(0, min(i0, len(r) - 1))
+    i1 = max(i0 + 1, min(i1, len(r)))
+    return float(r[i0:i1, 0].mean()), float(r[i0:i1, 1].mean())
+
+
 def camera(p, t):
     """(escala, giro, centro x, centro y, rosto x, rosto y, largura do rosto)."""
     i = min(p["n"] - 1, max(0, round((t - p["t0"]) * FPS)))
@@ -304,14 +308,12 @@ def camera(p, t):
     else:
         yalvo = float(modo.split(":")[1])
         z = z0 + (z1 - z0) * u
-        cx, cy = fx, fy + (H / 2 - yalvo) / z
+        mx, my = rosto_medio(p["k"], round((pa_ - p["t0"]) * FPS), round((pb - p["t0"]) * FPS))
+        cx, cy = mx, my + (H / 2 - yalvo) / z          # câmera parada no plano (não segue cada mexida)
     for tp in pas(p):
         v = t - tp
-        if 0 <= v < 0.22:            # tranco do PÁ
-            e = np.exp(-v / 0.06)
-            z *= 1 + 0.05 * e
-            cx += 14 * e * np.sin(v * 140) / z
-            cy += 9 * e * np.cos(v * 170) / z
+        if 0 <= v < 0.25:            # só um soquinho de zoom no PÁ
+            z *= 1 + 0.03 * np.exp(-v / 0.07)
     zc = z * (1 + 1.25 * abs(np.sin(np.radians(g))))   # margem para o giro não mostrar borda
     cw, ch = W / zc, H / zc
     cx = min(max(cx, cw / 2), W - cw / 2)
@@ -427,12 +429,24 @@ def ler(src, a, n):
     p.wait()
 
 
+def list_pad(it, n):
+    ult, k = None, -1
+    for k, fr in enumerate(it):
+        ult = fr
+        yield fr
+    for _ in range(n - k - 1):
+        yield ult
+
+
 def quadros():
     ultimo = None
     for p in TL:
         c0, c1 = CORTE[p["k"]]
         n1 = round((c0 - p["a"]) * FPS)
-        pedacos = __import__("itertools").chain(ler(p["src"], p["a"], n1), ler(p["src"], c1, p["n"] - n1))
+        n2 = p["n"] - n1
+        if p["k"] in FIM_IMG:
+            n2 = round((FIM_IMG[p["k"]] - c1) * FPS)
+        pedacos = list_pad(__import__("itertools").chain(ler(p["src"], p["a"], n1), ler(p["src"], c1, n2)), p["n"])
         for i, fr in enumerate(pedacos):
             t = p["t0"] + i / FPS
             fr = na_mao(fr, p, t)
