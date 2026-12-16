@@ -82,7 +82,35 @@ T = {
     "conectem": ("115508", 565.64, 569.82),  # se conectem com as pessoas, busquem outras pessoas,
     "terapia": ("115508", 570.62, 573.16),   # busquem conexão, busquem terapia, exercício físico.
     "beijo": ("115508", 594.50, 596.02),     # É isso, beijo!
+    # ---- modo CONVERSA (16/dez, ele achou as versões 1–3 "muito picadas, não dá sensação de conversa"):
+    # poucos blocos LONGOS da fala corrida; dentro do bloco só sai pausa muito longa (com fusão de 4 quadros)
+    "c_triplex": ("115508", 30.66, 40.92),      # mas ele alugou um triplex na minha cabeça... sair de um momento ruim
+    "c_ansiedade": ("115508", 122.08, 162.94),  # eu sou uma pessoa que tem ansiedade... nos meus próximos passos.
+    "c_resistance": ("115508", 239.42, 273.88),  # Tem um jogo que é o do coração... me salvou algumas vezes.
+    "c_eventos": ("115508", 466.38, 494.20),    # existem em Mauá hoje... dois eventos gratuitos... todo segundo sábado do mês,
+    "c_momento": ("115508", 507.18, 516.10),    # então se você tá num momento difícil... e de forma gratuita.
+    "c_fecho": ("115508", 559.34, 573.16),      # Jogos salvam, hobbies salvam... busquem terapia, exercício físico,
 }
+# versão 6 (a 2 refeita, 16/dez): sem o "Oi pessoal", blocos corridos (sem pular entre frases soltas), sem repetir
+# "The Resistance", e ele PARADO (quadro congelado) enquanto o vídeo da Mari roda
+T.update({
+    "g_quem": ("115508", 19.68, 21.94),        # Esse vídeo foi feito pelo pessoal do Offline Estamos,
+    "g_triplex": ("115508", 30.66, 40.92),     # mas ele alugou um triplex na minha cabeça... sair de um momento ruim.
+    "g_ans1": ("115508", 122.08, 131.18),      # Eu sou uma pessoa que tem ansiedade... mesmo com as pessoas em volta.
+    "g_ans2": ("115508", 137.90, 161.42),      # E jogos de tabuleiro ajudaram muito... nos meus próximos turnos.
+    "g_res1": ("115508", 239.42, 247.32),      # Tem um jogo que é o do coração... Porque a gente passou horas jogando ele,
+    "g_res2": ("115508", 261.20, 273.88),      # então quando a gente falava só mais uma, saideira... me salvou algumas vezes.
+    "g_eventos": ("115508", 466.38, 469.76),   # existem em Mauá hoje, que é a nossa cidade, dois eventos gratuitos,
+    "g_eventos2": ("115508", 485.36, 494.20),  # que é o Joga Mauá e o Joga Junto Mauá... todo segundo sábado do mês,
+    "g_momento": ("115508", 507.18, 511.94),   # então se você tá num momento difícil... quer conhecer gente nova.
+    "g_fecho": ("115508", 559.34, 573.16),     # Jogos salvam, hobbies salvam... busquem terapia, exercício físico.
+})
+BLOCOS = {"c_triplex", "c_ansiedade", "c_resistance", "c_eventos", "c_momento", "c_fecho",
+          "g_quem", "g_triplex", "g_ans1", "g_ans2", "g_res1", "g_res2", "g_eventos", "g_momento", "g_fecho"}
+# enquadramento por assunto (só muda quando muda o assunto)
+GRUPO = {"g_quem": 0, "g_triplex": 0, "g_ans1": 1, "g_ans2": 1, "g_res1": 2, "g_res2": 2, "g_eventos": 3, "g_eventos2": 3,
+         "g_momento": 3, "g_fecho": 4, "beijo": 4}
+CONGELA = {6}          # versões em que ele fica parado durante a Mari (sem câmera lenta)
 VERSOES = {
     1: ["oi", "mari_curta", "quem_curto",
         "ansiedade", "volta", "direcao", "tela", "crise",
@@ -101,9 +129,14 @@ VERSOES = {
         "coracao", "horas", "perto", "saideira", "salvou",
         "eventos", "nomes", "sabado", "momento",
         "salvam", "conectem", "terapia", "beijo"],
+    4: ["oi", "mari_curta", "quem", "c_triplex", "c_ansiedade", "c_resistance", "c_eventos", "c_momento",
+        "c_fecho", "beijo"],
+    5: ["oi", "mari_curta", "quem_curto", "c_ansiedade", "c_resistance", "c_eventos", "c_fecho", "beijo"],
+    6: ["mari_curta", "g_quem", "g_triplex", "g_ans1", "g_ans2", "g_res1", "g_res2", "g_eventos", "g_eventos2",
+        "g_momento", "g_fecho", "beijo"],
 }
 # o que o Whisper errou (palavra → texto; "" some)
-CORRIGE = {"offline": "Offline", "estamos": "Estamos", "suvaveis": "Sua Vez", "logou": "alugou", "servo": "acervo", "existem": "existem em", "mas": "",
+CORRIGE = {"offline": "Offline", "estamos": "Estamos", "suvaveis": "Sua Vez", "logou": "alugou", "servo": "acervo", "existem": "existem em",
            "o": None}
 FIX_FRASE = [("existem Mauá", "existem em Mauá"), ("SuvaVeis", "Sua Vez"), ("jogos tabuleiro", "jogos de tabuleiro"),
              ("100 %", "100%"), ("Bom, o Sua Vez", "Bom, a Sua Vez"), ("encontrou jogo de tabuleiro certo", "encontrou o jogo certo")]
@@ -161,7 +194,7 @@ def limites(src, ini, ult, fim=None):
     return a, b
 
 
-def sem_pausas(src, a, b):
+def sem_pausas(src, a, b, pmin=None, resp=None):
     """intervalos [(a, b)] com as pausas longas encurtadas para RESPIRO."""
     e, lim = energia(src)
     ja, jb = int(a / 0.02), int(np.ceil(b / 0.02))
@@ -173,8 +206,8 @@ def sem_pausas(src, a, b):
             j = k
             while j < n and not on[j]:
                 j += 1
-            if (j - k) * 0.02 > PAUSA_MIN and k > 0 and j < n:
-                meio = RESPIRO / 2
+            if (j - k) * 0.02 > (pmin or PAUSA_MIN) and k > 0 and j < n:
+                meio = (resp or RESPIRO) / 2
                 out.append((a + k0 * 0.02, a + k * 0.02 + meio))
                 k0 = j - int(meio / 0.02)
             k = j
@@ -199,10 +232,15 @@ def linha(v):
             a0, b0 = limites(*d)
             if tl and tl[-1]["src"] == d[0] and tl[-1]["b"] > a0 > tl[-1]["a"]:
                 a0 = tl[-1]["b"]          # trecho seguido do mesmo bruto: não repete o pedaço
-            pedacos = sem_pausas(d[0], a0, b0)
-        for a, b in pedacos:
+            if nome in BLOCOS:
+                pedacos = sem_pausas(d[0], a0, b0, 0.6, 0.35)     # conversa: só pausa longa sai
+            else:
+                pedacos = sem_pausas(d[0], a0, b0)
+        bloco = len({x["nome"] for x in tl})
+        for j, (a, b) in enumerate(pedacos):
             n = nq(t, b - a)
-            tl.append(dict(nome=nome, src=d[0], a=a, b=b, t0=t, n=n, t1=t + n / FPS))
+            tl.append(dict(nome=nome, src=d[0], a=a, b=b, t0=t, n=n, t1=t + n / FPS, bloco=bloco,
+                           funde=nome in BLOCOS and j > 0))
             t += n / FPS
     return tl, t
 
@@ -239,6 +277,8 @@ def palavras_tl(v):
         else:
             j.append(w)
     for k, w in enumerate(j):
+        if w[2].lower().startswith("tabuleiro") and k > 0 and j[k - 1][2].lower() == "jogos":
+            j[k - 1][2] = "jogos de"
         if w[2].startswith("Sua Vez") and k > 0 and j[k - 1][2].lower() == "o":
             j[k - 1][2] = "a"
     return j
@@ -313,26 +353,26 @@ def overlay(v, t):
         return img
     img.alpha_composite(logo_card(150), (W - 186, 46))
     # crédito de novo quando ele fala o nome da página
-    t_q = instante(v, "quem", "offline") or instante(v, "quem_curto", "offline")
+    t_q = instante(v, "quem", "offline") or instante(v, "quem_curto", "offline") or instante(v, "g_quem", "offline")
     if t_q and t_q - 0.1 <= t < t_q + 3.2:
         cola(img, pilula("@OFFLINEESTAMOS", 50, PETROLEO), W / 2, Y_PIL, rot=-2, sc=out_back(seg(t, t_q - 0.1, t_q + 0.15)))
     # The Resistance
-    t_r = instante(v, "coracao", "resistance")
+    t_r = (instante(v, "coracao", "resistance") or instante(v, "g_res1", "resistance"))
     if t_r and t_r - 0.1 <= t < t_r + 3.4:
         u = out_back(seg(t, t_r - 0.1, t_r + 0.2))
         cola(img, caixa_resistance(), 900, 1180, rot=4, sc=u)
     # eventos gratuitos
-    t_m = instante(v, "nomes", "joga")
+    t_m = instante(v, "nomes", "joga") or instante(v, "g_eventos2", "joga")
     if t_m and t_m - 0.1 <= t < t_m + 4.5:
         cola(img, pilula("JOGA MAUÁ", 54, LARANJA), W / 2, Y_PIL - 120, rot=-3, sc=out_back(seg(t, t_m - 0.1, t_m + 0.15)))
-        t_j = instante(v, "nomes", "junto") or t_m + 1.0
+        t_j = instante(v, "nomes", "junto") or instante(v, "g_eventos2", "junto") or t_m + 1.0
         if t >= t_j - 0.25:
             cola(img, pilula("JOGA JUNTO MAUÁ · @JOGAJUNTOMAUA", 46, PETROLEO), W / 2, Y_PIL, rot=2,
                  sc=out_back(seg(t, t_j - 0.25, t_j)))
-    t_g = instante(v, "eventos", "gratuitos")
+    t_g = instante(v, "eventos", "gratuitos") or instante(v, "g_eventos", "gratuitos")
     if t_g and t_g - 0.1 <= t < min(t_g + 2.0, (t_m or 1e9) - 0.15):
         cola(img, pilula("EVENTOS GRATUITOS EM MAUÁ", 54, VERDE), W / 2, Y_PIL, rot=-2, sc=out_back(seg(t, t_g - 0.1, t_g + 0.15)))
-    t_s = instante(v, "sabado", "segundo")
+    t_s = instante(v, "sabado", "segundo") or instante(v, "g_eventos2", "segundo")
     if t_s and t_s - 0.1 <= t < t_s + 2.6:
         cola(img, pilula("TODO 2º SÁBADO DO MÊS", 54, VERDE), W / 2, Y_PIL, rot=-2, sc=out_back(seg(t, t_s - 0.1, t_s + 0.15)))
     legenda(img, v, t)
@@ -423,10 +463,18 @@ def zoom_do(k, p):
     """alterna aberto / fechado a cada corte (esconde o pulo); a Mari fica inteira."""
     if p["src"] == "MARI":
         return 1.0
+    if p["nome"] in GRUPO:                   # versão 6: muda só quando muda o assunto
+        return 1.0 if GRUPO[p["nome"]] % 2 == 0 else 1.08
+    if v_atual[0] >= 4:                      # conversa: o enquadramento só muda entre blocos
+        return 1.0 if p["bloco"] % 2 == 0 else 1.08
     return 1.0 if k % 2 == 0 else 1.10
 
 
+v_atual = [1]
+
+
 def quadros(v):
+    v_atual[0] = v
     tl, tfim = TL_V(v)
     ultimo = None
     ms = [p for p in tl if p["src"] == "MARI"]
@@ -436,6 +484,10 @@ def quadros(v):
         d_m = sum(p["n"] for p in ms) / FPS
         vel = min(1.0, (FUNDO_MARI[1] - a_f) / d_m)
         fundo_m = ler_lento(FUNDO_MARI[0], a_f, sum(p["n"] for p in ms), vel)
+        if v in CONGELA:      # ele parado: o 1º quadro do que vem depois da Mari (aí é só "despausar")
+            prox = next(p for p in tl if p["src"] != "MARI" and p["t0"] >= ms[-1]["t1"] - 1e-6)
+            fixo = next(ler(prox["src"], prox["a"], 1))
+            fundo_m = iter([fixo] * sum(p["n"] for p in ms))
         t_m0 = ms[0]["t0"]
     for k, p in enumerate(tl):
         if p["src"] == "MARI":
@@ -446,13 +498,17 @@ def quadros(v):
                 yield com_mari(fr, mari, min(1.0, (t - t_m0) / 0.3))
             continue
         z = zoom_do(k, p)
-        for fr in ler(p["src"], p["a"], p["n"]):
+        antes = ultimo
+        for i, fr in enumerate(ler(p["src"], p["a"], p["n"])):
             if z != 1.0:
                 cx, cy = CENTRO
                 cw, ch = W / z, H / z
                 x0 = min(max(cx - cw / 2, 0), W - cw)
                 y0 = min(max(cy - ch / 2, 0), H - ch)
                 fr = np.asarray(Image.fromarray(fr).resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch)))
+            if p.get("funde") and antes is not None and i < 5:      # pausa cortada no meio do bloco: fusão curta
+                u = (i + 1) / 6
+                fr = (antes.astype(np.float32) * (1 - u) + fr.astype(np.float32) * u).astype(np.uint8)
             ultimo = fr
             yield fr
     base = Image.fromarray(ultimo).filter(ImageFilter.GaussianBlur(22))
