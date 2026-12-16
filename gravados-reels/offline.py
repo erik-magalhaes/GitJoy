@@ -313,7 +313,7 @@ def overlay(v, t):
         return img
     img.alpha_composite(logo_card(150), (W - 186, 46))
     # crédito de novo quando ele fala o nome da página
-    t_q = instante(v, "quem", "offline")
+    t_q = instante(v, "quem", "offline") or instante(v, "quem_curto", "offline")
     if t_q and t_q - 0.1 <= t < t_q + 3.2:
         cola(img, pilula("@OFFLINEESTAMOS", 50, PETROLEO), W / 2, Y_PIL, rot=-2, sc=out_back(seg(t, t_q - 0.1, t_q + 0.15)))
     # The Resistance
@@ -330,7 +330,7 @@ def overlay(v, t):
             cola(img, pilula("JOGA JUNTO MAUÁ · @JOGAJUNTOMAUA", 46, PETROLEO), W / 2, Y_PIL, rot=2,
                  sc=out_back(seg(t, t_j - 0.25, t_j)))
     t_g = instante(v, "eventos", "gratuitos")
-    if t_g and t_g - 0.1 <= t < t_g + 2.0:
+    if t_g and t_g - 0.1 <= t < min(t_g + 2.0, (t_m or 1e9) - 0.15):
         cola(img, pilula("EVENTOS GRATUITOS EM MAUÁ", 54, VERDE), W / 2, Y_PIL, rot=-2, sc=out_back(seg(t, t_g - 0.1, t_g + 0.15)))
     t_s = instante(v, "sabado", "segundo")
     if t_s and t_s - 0.1 <= t < t_s + 2.6:
