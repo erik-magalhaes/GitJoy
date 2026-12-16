@@ -44,7 +44,7 @@ TR = json.load(open(os.path.join(BR, "transc.json")))
 # trechos: (nome, arquivo, início da 1ª palavra, início da última palavra) — tempos do Whisper (medium) no bruto.
 # "MARI" = o vídeo dela (tempos dentro do ref.mp4).
 T = {
-    "oi": ("115508", 12.94, 16.12),          # Oi pessoal, eu queria falar com vocês sobre esse vídeo aqui.
+    "oi": ("115508", 12.94, 16.12, 16.75),   # (4º = fim máximo: depois vem só respiração)          # Oi pessoal, eu queria falar com vocês sobre esse vídeo aqui.
     "mari_curta": ("MARI", [(6.15, 9.45), (20.25, 24.45)]),   # ...me tiraram de um burnout / ...vamos jogar? E pegava um jogo!
     "mari_longa": ("MARI", [(6.15, 9.45), (13.15, 24.45)]),
     "quem": ("115508", 19.68, 23.76),        # Esse vídeo foi feito pelo pessoal do Offline Estamos, que é a Mari e o Marigo,
@@ -143,7 +143,7 @@ def palavras_src(src):
     return [(w0, w1, w.strip()) for s in TR[src] for w0, w1, w in s["pal"]]
 
 
-def limites(src, ini, ult):
+def limites(src, ini, ult, fim=None):
     """(a, b) do trecho: do fim da palavra anterior ao começo da próxima, apertado pela energia."""
     ws = palavras_src(src)
     i0 = min(range(len(ws)), key=lambda k: abs(ws[k][0] - ini))
@@ -156,6 +156,8 @@ def limites(src, ini, ult):
     if len(voz_):
         a = max(a, (ja + voz_[0]) * 0.02 - 0.06)
         b = min(b, (ja + voz_[-1] + 1) * 0.02 + 0.10)
+    if fim:
+        b = min(b, fim)
     return a, b
 
 
@@ -307,7 +309,7 @@ def overlay(v, t):
         return img
     p = next(x for x in tl if x["t0"] <= t < x["t1"] + 1e-6)
     if p["src"] == "MARI":
-        cola(img, pilula("VÍDEO: @OFFLINEESTAMOS", 46, PETROLEO), W / 2, 1660, rot=-2)
+        cola(img, pilula("@OFFLINEESTAMOS", 44, PETROLEO), PIP_X + PW / 2 + 10, PIP_Y + PH + 70, rot=-2)
         return img
     img.alpha_composite(logo_card(150), (W - 186, 46))
     # crédito de novo quando ele fala o nome da página
@@ -347,22 +349,15 @@ def tela_final(img, lt):
 
 
 # ---------------------------------------------------------------- vídeo
-def ler(src, a, n):
-    if src == "MARI":
-        # só o vídeo do Reels dela, sem a interface do Instagram (gravação de tela 1080x2340)
-        vf = f"fps={FPS},crop=860:1530:40:235,scale={W}:{H}:flags=lanczos,unsharp=5:5:0.4"
-        ent = REF
-    else:
-        vf = f"fps={FPS},scale={W}:{H},{GRADE}"
-        ent = os.path.join(BR, src + ".mp4")
+def _pipe(ent, a, n, vf, w, h):
     p = subprocess.Popen([ffmpeg(), "-loglevel", "error", "-ss", f"{a:.3f}", "-i", ent, "-frames:v", str(n), "-vf", vf,
                           "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     k, ultimo = 0, None
     while k < n:
-        buf = p.stdout.read(W * H * 3)
-        if len(buf) < W * H * 3:
+        buf = p.stdout.read(w * h * 3)
+        if len(buf) < w * h * 3:
             break
-        ultimo = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
+        ultimo = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
         yield ultimo
         k += 1
     while k < n and ultimo is not None:
@@ -370,6 +365,55 @@ def ler(src, a, n):
         k += 1
     p.stdout.close()
     p.wait()
+
+
+def ler(src, a, n):
+    return _pipe(os.path.join(BR, src + ".mp4"), a, n, f"fps={FPS},scale={W}:{H},{GRADE}", W, H)
+
+
+# vídeo da Mari em janelinha: só o Reels dela (gravação de tela 1080x2340), sem a barra de notificações, o cabeçalho
+# "Reels", os ícones da direita e o nome embaixo
+MARI_CROP = (0, 240, 920, 1480)          # x, y, largura, altura no ref.mp4
+PW = 500
+PH = round(PW * MARI_CROP[3] / MARI_CROP[2])
+PIP_X, PIP_Y = 540, 150                  # canto de cima à esquerda da janelinha
+# enquanto ela fala, ele continua na tela: a pausa dele depois do "vídeo aqui" em câmera lenta (bruto a 120 q/s)
+FUNDO_MARI = ("115508", 19.55)           # (bruto, até onde dá pra usar: depois ele volta a falar)
+
+
+def ler_mari(a, n):
+    x, y, w, h = MARI_CROP
+    vf = f"fps={FPS},crop={w}:{h}:{x}:{y},scale={PW}:{PH}:flags=lanczos,unsharp=5:5:0.4"
+    return _pipe(REF, a, n, vf, PW, PH)
+
+
+def ler_lento(src, a, n, vel):
+    vf = f"setpts=PTS/{vel:.4f},fps={FPS},scale={W}:{H},{GRADE}"
+    return _pipe(os.path.join(BR, src + ".mp4"), a, n, vf, W, H)
+
+
+@lru_cache(None)
+def moldura():
+    """borda branca, cantos redondos e sombra da janelinha."""
+    b = 12
+    im = Image.new("RGBA", (PW + 2 * b + 20, PH + 2 * b + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((14, 14, PW + 2 * b + 13, PH + 2 * b + 13), radius=34, fill=MARROM)
+    d.rounded_rectangle((0, 0, PW + 2 * b, PH + 2 * b), radius=34, fill=BRANCO, outline=MARROM, width=6)
+    m = Image.new("L", (PW, PH), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, PW - 1, PH - 1), radius=24, fill=255)
+    return im, m, b
+
+
+def com_mari(fundo, mari, u):
+    """cola a janelinha (u = 0..1 da entrada) no quadro dele."""
+    im = Image.fromarray(fundo).convert("RGBA")
+    mol, m, b = moldura()
+    j = mol.copy()
+    j.paste(Image.fromarray(mari), (b, b), m)
+    sc = out_back(u) if u < 1 else 1.0
+    cola(im, j.rotate(2, resample=Image.BICUBIC, expand=True), PIP_X + j.width / 2, PIP_Y + j.height / 2, sc=sc)
+    return np.asarray(im.convert("RGB"))
 
 
 CENTRO = (540, 900)       # punch-in ancorado no rosto (ele fica no meio, rosto em y≈900)
@@ -385,7 +429,22 @@ def zoom_do(k, p):
 def quadros(v):
     tl, tfim = TL_V(v)
     ultimo = None
+    ms = [p for p in tl if p["src"] == "MARI"]
+    if ms:
+        a_f = next(p["b"] for p in tl if p["nome"] == "oi" and p["t1"] <= ms[0]["t0"] + 1e-6 and
+                   p["t1"] >= ms[0]["t0"] - 1e-6) if any(p["nome"] == "oi" for p in tl) else 16.5
+        d_m = sum(p["n"] for p in ms) / FPS
+        vel = min(1.0, (FUNDO_MARI[1] - a_f) / d_m)
+        fundo_m = ler_lento(FUNDO_MARI[0], a_f, sum(p["n"] for p in ms), vel)
+        t_m0 = ms[0]["t0"]
     for k, p in enumerate(tl):
+        if p["src"] == "MARI":
+            for i, mari in enumerate(ler_mari(p["a"], p["n"])):
+                t = p["t0"] + i / FPS
+                fr = next(fundo_m)
+                ultimo = fr
+                yield com_mari(fr, mari, min(1.0, (t - t_m0) / 0.3))
+            continue
         z = zoom_do(k, p)
         for fr in ler(p["src"], p["a"], p["n"]):
             if z != 1.0:
@@ -394,8 +453,7 @@ def quadros(v):
                 x0 = min(max(cx - cw / 2, 0), W - cw)
                 y0 = min(max(cy - ch / 2, 0), H - ch)
                 fr = np.asarray(Image.fromarray(fr).resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch)))
-            if p["src"] != "MARI":
-                ultimo = fr
+            ultimo = fr
             yield fr
     base = Image.fromarray(ultimo).filter(ImageFilter.GaussianBlur(22))
     fundo = np.asarray(Image.blend(base, Image.new("RGB", (W, H), PETROLEO), 0.8))
