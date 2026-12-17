@@ -53,7 +53,7 @@ ITENS = [
     ("micro", [("091137", 13.28, 17.16, None, 13.12), ("091137", 25.18, 29.30, 30.05)], "micro", 1),   # o segundo da lista... fofoca / a gente precisa passear...
     ("take", [("091137", 140.48, 149.16)], "take", 2),       # e pra trazer uma vibe meio mágica... a infinidade do tempo (ele prefere esta à de 156 s)
     ("blabla", [("091137", 271.56, 282.74)], "blablabel", 3),  # (2ª tentativa, a 1ª travou) Natal é sinônimo de casa cheia... do jeito certo.
-    ("sky", [("091643", 29.58, 33.22), ("091643", 72.30, 76.10)], "skytin", 4),   # E Natal é época de viajar... / (a última, recomeçada) Um jogo onde precisamos pilotar... destinos da melhor forma possível.
+    ("sky", [("091643", 29.58, 33.22, 33.68), ("091643", 72.30, 76.10)], "skytin", 4),   # E Natal é época de viajar... / (a última, recomeçada) Um jogo onde precisamos pilotar... destinos da melhor forma possível.
     ("cta", [("091643", 99.20, 103.24)], None, None),        # Todos esses jogos estão disponíveis... Corre lá!
 ]
 # jogo: título, caixa (foto do site recortada), ficha do site, cenas da mesa [(arquivo, início, fim)] — tocadas em ordem
