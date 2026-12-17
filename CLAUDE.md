@@ -1800,3 +1800,14 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   Whisper contam como respiração. **Erro de bastidor:** no Blablabel ele travou ("é sinônimo...") e recomeçou; o
   Whisper pulou o recomeço (transcrevi o pedaço de novo e corrigi o transc.json) e eu tinha emendado as duas tentativas
   → fala repetida + dancinha. Regra: transcrever o áudio MONTADO no fim e conferir que não há frase repetida. 59,6 s.
+  **3ª rodada ("ainda muita respirada e bufada, trechos gagos"; Take Time e Sky Team: "dá um check se são as melhores
+  frases"):** comparei TODAS as tentativas (transcrição com `initial_prompt` cheio de hesitação, "Ééé... eu, eu...", que faz o
+  Whisper escrever as gaguejadas). Take Time: a de 140 s gagueja ("te convida a... criar... a gente vai criar relógios") →
+  a de 156,7 s "E pra trazer a mágica do Natal, eu escolhi o Take Time, um jogo que te convida a criar relógios e
+  descobrir enigmas do tempo." (cortada antes do "que só a emoção humana consegue"). Sky Team: "E Natal é época de viajar..."
+  + a ÚLTIMA (a dos destinos, recomeçada em 72,3 s) "Um jogo onde precisamos pilotar um avião pra chegar nos nossos destinos
+  da melhor forma possível." (saiu o "pilotos com o Mozão"). MicroMacro: tirado um "ééé" de 1 s antes do "O segundo da lista".
+  **Respiração no microfone dele:** periodicidade/tom NÃO funciona (a redução de ruído do Kaidi tira o tom). O que separa é
+  o ESPECTRO: fração da energia entre 80 e 1000 Hz (`graves`) é 0,6–1 na voz e < 0,15 na respiração/bufada. Máscara =
+  miolo (energia > piso+24 E graves > 0,35) + consoante colada antes (≤0,12 s) e "s" depois (≤0,30 s); pausa > 0,22 s vira
+  0,12 s; fora da voz o áudio cai −26 dB. 56 s.

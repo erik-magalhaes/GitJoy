@@ -50,10 +50,10 @@ ACERVO = os.path.join(REPO, "hobby-reels", "assets", "acervo")
 ITENS = [
     ("abertura", [("090901", 5.16, 12.22)], None, None),     # Natal é época de união... a jogada direito.
     ("unlock", [("091025", 49.00, 54.18)], "unlock", 0),     # E pra começar, eu separei o Unlock... os enigmas.
-    ("micro", [("091137", 10.50, 17.16), ("091137", 25.18, 29.30, 30.05)], "micro", 1),   # o segundo da lista... fofoca / a gente precisa passear...
-    ("take", [("091137", 140.48, 149.16)], "take", 2),       # e para trazer uma vibe meio mágica... a infinidade do tempo
+    ("micro", [("091137", 13.28, 17.16, None, 13.12), ("091137", 25.18, 29.30, 30.05)], "micro", 1),   # o segundo da lista... fofoca / a gente precisa passear...
+    ("take", [("091137", 156.70, 163.86)], "take", 2),       # e pra trazer a mágica do Natal... enigmas do tempo (a de 140 s gagueja no "convida a... criar")
     ("blabla", [("091137", 271.56, 282.74)], "blablabel", 3),  # (2ª tentativa, a 1ª travou) Natal é sinônimo de casa cheia... do jeito certo.
-    ("sky", [("091643", 29.58, 33.22), ("091643", 35.88, 39.38)], "skytin", 4),   # E Natal é época de viajar... / Aqui vamos ser pilotos...
+    ("sky", [("091643", 29.58, 33.22), ("091643", 72.30, 76.10)], "skytin", 4),   # E Natal é época de viajar... / (a última, recomeçada) Um jogo onde precisamos pilotar... destinos da melhor forma possível.
     ("cta", [("091643", 99.20, 103.24)], None, None),        # Todos esses jogos estão disponíveis... Corre lá!
 ]
 # jogo: título, caixa (foto do site recortada), ficha do site, cenas da mesa [(arquivo, início, fim)] — tocadas em ordem
@@ -72,7 +72,7 @@ JOGOS = [
 ]
 DEPOIS_NOME = 0.9
 CORTE_APOS = {"micro": ("fofoca", 0.5)}    # o rosto fica até a piada (o zoom da fofoca) e só depois vão as cenas        # rosto até esse tempo depois do nome; depois, as cenas do jogo
-PAUSA_MIN, RESPIRO = 0.40, 0.15   # fala inteira: só pausa longa sai; fica o silêncio logo depois da palavra
+PAUSA_MIN, RESPIRO = 0.22, 0.12   # fala inteira: só pausa longa sai; fica o silêncio logo depois da palavra
 FINAL = 3.2
 Y_LEG = 1480             # legenda no peito (o rosto fica em y≈500–900)
 CORRIGE = {"skytin": "Sky Team", "micro": "MicroMacro", "macros": None, "take": "Take Time", "time": None,
@@ -104,7 +104,7 @@ def pal(src):
     return [(s, e, w.strip()) for w, s, e in TR[src]]
 
 
-def limites(src, ini, ult, fim=None):
+def limites(src, ini, ult, fim=None, inicio=None):
     """do fim da palavra anterior ao começo da próxima, apertado pela energia (o fim segue o agudo do último som)."""
     ws = pal(src)
     i0 = min(range(len(ws)), key=lambda k: abs(ws[k][0] - ini))
@@ -119,27 +119,74 @@ def limites(src, ini, ult, fim=None):
         b = min(b, (ja + v[-1] + 1) * 0.02 + 0.12)
     if fim:                 # o Whisper espremeu as últimas palavras: fim medido na energia
         b = fim
+    if inicio:              # o Whisper colou a 1ª palavra na anterior: começo medido na energia
+        a = inicio
     return a, b
 
 
 @lru_cache(None)
+def graves(src):
+    """por quadro de 20 ms: fração da energia entre 80 e 1000 Hz. Voz ≈ 0,6–1; respiração/bufada (ar, chiado) < 0,2."""
+    x = voz(src)
+    j = int(0.02 * SR)
+    n = len(x) // j - 1
+    idx = np.arange(2 * j)[None, :] + (np.arange(n) * j)[:, None]
+    S = np.abs(np.fft.rfft(x[idx] * np.hanning(2 * j), axis=1)) ** 2
+    fr = np.fft.rfftfreq(2 * j, 1 / SR)
+    r = S[:, (fr > 80) & (fr < 1000)].sum(1) / (S.sum(1) + 1e-12)
+    return np.concatenate([r, [0, 0]])
+
+
+@lru_cache(None)
 def mascara(src):
-    """True onde há VOZ: acima de um limite mais alto que o da pausa, e trechos fracos e curtos (respiração, bufada)
-    contam como silêncio."""
+    """True onde há VOZ. A voz dele fica em −6 a −16 dB e a respiração/bufada em −24 a −38 dB: o miolo da fala é o que
+    passa de piso+24; daí estende colado a consoante antes (até 0,12 s) e o "s"/final depois (até 0,30 s), só enquanto a
+    energia segue acima de piso+12. O miolo também precisa ter grave (voz); respiração é só ar agudo (`graves`). Pedaço de menos de 0,35 s que não é palavra do Whisper ("hum", estalo) sai."""
     e, _ = energia(src)
     piso = np.percentile(e, 10)
-    lim2, fraco = max(piso + 20, -32.0), piso + 29
-    m = e > lim2
-    palavra = np.zeros(len(m), bool)        # o que o Whisper reconhece como palavra nunca é respiração
+    n = len(e)
+    nucleo, borda = (e > piso + 24) & (graves(src)[:n] > 0.35), e > piso + 12
+    m = nucleo.copy()
+    k = 0
+    while k < n:
+        if nucleo[k]:
+            j = k
+            while j < n and nucleo[j]:
+                j += 1
+            a = k
+            while a > 0 and k - a < 6 and borda[a - 1] and not nucleo[a - 1]:
+                a -= 1
+            b = j
+            while b < n and b - j < 15 and borda[b] and not nucleo[b]:
+                b += 1
+            m[a:b] = True
+            k = j
+        else:
+            k += 1
+    k = 0                               # junta buracos de até 80 ms dentro da fala
+    m2 = m.copy()
+    while k < n:
+        if not m[k]:
+            j = k
+            while j < n and not m[j]:
+                j += 1
+            if 0 < k and j < n and j - k <= 4:
+                m2[k:j] = True
+            k = j
+        else:
+            k += 1
+    m = m2
+    palavra = np.zeros(n, bool)
     for w0, w1, _ in pal(src):
-        palavra[int(w0 / 0.02):int(min(w1, w0 + 0.6) / 0.02) + 1] = True
-    k, n = 0, len(m)
+        if w1 - w0 > 0.05:
+            palavra[int(w0 / 0.02):int(w1 / 0.02) + 1] = True
+    k = 0
     while k < n:
         if m[k]:
             j = k
             while j < n and m[j]:
                 j += 1
-            if (j - k) * 0.02 < 0.6 and e[k:j].max() < fraco and not palavra[k:j].any():
+            if (j - k) * 0.02 < 0.35 and not palavra[k:j].any():
                 m[k:j] = False
             k = j
         else:
@@ -550,6 +597,11 @@ def audio(path):
         x = voz(p["src"])
         i0 = round(p["a"] * SR)
         s = x[i0:i0 + round(p["n"] / FPS * SR)].copy()
+        m = mascara(p["src"]).astype(float)
+        g = np.repeat(np.maximum(m, 0.05), int(0.02 * SR))
+        ker = np.hanning(int(0.03 * SR)); g = np.convolve(g, ker / ker.sum(), "same")
+        gg = g[i0:i0 + len(s)]
+        s[:len(gg)] *= gg
         s[:xf] *= np.linspace(0, 1, xf)
         s[-xf:] *= np.linspace(1, 0, xf)
         j = round(p["t0"] * SR)
