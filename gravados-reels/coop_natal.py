@@ -433,11 +433,6 @@ def piadas():
     # touca só no 1º pedaço, do "Natal" até a raiva do tio Jair (pedido dele: não repetir nos outros jogos)
     d["touca"] = [(quando("abertura", "natal")[0] - 0.05, d["raiva"][0])]
     d["fofoca"] = (quando("micro", "fofoca")[0] - 0.1, fim["micro"])
-    d["magica"] = (quando("take", "mágica")[0] - 0.05, fim["take"])
-    d["barulho"] = (quando("blabla", "barulho")[0] - 0.05, fim["blabla"])
-    d["aviao"] = quando("sky", "viajar")[0]
-    d["mozao"] = quando("sky", "mozão")[0]
-    d["corre"] = quando("cta", "corre")[0]
     it = next(x for x in itens if x["nome"] == "unlock")
     d["relogio"] = (it["corte"], it["t1"])
     return d
