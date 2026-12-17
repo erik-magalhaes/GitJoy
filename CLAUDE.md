@@ -1792,4 +1792,11 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   `comum/modelos/yunet.onnx` do opencv_zoo via media.githubusercontent.com — o OpenCV 5 daqui não tem Haar) só no 1º pedaço
   (do "Natal" até o tio Jair; ele pediu pra NÃO repetir nos outros jogos); tela vermelha tremendo + 💢😡 no "puto com o tio Jair" (avisei do risco político; ele não mudou);
   zoom dramático + 👀 + "FOFOCA!"; ✨ na "vibe mágica"; tremor + balões "BLÁ BLÁ" no "barulho"; ✈️ no "viajar"; 💕 no
-  "Mozão"; cronômetro 60:00 correndo no Unlock; 🏃💨 no "Corre lá!". SEM música e SEM som de efeito. ~67 s.
+  "Mozão"; cronômetro 60:00 correndo no Unlock; 🏃💨 no "Corre lá!". SEM música e SEM som de efeito.
+  **2ª rodada:** "não é pra ficar tão engraçado, ainda é um vídeo comunicativo" → ficaram só touca, raiva, zoom + 👀 da
+  fofoca e o cronômetro; saíram balões, brilhos, avião, corações e o bonequinho. "Muito respiro e bufada" e "deixa a fala
+  inteira": cada fala corrida, só pausa > 0,4 s sai (fica 0,15 s de silêncio LOGO DEPOIS da palavra; a puxada de ar
+  antes da próxima é cortada); `mascara()` = voz acima de piso+20 dB, trechos fracos < 0,6 s fora das palavras do
+  Whisper contam como respiração. **Erro de bastidor:** no Blablabel ele travou ("é sinônimo...") e recomeçou; o
+  Whisper pulou o recomeço (transcrevi o pedaço de novo e corrigi o transc.json) e eu tinha emendado as duas tentativas
+  → fala repetida + dancinha. Regra: transcrever o áudio MONTADO no fim e conferir que não há frase repetida. 59,6 s.

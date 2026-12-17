@@ -52,7 +52,7 @@ ITENS = [
     ("unlock", [("091025", 49.00, 54.18)], "unlock", 0),     # E pra começar, eu separei o Unlock... os enigmas.
     ("micro", [("091137", 10.50, 17.16), ("091137", 25.18, 29.30, 30.05)], "micro", 1),   # o segundo da lista... fofoca / a gente precisa passear...
     ("take", [("091137", 140.48, 149.16)], "take", 2),       # e para trazer uma vibe meio mágica... a infinidade do tempo
-    ("blabla", [("091137", 265.78, 282.74)], "blablabel", 3),  # Natal é sinônimo de casa cheia... do jeito certo.
+    ("blabla", [("091137", 271.56, 282.74)], "blablabel", 3),  # (2ª tentativa, a 1ª travou) Natal é sinônimo de casa cheia... do jeito certo.
     ("sky", [("091643", 29.58, 33.22), ("091643", 35.88, 39.38)], "skytin", 4),   # E Natal é época de viajar... / Aqui vamos ser pilotos...
     ("cta", [("091643", 99.20, 103.24)], None, None),        # Todos esses jogos estão disponíveis... Corre lá!
 ]
@@ -72,7 +72,7 @@ JOGOS = [
 ]
 DEPOIS_NOME = 0.9
 CORTE_APOS = {"micro": ("fofoca", 0.5)}    # o rosto fica até a piada (o zoom da fofoca) e só depois vão as cenas        # rosto até esse tempo depois do nome; depois, as cenas do jogo
-PAUSA_MIN, RESPIRO = 0.30, 0.14
+PAUSA_MIN, RESPIRO = 0.40, 0.15   # fala inteira: só pausa longa sai; fica o silêncio logo depois da palavra
 FINAL = 3.2
 Y_LEG = 1480             # legenda no peito (o rosto fica em y≈500–900)
 CORRIGE = {"skytin": "Sky Team", "micro": "MicroMacro", "macros": None, "take": "Take Time", "time": None,
@@ -122,10 +122,41 @@ def limites(src, ini, ult, fim=None):
     return a, b
 
 
+@lru_cache(None)
+def mascara(src):
+    """True onde há VOZ: acima de um limite mais alto que o da pausa, e trechos fracos e curtos (respiração, bufada)
+    contam como silêncio."""
+    e, _ = energia(src)
+    piso = np.percentile(e, 10)
+    lim2, fraco = max(piso + 20, -32.0), piso + 29
+    m = e > lim2
+    palavra = np.zeros(len(m), bool)        # o que o Whisper reconhece como palavra nunca é respiração
+    for w0, w1, _ in pal(src):
+        palavra[int(w0 / 0.02):int(min(w1, w0 + 0.6) / 0.02) + 1] = True
+    k, n = 0, len(m)
+    while k < n:
+        if m[k]:
+            j = k
+            while j < n and m[j]:
+                j += 1
+            if (j - k) * 0.02 < 0.6 and e[k:j].max() < fraco and not palavra[k:j].any():
+                m[k:j] = False
+            k = j
+        else:
+            k += 1
+    return m
+
+
 def sem_pausas(src, a, b):
-    e, lim = energia(src)
+    """a fala inteira; pausa longa (respiração junto) vira RESPIRO de silêncio logo depois da palavra."""
+    m = mascara(src)
     ja, jb = int(a / 0.02), int(np.ceil(b / 0.02))
-    on = e[ja:jb] > lim
+    on = m[ja:jb]
+    v = np.where(on)[0]
+    if len(v):          # começa na 1ª palavra (sem a puxada de ar) e termina no fim da última
+        ja, jb = ja + max(0, v[0] - 2), ja + v[-1] + 6
+        on = m[ja:jb]
+    a0 = ja * 0.02
     out, k0, k, n = [], 0, 0, len(on)
     while k < n:
         if not on[k]:
@@ -133,13 +164,12 @@ def sem_pausas(src, a, b):
             while j < n and not on[j]:
                 j += 1
             if (j - k) * 0.02 > PAUSA_MIN and k > 0 and j < n:
-                meio = RESPIRO / 2
-                out.append((a + k0 * 0.02, a + k * 0.02 + meio))
-                k0 = j - int(meio / 0.02)
+                out.append((a0 + k0 * 0.02, a0 + k * 0.02 + RESPIRO))
+                k0 = j - 2
             k = j
         else:
             k += 1
-    out.append((a + k0 * 0.02, b))
+    out.append((a0 + k0 * 0.02, min(b + 0.15, jb * 0.02)))
     return [(x, y) for x, y in out if y - x > 0.05]
 
 
@@ -189,10 +219,11 @@ def linha():
 @lru_cache(None)
 def palavras_tl():
     tl, _, _ = linha()
-    out = []
+    out, vistos = [], set()
     for p in tl:
         for w0, w1, w in pal(p["src"]):
-            if p["a"] - 0.08 <= w0 < p["b"] - 0.05:
+            if w0 < p["b"] - 0.05 and w1 > p["a"] + min(0.08, (w1 - w0) / 2) and (p["src"], w0, w) not in vistos:
+                vistos.add((p["src"], w0, w))
                 limpo = re.sub(r"[^\wÀ-ú]", "", w.lower())
                 if limpo in CORRIGE:
                     if CORRIGE[limpo] is None:
@@ -313,41 +344,11 @@ def piadas_overlay(img, t):
     if dentro(t, pj["fofoca"]):
         u = out_back(seg(t, pj["fofoca"][0] + 0.15, pj["fofoca"][0] + 0.4))
         cola(img, emoji("👀", 170), 220, 560, rot=-8, sc=u)
-        cola(img, pilula("FOFOCA!", 70, LARANJA), 280, 1260, rot=-6, sc=u)
-    if dentro(t, pj["magica"]):
-        for k, (x, y) in enumerate(BRILHOS):
-            ph = (t - pj["magica"][0]) * 3.2 + k * 0.9
-            sc = max(0.0, math.sin(ph)) * ease(seg(t, pj["magica"][0], pj["magica"][0] + 0.2 + 0.08 * k))
-            if sc > 0.05:
-                cola(img, emoji("✨", 120), x, y, rot=k * 17, sc=sc)
-    if dentro(t, pj["barulho"]):
-        dt = t - pj["barulho"][0]
-        for k in range(len(BLAS)):
-            t0 = k * 0.35
-            if dt >= t0:
-                x, y = POS_BLA[k]
-                cola(img, balao(BLAS[k]), x, y, rot=[-6, 5, -4, 7, -5, 4][k], sc=out_back(seg(dt, t0, t0 + 0.25)))
-    ta = pj["aviao"]
-    if ta is not None and ta - 0.1 <= t < ta + 1.6:
-        u = seg(t, ta - 0.1, ta + 1.6)
-        cola(img, emoji("✈️", 200), -150 + u * (W + 300), 520 - 160 * u, rot=12)
-    tm = pj["mozao"]
-    if tm is not None and tm - 0.05 <= t < tm + 2.0:
-        for k in range(7):
-            u = seg(t, tm + 0.12 * k, tm + 1.4 + 0.12 * k)
-            if 0 < u < 1:
-                cola(img, emoji(["💕", "❤️", "💘"][k % 3], 110), 160 + k * 125, 1380 - u * 700,
-                     rot=math.sin(u * 6 + k) * 15, alpha=1 - u ** 3)
     a, b = pj["relogio"]
     if a is not None and a <= t < b:
         resto = max(0, 3600 - (t - a) * 400)
         cola(img, pilula(f"⏱ {int(resto // 60):02d}:{int(resto % 60):02d}", 66, VERMELHO), W / 2, 520, rot=-2,
              sc=out_back(seg(t, a, a + 0.25)))
-    tc = pj["corre"]
-    if tc is not None and tc - 0.1 <= t < tc + 1.4:
-        u = seg(t, tc - 0.1, tc + 1.3)
-        cola(img, emoji("💨", 110), W + 60 - u * (W + 260) + 120, 1290)
-        cola(img, emoji("🏃", 150), W + 60 - u * (W + 260), 1270)
 
 
 def tela_final(img, lt):
@@ -532,8 +533,6 @@ def quadros():
                     if dentro(t, pj["raiva"]):
                         u = ease(seg(t, pj["raiva"][0], pj["raiva"][0] + 0.15))
                         fr = treme(vermelho(fr, 0.75 * u), t, 16)
-                    if dentro(t, pj["barulho"]):
-                        fr = treme(fr, t, 7)
                 ultimo = fr
                 yield fr
     base = Image.fromarray(ultimo).filter(ImageFilter.GaussianBlur(24))
