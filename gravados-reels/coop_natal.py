@@ -138,6 +138,20 @@ def graves(src):
 
 
 @lru_cache(None)
+def agudos(src):
+    """por quadro de 20 ms: fração da energia acima de 4,5 kHz. "s"/"x"/"ch" ≈ 1; respiração ≈ 0,05–0,12 (o ar fica
+    entre 1 e 4,5 kHz). É o que deixa segurar o "s" do plural sem trazer a respiração junto."""
+    x = voz(src)
+    j = int(0.02 * SR)
+    n = len(x) // j - 1
+    idx = np.arange(2 * j)[None, :] + (np.arange(n) * j)[:, None]
+    S = np.abs(np.fft.rfft(x[idx] * np.hanning(2 * j), axis=1)) ** 2
+    fr = np.fft.rfftfreq(2 * j, 1 / SR)
+    r = S[:, fr > 4500].sum(1) / (S.sum(1) + 1e-12)
+    return np.concatenate([r, [0, 0]])
+
+
+@lru_cache(None)
 def mascara(src):
     """True onde há VOZ. A voz dele fica em −6 a −16 dB e a respiração/bufada em −24 a −38 dB: o miolo da fala é o que
     passa de piso+24; daí estende colado a consoante antes (até 0,12 s) e o "s"/final depois (até 0,30 s), só enquanto a
@@ -146,6 +160,7 @@ def mascara(src):
     piso = np.percentile(e, 10)
     n = len(e)
     nucleo, borda = (e > piso + 24) & (graves(src)[:n] > 0.35), e > piso + 12
+    sib = (agudos(src)[:n] > 0.5) & (e > piso + 8)
     m = nucleo.copy()
     k = 0
     while k < n:
@@ -156,9 +171,19 @@ def mascara(src):
             a = k
             while a > 0 and k - a < 6 and borda[a - 1] and not nucleo[a - 1]:
                 a -= 1
+            while a > 0 and k - a < 10 and sib[a - 1]:       # "s"/"ch" no começo da palavra
+                a -= 1
             b = j
             while b < n and b - j < 15 and borda[b] and not nucleo[b]:
                 b += 1
+            # "s" do plural: pode vir depois de um vão de até 60 ms; segue enquanto for chiado agudo (até 0,4 s)
+            for pulo in range(4):
+                if b + pulo < n and sib[b + pulo]:
+                    b2 = b + pulo
+                    while b2 < n and b2 - j < 20 and sib[b2]:
+                        b2 += 1
+                    b = b2
+                    break
             m[a:b] = True
             k = j
         else:
