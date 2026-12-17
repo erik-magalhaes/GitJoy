@@ -65,10 +65,7 @@ JOGOS = [
     ("TAKE TIME", os.path.join(ACERVO, "take_time.png"), "2 a 4 jogadores · 30 min",
      [(os.path.join(CO, "VID_20261018_153455_104.mp4"), 3.0, 7.0), (os.path.join(CO, "VID_20261018_153721_103.mp4"), 0.5, 8.0)]),
     ("BLABLABEL", os.path.join(ACERVO, "blablabel.png"), "2 a 5 jogadores · 45 min",
-     [(os.path.join(BR, "092549.mp4"), 14.0, 15.2),   # a caixa em pé (montagem curta, pedido dele: não só as 2 cartas paradas)
-      (os.path.join(BR, "092549.mp4"), 7.1, 8.3),     # "construir a torre de Babel": o pergaminho da torre
-      (os.path.join(BR, "092506.mp4"), 1.0, 3.4),     # "ninguém fala a mesma língua": vira a carta da língua inventada
-      (os.path.join(BR, "092549.mp4"), 1.0, 2.6)]),   # "falar a pedra": cartas azuis + peças de construção
+     [(os.path.join(BR, "092549.mp4"), 9.6, 15.9)]),   # UM plano corrido: a câmera passa pelas cartas da língua e termina na caixa (ele achou a montagem picada e as 2 cartas paradas)   # "falar a pedra": cartas azuis + peças de construção
     ("SKY TEAM", os.path.join(ROOT, "assets", "sky", "sky_team.png"), "2 jogadores · 20 min",
      [(os.path.join(CO, "VID_20261101_085035_011.mp4"), 0.3, 4.8), (os.path.join(CO, "VID_20261101_085111_316.mp4"), 3.0, 9.0)]),
 ]
