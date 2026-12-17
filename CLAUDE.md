@@ -1784,3 +1784,12 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   `feed-sua-vez/story_ceia.py`. Vídeos gravados: `gravados-reels/aimas.py` ("Ai, mas…" → "só tem jogo", 7 falas, foto do
   site como pôster, SEM música, 46 s) e `gravados-reels/avril_uno.py` (trend "I'm With You" com o UNO Flip; vídeo deles com
   texto da piada + CTA; versões com música e sem som).
+- **5 COOPERATIVOS PRO NATAL (`gravados-reels/coop_natal.py`, 17/dez, gravado pelo Erik na estante):** brutos
+  `brutos/dez17/` (falas 090901 abertura, 091025 Unlock, 091137 MicroMacro/Take Time/Blablabel, 091643 Sky Team + fecho;
+  cenas novas 092125 MicroMacro, 0925xx Blablabel) e `brutos/coop/` (cenas antigas do Drive: Unlock 20261017_140020,
+  Take Time VID_20261018_*, Sky Team VID_20261101_*). Fichas do site Rejoy. Pedido dele: **"quero que seja ENGRAÇADO"**
+  → `efeitos_coop.py`: touca de Papai Noel desenhada (contorno marrom) que SEGUE A CABEÇA (rosto pelo YuNet,
+  `comum/modelos/yunet.onnx` do opencv_zoo via media.githubusercontent.com — o OpenCV 5 daqui não tem Haar) toda vez que
+  ele fala "Natal"; tela vermelha tremendo + 💢😡 no "puto com o tio Jair" (avisei do risco político; ele não mudou);
+  zoom dramático + 👀 + "FOFOCA!"; ✨ na "vibe mágica"; tremor + balões "BLÁ BLÁ" no "barulho"; ✈️ no "viajar"; 💕 no
+  "Mozão"; cronômetro 60:00 correndo no Unlock; 🏃💨 no "Corre lá!". SEM música e SEM som de efeito. ~67 s.
