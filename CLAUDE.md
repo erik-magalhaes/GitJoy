@@ -1810,4 +1810,6 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   **Respiração no microfone dele:** periodicidade/tom NÃO funciona (a redução de ruído do Kaidi tira o tom). O que separa é
   o ESPECTRO: fração da energia entre 80 e 1000 Hz (`graves`) é 0,6–1 na voz e < 0,15 na respiração/bufada. Máscara =
   miolo (energia > piso+24 E graves > 0,35) + consoante colada antes (≤0,12 s) e "s" depois (≤0,30 s); pausa > 0,22 s vira
-  0,12 s; fora da voz o áudio cai −26 dB. 56 s.
+  0,12 s; fora da voz o áudio cai −26 dB. 56 s. **4ª ("ficou bom"):** ele preferiu VOLTAR a fala do Take Time de 140 s ("vibe meio
+  mágica... infinidade do tempo"; com a máscara nova ela sai sem tropeço) e a tela vermelha agora acaba no fim da fala do
+  Jair (antes passava 0,25 s e pegava a fala seguinte). 57,7 s.

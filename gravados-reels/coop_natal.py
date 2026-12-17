@@ -51,7 +51,7 @@ ITENS = [
     ("abertura", [("090901", 5.16, 12.22)], None, None),     # Natal é época de união... a jogada direito.
     ("unlock", [("091025", 49.00, 54.18)], "unlock", 0),     # E pra começar, eu separei o Unlock... os enigmas.
     ("micro", [("091137", 13.28, 17.16, None, 13.12), ("091137", 25.18, 29.30, 30.05)], "micro", 1),   # o segundo da lista... fofoca / a gente precisa passear...
-    ("take", [("091137", 156.70, 163.86)], "take", 2),       # e pra trazer a mágica do Natal... enigmas do tempo (a de 140 s gagueja no "convida a... criar")
+    ("take", [("091137", 140.48, 149.16)], "take", 2),       # e pra trazer uma vibe meio mágica... a infinidade do tempo (ele prefere esta à de 156 s)
     ("blabla", [("091137", 271.56, 282.74)], "blablabel", 3),  # (2ª tentativa, a 1ª travou) Natal é sinônimo de casa cheia... do jeito certo.
     ("sky", [("091643", 29.58, 33.22), ("091643", 72.30, 76.10)], "skytin", 4),   # E Natal é época de viajar... / (a última, recomeçada) Um jogo onde precisamos pilotar... destinos da melhor forma possível.
     ("cta", [("091643", 99.20, 103.24)], None, None),        # Todos esses jogos estão disponíveis... Corre lá!
@@ -429,7 +429,8 @@ def piadas():
     _, itens, tfim = linha()
     fim = {it["nome"]: (it["corte"] or it["t1"]) for it in itens}
     d = {}
-    d["raiva"] = (quando("abertura", "puto")[0] - 0.05, quando("abertura", "direito")[1] + 0.25)
+    ab = next(x for x in itens if x["nome"] == "abertura")      # acaba com a fala do Jair, antes da próxima
+    d["raiva"] = (quando("abertura", "puto")[0] - 0.05, min(quando("abertura", "direito")[1] + 0.05, ab["t1"] - 0.04))
     # touca só no 1º pedaço, do "Natal" até a raiva do tio Jair (pedido dele: não repetir nos outros jogos)
     d["touca"] = [(quando("abertura", "natal")[0] - 0.05, d["raiva"][0])]
     d["fofoca"] = (quando("micro", "fofoca")[0] - 0.1, fim["micro"])
