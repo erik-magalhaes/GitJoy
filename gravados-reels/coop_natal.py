@@ -381,12 +381,9 @@ def piadas():
     _, itens, tfim = linha()
     fim = {it["nome"]: (it["corte"] or it["t1"]) for it in itens}
     d = {}
-    d["touca"] = []
-    for it in ("abertura", "micro", "blabla", "sky"):
-        w = quando(it, "natal")
-        if w:
-            d["touca"].append((w[0] - 0.05, fim[it]))
     d["raiva"] = (quando("abertura", "puto")[0] - 0.05, quando("abertura", "direito")[1] + 0.25)
+    # touca só no 1º pedaço, do "Natal" até a raiva do tio Jair (pedido dele: não repetir nos outros jogos)
+    d["touca"] = [(quando("abertura", "natal")[0] - 0.05, d["raiva"][0])]
     d["fofoca"] = (quando("micro", "fofoca")[0] - 0.1, fim["micro"])
     d["magica"] = (quando("take", "mágica")[0] - 0.05, fim["take"])
     d["barulho"] = (quando("blabla", "barulho")[0] - 0.05, fim["blabla"])

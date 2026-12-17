@@ -1789,7 +1789,7 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   cenas novas 092125 MicroMacro, 0925xx Blablabel) e `brutos/coop/` (cenas antigas do Drive: Unlock 20261017_140020,
   Take Time VID_20261018_*, Sky Team VID_20261101_*). Fichas do site Rejoy. Pedido dele: **"quero que seja ENGRAÇADO"**
   → `efeitos_coop.py`: touca de Papai Noel desenhada (contorno marrom) que SEGUE A CABEÇA (rosto pelo YuNet,
-  `comum/modelos/yunet.onnx` do opencv_zoo via media.githubusercontent.com — o OpenCV 5 daqui não tem Haar) toda vez que
-  ele fala "Natal"; tela vermelha tremendo + 💢😡 no "puto com o tio Jair" (avisei do risco político; ele não mudou);
+  `comum/modelos/yunet.onnx` do opencv_zoo via media.githubusercontent.com — o OpenCV 5 daqui não tem Haar) só no 1º pedaço
+  (do "Natal" até o tio Jair; ele pediu pra NÃO repetir nos outros jogos); tela vermelha tremendo + 💢😡 no "puto com o tio Jair" (avisei do risco político; ele não mudou);
   zoom dramático + 👀 + "FOFOCA!"; ✨ na "vibe mágica"; tremor + balões "BLÁ BLÁ" no "barulho"; ✈️ no "viajar"; 💕 no
   "Mozão"; cronômetro 60:00 correndo no Unlock; 🏃💨 no "Corre lá!". SEM música e SEM som de efeito. ~67 s.
