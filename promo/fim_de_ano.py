@@ -148,6 +148,18 @@ def riscado(s=60):
     return im
 
 
+def selo(d=230, txt=("SÓ", "3 DIAS!")):
+    """carimbo redondo vermelho com borda dourada."""
+    im = Image.new("RGBA", (d + 14, d + 14), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(im)
+    dr.ellipse((10, 10, d + 10, d + 10), fill=E.MARROM)
+    dr.ellipse((0, 0, d, d), fill=VERMELHO, outline=E.MARROM, width=7)
+    dr.ellipse((16, 16, d - 16, d - 16), outline=DOURADO, width=6)
+    dr.text((d / 2, d * 0.36), txt[0], font=E.lilita(int(d * 0.24)), fill=(255, 255, 255), anchor="mm")
+    dr.text((d / 2, d * 0.62), txt[1], font=E.lilita(int(d * 0.22)), fill=DOURADO, anchor="mm")
+    return im.rotate(12, expand=True, resample=Image.BICUBIC)
+
+
 def centro(img, im, cy):
     img.alpha_composite(im, ((img.width - im.width) // 2, int(cy - im.height / 2)))
 
@@ -198,8 +210,10 @@ def tela1():
                      (E.titulo("DEVOLVE NO ANO NOVO!", 92, DOURADO, larg_max=1000), -18),
                      (riscado(58), 24),
                      (folhinha(960), 26),
-                     (E.texto("Alugue na opção de 7 dias até 23/12 e fique com os jogos até 2 de janeiro!", 36,
+                     (E.texto("Alugue na opção de 7 dias até quarta, 23/12, e fique com os jogos até 2 de janeiro!", 36,
                               (255, 255, 255), 800, larg_max=900), 34)])
+    sl = selo(200)
+    img.alpha_composite(sl, (img.width - sl.width - 2, 520))
     return img
 
 
@@ -208,7 +222,7 @@ def tela2():
     topo(img)
     centro(img, E.titulo("COMO FUNCIONA?", 96, (255, 255, 255)), 270)
     passos = [("1", "ESCOLHA OS JOGOS", "no site, pelo link na bio"),
-              ("2", "ALUGUE NA OPÇÃO DE 7 DIAS", "até o dia 23 de dezembro"),
+              ("2", "ALUGUE NA OPÇÃO DE 7 DIAS", "só até quarta, 23 de dezembro"),
               ("3", "JOGUE NO NATAL E NO RÉVEILLON", "retire em Mauá ou receba em casa"),
               ("4", "DEVOLVA SÓ EM 2 DE JANEIRO", "os dias a mais são presente nosso!")]
     y = 420
@@ -231,7 +245,7 @@ def tela3():
     centro(img, E.titulo("A CEIA E O RÉVEILLON\nCOM JOGO NA MESA!", 86, (255, 255, 255)), 330)
     centro(img, caixas(JOGOS, 300), 690)
     centro(img, E.pilula("RETIRE EM MAUÁ OU RECEBA EM CASA", 36, (255, 255, 255)), 960)
-    centro(img, E.titulo("ALUGUE ATÉ 23/12", 76, DOURADO), 1075)
+    centro(img, E.titulo("SÓ ATÉ QUARTA, 23/12", 70, DOURADO), 1075)
     centro(img, E.pilula("LINK NA BIO · @SUAVEZ_BG", 38, DOURADO), 1200)
     return img
 
@@ -252,13 +266,65 @@ def story_link():
                      (E.titulo("DEVOLVE NO\nANO NOVO!", 100, DOURADO), -18),
                      (riscado(54), 6),
                      (folhinha(940), 10)])
+    sl = selo(210)
+    img.alpha_composite(sl, (img.width - sl.width - 2, 800))
     centro(img, E.titulo("garanta seus jogos aqui:", 54, DOURADO), 1395)
     d = ImageDraw.Draw(img)
     d.polygon([(500, 1440), (580, 1440), (580, 1480), (620, 1480), (540, 1540), (460, 1480), (500, 1480)],
               fill=(255, 255, 255), outline=E.MARROM, width=6)
     # y≈1560–1700 livre para o adesivo de link
-    centro(img, E.texto("Alugue na opção de 7 dias até 23/12\ne fique com os jogos até 2 de janeiro!", 36,
+    centro(img, E.texto("Alugue na opção de 7 dias até quarta, 23/12,\ne fique com os jogos até 2 de janeiro!", 36,
                         (255, 255, 255), 800, larg_max=960), 1770)
+    return img
+
+
+CONTAGEM = {  # nome: (título, subtítulo, índice do dia de hoje)
+    "1_segunda": ("COMEÇOU!", "e vai só até quarta!", 0),
+    "2_terca": ("FALTAM 2 DIAS!", "acaba amanhã, quarta, 23/12", 1),
+    "3_quarta": ("ÚLTIMO DIA!", "aluga hoje e fica até 2 de janeiro", 2),
+}
+
+
+def dias3(hoje, w=900):
+    """SEG 21 · TER 22 · QUA 23: os que passaram riscados, o de hoje aceso."""
+    dias = [("SEG", "21"), ("TER", "22"), ("QUA", "23")]
+    c, gap = 250, 40
+    im = Image.new("RGBA", (3 * c + 2 * gap + 20, int(c * 1.15) + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for k, (sem, n) in enumerate(dias):
+        x, y = k * (c + gap), 0
+        h = int(c * 1.15)
+        aceso = k == hoje
+        cor = DOURADO if aceso else (CREME if k > hoje else (200, 190, 175))
+        d.rounded_rectangle((x + 9, y + 9, x + c + 9, y + h + 9), 26, fill=E.MARROM)
+        d.rounded_rectangle((x, y, x + c, y + h), 26, fill=cor, outline=E.MARROM, width=7)
+        d.rectangle((x + 7, y + 7, x + c - 7, y + int(h * 0.25)), fill=VERMELHO if aceso else (150, 60, 60))
+        d.text((x + c / 2, y + h * 0.14), sem, font=E.lilita(52), fill=(255, 255, 255), anchor="mm")
+        d.text((x + c / 2, y + h * 0.56), n, font=E.lilita(130), fill=E.MARROM, anchor="mm")
+        d.text((x + c / 2, y + h * 0.86), "DEZ", font=E.fig(40, 900), fill=E.MARROM, anchor="mm")
+        if k < hoje:
+            d.line((x + 25, y + 25, x + c - 25, y + h - 25), fill=VERMELHO, width=16)
+            d.line((x + c - 25, y + 25, x + 25, y + h - 25), fill=VERMELHO, width=16)
+    return im
+
+
+def story_contagem(nome):
+    tit, sub, hoje = CONTAGEM[nome]
+    img = fundo(1080, 1920, 30 + hoje)
+    topo(img, 150)
+    pilha(img, 300, [(E.titulo(tit, 120 if len(tit) < 12 else 104, DOURADO), 0),
+                     (E.titulo(sub, 52, (255, 255, 255), larg_max=980), 0),
+                     (dias3(hoje), 40)])
+    pilha(img, 930, [(E.titulo("ALUGA NO NATAL,", 76, (255, 255, 255)), 0),
+                     (E.titulo("DEVOLVE NO ANO NOVO!", 76, DOURADO, larg_max=1000), -14),
+                     (E.texto("Alugue na opção de 7 dias e fique com os jogos até 2 de janeiro!", 38,
+                              (255, 255, 255), 800, larg_max=900), 18)])
+    centro(img, E.titulo("garanta seus jogos aqui:", 54, DOURADO), 1395)
+    d = ImageDraw.Draw(img)
+    d.polygon([(500, 1440), (580, 1440), (580, 1480), (620, 1480), (540, 1540), (460, 1480), (500, 1480)],
+              fill=(255, 255, 255), outline=E.MARROM, width=6)
+    # y≈1560–1700 livre para o adesivo de link
+    centro(img, E.pilula("RETIRE EM MAUÁ OU RECEBA EM CASA", 34, (255, 255, 255)), 1770)
     return img
 
 
@@ -269,6 +335,8 @@ def main():
         t.convert("RGB").save(os.path.join(OUT, f"{k:02d}.png"))
         story_de(t).convert("RGB").save(os.path.join(OUT, "stories", f"story_{k:02d}.png"))
     story_link().convert("RGB").save(os.path.join(OUT, "stories", "story_link.png"))
+    for nome in CONTAGEM:
+        story_contagem(nome).convert("RGB").save(os.path.join(OUT, "stories", f"contagem_{nome}.png"))
     # folha de conferência
     sh = Image.new("RGB", (4 * 370 + 10, 700), (240, 236, 228))
     for k, t in enumerate(telas):
