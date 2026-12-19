@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Promoção de fim de ano (19/dez/2026): "ALUGA NO NATAL, DEVOLVE NO ANO NOVO".
+Quem alugar na opção de 7 DIAS até 23/12 fica com os jogos até 02/01 (marcado na Rejoy).
+
+Conceito: céu dividido na diagonal — Natal (vermelho com flocos de neve) × Ano Novo (azul-noite com faíscas
+douradas) — e uma FOLHINHA de 23/12 a 02/01 (12 casas) com ALUGA (23), NATAL (25), RÉVEILLON (31) e DEVOLVE (02).
+Identidade da Jéssica (Lilita One + Figtree, contorno marrom, sombra sólida). Sem preço e sem taxa.
+
+    /usr/bin/python3 promo/fim_de_ano.py   → promo/out/fim_de_ano/ (carrossel 01..03 + stories/)
+"""
+import math
+import os
+import random
+import sys
+
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(ROOT)
+sys.path.insert(0, os.path.join(REPO, "assinatura-reels"))
+import estilo as E  # noqa: E402
+
+OUT = os.path.join(ROOT, "out", "fim_de_ano")
+VERMELHO = (196, 32, 42)
+VERDE = (24, 120, 70)
+NOITE = (22, 28, 74)
+DOURADO = (255, 199, 31)
+CREME = (255, 248, 234)
+AC = os.path.join(REPO, "hobby-reels", "assets", "acervo")
+JOGOS = [os.path.join(AC, "hitster.png"), os.path.join(AC, "dixit_disney_edition.png"),
+         os.path.join(REPO, "gravados-reels", "assets", "top10", "flip_7_a_vinganca.png"),
+         os.path.join(AC, "telma.png")]
+
+
+# ---------------------------------------------------------------- fundo
+def floco(d, x, y, r, cor):
+    for k in range(6):
+        a = k * math.pi / 3
+        x2, y2 = x + r * math.cos(a), y + r * math.sin(a)
+        d.line((x, y, x2, y2), fill=cor, width=max(2, r // 7))
+        for s in (0.55,):
+            xm, ym = x + r * s * math.cos(a), y + r * s * math.sin(a)
+            for da in (0.6, -0.6):
+                d.line((xm, ym, xm + r * 0.3 * math.cos(a + da), ym + r * 0.3 * math.sin(a + da)), fill=cor,
+                       width=max(2, r // 8))
+
+
+def faisca(d, x, y, r, cor):
+    for k in range(12):
+        a = k * math.pi / 6
+        r0 = r * 0.25
+        d.line((x + r0 * math.cos(a), y + r0 * math.sin(a), x + r * math.cos(a), y + r * math.sin(a)), fill=cor,
+               width=max(2, r // 14))
+        d.ellipse((x + r * math.cos(a) - 3, y + r * math.sin(a) - 3, x + r * math.cos(a) + 3, y + r * math.sin(a) + 3),
+                  fill=cor)
+
+
+def fundo(W, H, semente=5):
+    """diagonal: Natal (vermelho) em cima à esquerda × Ano Novo (azul-noite) embaixo à direita."""
+    rnd = random.Random(semente)
+    img = Image.new("RGBA", (W, H), NOITE + (255,))
+    m = Image.new("L", (W, H), 0)
+    # a divisa vai de (0, 0.78H) a (W, 0.30H)
+    ImageDraw.Draw(m).polygon([(0, 0), (W, 0), (W, int(0.30 * H)), (0, int(0.78 * H))], fill=255)
+    img.paste(Image.new("RGBA", (W, H), VERMELHO + (255,)), (0, 0), m)
+    d = ImageDraw.Draw(img)
+    a = (0, 0.78 * H)
+    b = (W, 0.30 * H)
+
+    def lado(x, y):  # >0 = lado do Natal
+        return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) < 0
+
+    for _ in range(int(W * H / 26000)):
+        x, y = rnd.uniform(0, W), rnd.uniform(0, H)
+        if lado(x, y):
+            floco(d, x, y, rnd.choice((10, 14, 18, 24)), (255, 255, 255, rnd.choice((70, 100, 130))))
+        else:
+            if rnd.random() < 0.25:
+                faisca(d, x, y, rnd.choice((26, 36, 48)), DOURADO + (rnd.choice((90, 130)),))
+            else:
+                r = rnd.choice((3, 4, 6))
+                d.ellipse((x - r, y - r, x + r, y + r), fill=rnd.choice((DOURADO, (255, 255, 255))) + (150,))
+    # faixa dourada na divisa (fita)
+    d.line((a[0], a[1], b[0], b[1]), fill=DOURADO + (255,), width=16)
+    d.line((a[0], a[1] + 12, b[0], b[1] + 12), fill=E.MARROM + (255,), width=5)
+    return img
+
+
+# ---------------------------------------------------------------- peças
+def folhinha(w):
+    """12 casas: 23..31 DEZ + 01, 02 JAN e a casa final. Retorna RGBA."""
+    cols, gap = 6, 14
+    c = (w - 40 - gap * (cols - 1)) // cols
+    ch = int(c * 1.12)
+    h = 2 * ch + gap + 40
+    card = E.bloco(w, h + 70, CREME, raio=34)
+    d = ImageDraw.Draw(card)
+    d.text((w / 2, 38), "DEZEMBRO  ·  JANEIRO", font=E.lilita(36), fill=E.MARROM, anchor="mm")
+    dias = [("23", "DEZ"), ("24", "DEZ"), ("25", "DEZ"), ("26", "DEZ"), ("27", "DEZ"), ("28", "DEZ"),
+            ("29", "DEZ"), ("30", "DEZ"), ("31", "DEZ"), ("01", "JAN"), ("02", "JAN")]
+    esp = {"23": (VERDE, "ALUGA"), "25": (VERMELHO, "NATAL"), "31": (NOITE, "RÉVEILLON"), "02": (E.PETROLEO, "DEVOLVE")}
+    for k, (n, mes) in enumerate(dias):
+        x = 20 + (k % cols) * (c + gap)
+        y = 70 + (k // cols) * (ch + gap)
+        cor, rot = esp.get(n, (None, None))
+        fundo_c = cor if cor else (255, 255, 255)
+        txt = (255, 255, 255) if cor else E.MARROM
+        d.rounded_rectangle((x + 5, y + 5, x + c + 5, y + ch + 5), 16, fill=E.MARROM)
+        d.rounded_rectangle((x, y, x + c, y + ch), 16, fill=fundo_c, outline=E.MARROM, width=5)
+        d.rectangle((x + 5, y + 5, x + c - 5, y + int(ch * 0.22)), fill=(235, 225, 205) if not cor else
+                    tuple(max(0, v - 35) for v in cor))
+        d.text((x + c / 2, y + ch * 0.13), mes, font=E.fig(int(c * 0.17), 900), fill=txt, anchor="mm")
+        d.text((x + c / 2, y + ch * 0.52), n, font=E.lilita(int(c * 0.46)), fill=txt, anchor="mm")
+        if rot:
+            f = E.fig(int(c * 0.15) if len(rot) < 7 else int(c * 0.12), 900)
+            d.text((x + c / 2, y + ch * 0.83), rot, font=f, fill=DOURADO if cor == NOITE else (255, 255, 255),
+                   anchor="mm")
+        else:  # dia "a mais" de presente: risquinho de check
+            d.text((x + c / 2, y + ch * 0.83), "JOGO!", font=E.fig(int(c * 0.14), 900), fill=E.PETROLEO, anchor="mm")
+    # última casa: presente
+    k = 11
+    x = 20 + (k % cols) * (c + gap)
+    y = 70 + (k // cols) * (ch + gap)
+    d.rounded_rectangle((x, y, x + c, y + ch), 16, fill=DOURADO, outline=E.MARROM, width=5)
+    d.text((x + c / 2, y + ch * 0.36), "+ DIAS", font=E.lilita(int(c * 0.22)), fill=E.MARROM, anchor="mm")
+    d.text((x + c / 2, y + ch * 0.66), "DE", font=E.lilita(int(c * 0.18)), fill=E.MARROM, anchor="mm")
+    d.text((x + c / 2, y + ch * 0.86), "PRESENTE", font=E.fig(int(c * 0.13), 900), fill=E.MARROM, anchor="mm")
+    return card
+
+
+def riscado(s=60):
+    """'7 DIAS' riscado em vermelho → 'ATÉ 02/01!'"""
+    a = E.titulo("7 DIAS", s, (255, 255, 255))
+    d = ImageDraw.Draw(a)
+    d.line((10, a.height * 0.62, a.width - 14, a.height * 0.40), fill=E.MARROM, width=int(s * 0.16))
+    b = E.titulo("ATÉ 02/01!", int(s * 1.25), DOURADO)
+    seta = Image.new("RGBA", (int(s * 1.3), int(s * 1.1)), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(seta)
+    sw_, sh_ = seta.size
+    pts = [(sw_ * .12, sh_ * .40), (sw_ * .55, sh_ * .40), (sw_ * .55, sh_ * .20), (sw_ * .90, sh_ * .5),
+           (sw_ * .55, sh_ * .80), (sw_ * .55, sh_ * .60), (sw_ * .12, sh_ * .60)]
+    ds.polygon(pts, fill=(255, 255, 255), outline=E.MARROM, width=5)
+    w = a.width + seta.width + b.width
+    im = Image.new("RGBA", (w, max(a.height, b.height)), (0, 0, 0, 0))
+    im.alpha_composite(a, (0, (im.height - a.height) // 2))
+    im.alpha_composite(seta, (a.width, (im.height - seta.height) // 2))
+    im.alpha_composite(b, (a.width + seta.width, 0))
+    return im
+
+
+def centro(img, im, cy):
+    img.alpha_composite(im, ((img.width - im.width) // 2, int(cy - im.height / 2)))
+
+
+def topo(img, y=40):
+    lg = E.logo(200)
+    img.alpha_composite(lg, (img.width - lg.width - 36, y))
+    p = E.pilula("PROMOÇÃO DE FIM DE ANO", 34, DOURADO)
+    p = p.rotate(3, expand=True, resample=Image.BICUBIC)
+    img.alpha_composite(p, (40, y + 30))
+
+
+def titulo_promo(img, cy, s=104):
+    t1 = E.titulo("ALUGA NO NATAL,", s, (255, 255, 255))
+    t2 = E.titulo("DEVOLVE NO\nANO NOVO!", int(s * 1.05), DOURADO)
+    centro(img, t1, cy)
+    centro(img, t2, cy + t1.height * 0.5 + t2.height * 0.5 - 10)
+    return cy + t1.height * 0.5 + t2.height - 10
+
+
+def caixas(paths, h):
+    cx = [E.jogo(p, h) for p in paths]
+    gap = 26
+    w = sum(c.width for c in cx) + gap * (len(cx) - 1) + 40
+    lay = Image.new("RGBA", (w, h + 60), (0, 0, 0, 0))
+    x = 20
+    for k, c in enumerate(cx):
+        r = c.rotate((-5, 3, -3, 5)[k % 4], expand=True, resample=Image.BICUBIC)
+        lay.alpha_composite(r, (x, 20 + (k % 2) * 14))
+        x += c.width + gap
+    return lay
+
+
+# ---------------------------------------------------------------- telas (1080x1350)
+def pilha(img, y, itens):
+    """empilha (imagem, espaço antes) centralizado a partir de y; devolve o y final."""
+    for im, esp in itens:
+        y += esp
+        img.alpha_composite(im, ((img.width - im.width) // 2, int(y)))
+        y += im.height
+    return y
+
+
+def tela1():
+    img = fundo(1080, 1350, 5)
+    topo(img)
+    pilha(img, 175, [(E.titulo("ALUGA NO NATAL,", 92, (255, 255, 255)), 0),
+                     (E.titulo("DEVOLVE NO ANO NOVO!", 92, DOURADO, larg_max=1000), -18),
+                     (riscado(58), 24),
+                     (folhinha(960), 26),
+                     (E.texto("Alugue na opção de 7 dias até 23/12 e fique com os jogos até 2 de janeiro!", 36,
+                              (255, 255, 255), 800, larg_max=900), 34)])
+    return img
+
+
+def tela2():
+    img = fundo(1080, 1350, 8)
+    topo(img)
+    centro(img, E.titulo("COMO FUNCIONA?", 96, (255, 255, 255)), 270)
+    passos = [("1", "ESCOLHA OS JOGOS", "no site, pelo link na bio"),
+              ("2", "ALUGUE NA OPÇÃO DE 7 DIAS", "até o dia 23 de dezembro"),
+              ("3", "JOGUE NO NATAL E NO RÉVEILLON", "retire em Mauá ou receba em casa"),
+              ("4", "DEVOLVA SÓ EM 2 DE JANEIRO", "os dias a mais são presente nosso!")]
+    y = 420
+    for k, (n, t, s) in enumerate(passos):
+        b = E.bloco(900, 170, CREME if k < 3 else DOURADO, raio=30)
+        d = ImageDraw.Draw(b)
+        d.ellipse((24, 30, 134, 140), fill=(VERDE, VERMELHO, NOITE, E.PETROLEO)[k], outline=E.MARROM, width=6)
+        d.text((79, 87), n, font=E.lilita(70), fill=(255, 255, 255), anchor="mm")
+        d.text((165, 68), t, font=E.lilita(44 if len(t) < 26 else 39), fill=E.MARROM, anchor="lm")
+        d.text((165, 122), s, font=E.fig(34, 700), fill=E.MARROM, anchor="lm")
+        b = b.rotate((1.2, -1.0, 0.8, -1.2)[k], expand=True, resample=Image.BICUBIC)
+        centro(img, b, y + 85)
+        y += 205
+    return img
+
+
+def tela3():
+    img = fundo(1080, 1350, 11)
+    topo(img)
+    centro(img, E.titulo("A CEIA E O RÉVEILLON\nCOM JOGO NA MESA!", 86, (255, 255, 255)), 330)
+    centro(img, caixas(JOGOS, 300), 690)
+    centro(img, E.pilula("RETIRE EM MAUÁ OU RECEBA EM CASA", 36, (255, 255, 255)), 960)
+    centro(img, E.titulo("ALUGUE ATÉ 23/12", 76, DOURADO), 1075)
+    centro(img, E.pilula("LINK NA BIO · @SUAVEZ_BG", 38, DOURADO), 1200)
+    return img
+
+
+# ---------------------------------------------------------------- stories (1080x1920)
+def story_de(tela, ultimo=False):
+    """tela 1080x1350 no meio do story (y 285–1635) sobre o mesmo fundo estendido."""
+    img = fundo(1080, 1920, 21)
+    img.alpha_composite(tela, (0, 285))
+    return img
+
+
+def story_link():
+    """story próprio com o espaço do adesivo de link no MEIO (y≈1350–1580)."""
+    img = fundo(1080, 1920, 13)
+    topo(img, 150)
+    pilha(img, 300, [(E.titulo("ALUGA NO NATAL,", 96, (255, 255, 255)), 0),
+                     (E.titulo("DEVOLVE NO\nANO NOVO!", 100, DOURADO), -18),
+                     (riscado(54), 6),
+                     (folhinha(940), 10)])
+    centro(img, E.titulo("garanta seus jogos aqui:", 54, DOURADO), 1395)
+    d = ImageDraw.Draw(img)
+    d.polygon([(500, 1440), (580, 1440), (580, 1480), (620, 1480), (540, 1540), (460, 1480), (500, 1480)],
+              fill=(255, 255, 255), outline=E.MARROM, width=6)
+    # y≈1560–1700 livre para o adesivo de link
+    centro(img, E.texto("Alugue na opção de 7 dias até 23/12\ne fique com os jogos até 2 de janeiro!", 36,
+                        (255, 255, 255), 800, larg_max=960), 1770)
+    return img
+
+
+def main():
+    os.makedirs(os.path.join(OUT, "stories"), exist_ok=True)
+    telas = [tela1(), tela2(), tela3()]
+    for k, t in enumerate(telas, 1):
+        t.convert("RGB").save(os.path.join(OUT, f"{k:02d}.png"))
+        story_de(t).convert("RGB").save(os.path.join(OUT, "stories", f"story_{k:02d}.png"))
+    story_link().convert("RGB").save(os.path.join(OUT, "stories", "story_link.png"))
+    # folha de conferência
+    sh = Image.new("RGB", (4 * 370 + 10, 700), (240, 236, 228))
+    for k, t in enumerate(telas):
+        sh.paste(t.convert("RGB").resize((360, 450)), (10 + k * 370, 10))
+    sh.paste(story_link().convert("RGB").resize((360, 640)), (10 + 3 * 370, 10))
+    sh.save(os.path.join(OUT, "conferencia.jpg"), quality=88)
+    print("ok", OUT)
+
+
+if __name__ == "__main__":
+    main()
