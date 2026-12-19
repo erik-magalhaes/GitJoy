@@ -1818,3 +1818,19 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   de respiração é a fração da energia ACIMA de 4,5 kHz (`agudos`): "s"/"ch" ≈ 1,0, respiração 0,05–0,12. A máscara agora
   segue o chiado agudo depois da palavra (até 0,4 s, aceitando vão de até 60 ms) e antes dela ("s" inicial). Conferir:
   nenhum quadro com agudos > 0,5 fora da máscara dentro dos trechos usados. 58,2 s.
+- **ART SOCIETY = LETRA A da série nova "um jogo pra cada letra do alfabeto" (`artsociety-reels/artsociety.py`, 19/dez,
+  gravado pelo Erik na estante):** brutos em `artsociety-reels/brutos/dez19/` (fora do git): 153300 = fala (9 min, várias
+  tentativas; ele LÊ o roteiro no celular e às vezes fala comigo no meio: "Claude" sai como "Cláudia"/"Claudio" no Whisper),
+  154806…160702 = cenas do jogo (som não entra: Lila falando). Roteiro em `artsociety-reels/roteiro.md` (regras conferidas no
+  rulespal). Última tentativa boa de cada fala; rosto quando olha pra câmera, cenas da mesa nas falas lidas; placas no estilo
+  do jogo (azul-marinho, moldura dourada, DM Serif), quadro dourado com o "A", carimbo GAFE!, tela final "QUAL JOGO VEM NA
+  LETRA B? COMENTA SEU PALPITE!". Voz: arnndn (sh.rnnn) + máscara de respiração do coop_natal. 66 s.
+  Ficha Rejoy: 2–4 jogadores, 60 min, 10+, 5 dias R$ 24,99 / 7 dias R$ 29,99.
+- **5, 4, 3, 2, 1 DE NATAL com a Jéssica e a Lila (`gravados-reels/natal54321.py`, 19/dez):** brutos 161629/161748 na
+  mesma pasta (161721 = 4 abortado). NÃO é espelhado (a caixa na mesa aparece de cabeça pra baixo, não ao contrário).
+  Pausas cortadas, fala 1,1x, punch-in alternado, voz com arnndn; a bicicletinha musical da Lila (depois do Santorini) em
+  PRETO E BRANCO com REC + "ERRO DE GRAVAÇÃO" (ideia dele), som original. Número numa bolinha de Natal, caixas sobem da
+  borda de baixo (descendo, passavam no rosto da Lila). Respostas: 5 ceia = Santa Kaos, Say my Name, Art Society, Flip 7,
+  Hive; 4 lembram o Natal = Flamecraft, Critter Kitchen, Sushi Go, Unicorn Fever; 3 boas lembranças = Santorini,
+  Carcassonne (NÃO está no acervo, "precisamos ter"), Clank; 2 infância = Detetive, Jogo da Vida (retrô, Estrela); 1 = qualquer
+  jogo de cartas (lembra o pai). 98,5 s.
