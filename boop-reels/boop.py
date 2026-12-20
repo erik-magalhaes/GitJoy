@@ -328,18 +328,52 @@ def nota(txt):
     return im
 
 
-def cronometro(img, seg_rest, frac, pulso):
-    r = 86
-    im = Image.new("RGBA", (2 * r + 40, 2 * r + 60), (0, 0, 0, 0))
+@lru_cache(None)
+def gato(nome, h):
+    g = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", f"gato_{nome}.png")).convert("RGBA")
+    return g.resize((round(g.width * h / g.height), h), Image.LANCZOS)
+
+
+@lru_cache(None)
+def mesinha():
+    """Mesinha de madeira; a borda da direita é o 'fim do minuto'."""
+    im = Image.new("RGBA", (560, 150), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    cx, cy = r + 20, r + 40
-    d.rounded_rectangle((cx - 16, cy - r - 30, cx + 16, cy - r + 4), radius=6, fill=NAVY, outline=LILAS, width=4)
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=NAVY, outline=LILAS, width=8)
-    cor = VERMELHO if seg_rest <= 10 else LARANJA
-    d.arc((cx - r + 14, cy - r + 14, cx + r - 14, cy + r - 14), -90, -90 + 360 * (1 - frac), fill=cor, width=14)
-    tx = texto(f"0:{seg_rest:02d}" if seg_rest < 60 else "1:00", "lilita", 54, BRANCO)
-    im.alpha_composite(tx, (cx - tx.width // 2, cy - tx.height // 2 - 2))
-    cola(img, im, 140, 170, sc=1 + 0.08 * pulso)
+    for x in (56, 480):                                   # pernas
+        d.rounded_rectangle((x, 50, x + 22, 148), radius=6, fill=(120, 74, 40), outline=(63, 36, 18), width=4)
+    d.rounded_rectangle((6, 20, 552, 56), radius=10, fill=(176, 116, 64), outline=(63, 36, 18), width=5)
+    d.line((16, 30, 534, 30), fill=(205, 150, 95), width=4)
+    return im
+
+
+def cronometro(img, seg_rest, frac, pulso, cai=0.0):
+    """Gatinho laranja empurra o cinza pela mesa; na borda = 1 minuto. cai: 0..1 o cinza caindo."""
+    X0, Y0 = 24, 170                                     # canto da mesa na tela
+    mesa = mesinha()
+    img.alpha_composite(mesa, (X0, Y0))
+    topo = Y0 + 20
+    cz, lj = gato("cinza", 92), gato("laranja", 92)
+    curso = mesa.width - 20 - cz.width - lj.width         # quanto o cinza anda
+    xc = X0 + 12 + lj.width + curso * min(1.0, frac) - 4
+    tranco = 6 * pulso                                    # empurrãozinho a cada segundo
+    if cai >= 1:
+        pass
+    elif cai > 0:
+        ang = -95 * min(1, cai * 1.6)
+        g = cz.rotate(ang, expand=True, resample=Image.BICUBIC)
+        dx = 30 * cai
+        dy = 260 * max(0, cai - 0.25) ** 2
+        img.alpha_composite(g, (int(xc + dx), int(topo - g.height + 30 + dy)))
+    else:
+        img.alpha_composite(cz, (int(xc + tranco * 0.6), topo - cz.height + 4))
+    img.alpha_composite(lj, (int(xc - lj.width + 2 + tranco), topo - lj.height + 4))
+    cor = VERMELHO if seg_rest <= 10 else NAVY
+    tx = texto(f"0:{seg_rest:02d}" if seg_rest < 60 else "1:00", "lilita", 46, BRANCO)
+    pil = Image.new("RGBA", (tx.width + 36, tx.height + 16), (0, 0, 0, 0))
+    ImageDraw.Draw(pil).rounded_rectangle((0, 0, pil.width - 1, pil.height - 1), radius=pil.height // 2,
+                                          fill=cor, outline=LILAS, width=4)
+    pil.alpha_composite(tx, (18, 8))
+    cola(img, pil, X0 + mesa.width / 2, Y0 + 112, sc=1 + 0.08 * pulso)
 
 
 @lru_cache(None)
