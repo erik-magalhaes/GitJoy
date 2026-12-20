@@ -1834,3 +1834,12 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   Hive; 4 lembram o Natal = Flamecraft, Critter Kitchen, Sushi Go, Unicorn Fever; 3 boas lembranças = Santorini,
   Carcassonne (NÃO está no acervo, "precisamos ter"), Clank; 2 infância = Detetive, Jogo da Vida (retrô, Estrela); 1 = qualquer
   jogo de cartas (lembra o pai). 98,5 s.
+- **boop. EM 1 MINUTO OU MENOS (`boop-reels/boop.py`, 20/dez):** roteiro em `boop-reels/roteiro.md`. Gravação: a JÉSSICA
+  fala (VID_20261220_05xxxx, câmera da frente = ESPELHADA: o "boop." da caixa sai ".qood") e o Erik joga na mesa
+  (20261220_11xxxx: cama com a caixa atrás, na ordem do roteiro). `brutos/fala.mov` = melhores tentativas emendadas e
+  desespelhadas (cortes no docstring), `wfala.json` = palavras. Base = `artsociety.py` (rosto + cenas intercaladas;
+  `limites` agora corta também quando as palavras do Whisper são coladas, `>=`). Placas azul-marinho com borda lilás e
+  patinhas, cronômetro 1:00, ASTERISCO no boop ("empurra os gatinhos do adversário e os seus também", pedido dele) e no
+  "ganha" ("ou os 8 gatões na cama": ela FALOU "8 gatinhos"), "CAIU DA CAMA? VOLTA PRA MÃO DO DONO" (ela disse "sua
+  mão"), carimbo "EXPLICADO EM N SEGUNDOS!", tela final sobre o close da caixa DELES (a caixa é a edição em português,
+  "Um Jogo Fofo e Desafiador Para 2 Gatos Espertos"). Rejoy: 2 jogadores, 30 min, 10+, 5 dias R$ 24,99 / 7 dias R$ 29,99.

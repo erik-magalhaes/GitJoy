@@ -81,7 +81,7 @@ ITENS = [
     ("fim", [(53.24, 55.46)], None, [], None),
     ("cta", [(56.00, 59.92)], None, [], "LINK NA BIO · @SUAVEZ_BG"),
 ]
-CORRIGE = {"bupi": "boop.", "boop": "boop"}
+CORRIGE = {"bupi": "boop.", "boop": "boop", "minuto": "minuto ou"}
 
 
 # ---------------------------------------------------------------- voz
@@ -131,7 +131,7 @@ def limites(ini, ult, fim=None):
     ws = pal()
     i0 = min(range(len(ws)), key=lambda k: abs(ws[k][0] - ini))
     i1 = min(range(len(ws)), key=lambda k: abs(ws[k][0] - ult))
-    a = ws[i0][0] - 0.8
+    a = max(0.0, ws[i0][0] - 0.8)
     if i0 > 0 and ws[i0 - 1][1] <= ws[i0][0] + 0.01:
         a = max(a, ws[i0 - 1][1] + 0.02)
     b = ws[i1][1] + 0.7
