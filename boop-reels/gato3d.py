@@ -39,47 +39,66 @@ def cone_orelha(p, base, ponta, r):
 A = lambda *v: np.array(v, dtype=float)
 
 
+def caixa(p, c, b, r):
+    q = np.abs(p - c) - (b - r)
+    return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - r
+
+
+def capsula(p, a, b, r):
+    ba, pa = b - a, p - a
+    h = np.clip((pa @ ba) / (ba @ ba), 0, 1)
+    return np.linalg.norm(pa - h[..., None] * ba, axis=-1) - r
+
+
+def rabo_pts():
+    pts = []
+    for k in range(14):
+        th = np.pi + 0.78 * np.pi * k / 13
+        pts.append(A(-0.32 + 0.52 * np.cos(th), 0.075, -0.52 * np.sin(th)))
+    return pts
+
+
 def gato(p, empurra):
-    """empurra 0..1: a patinha da frente estica."""
-    corpo = elip(p, A(0, 0.62, 0), A(0.74, 0.36, 0.34))
-    cabeca = elip(p, A(0.74, 1.02, 0.1), A(0.38, 0.34, 0.36))
-    d = smin(corpo, cabeca, 0.18)
-    for z in (-0.05, 0.3):
-        d = smin(d, cone_orelha(p, A(0.64 + z * 0.35, 1.24, z), A(0.66 + z * 0.35, 1.52, z + 0.02), 0.13), 0.03)
-    bochecha = elip(p, A(0.92, 0.93, 0.26), A(0.18, 0.13, 0.16))
-    d = smin(d, bochecha, 0.08)
-    # pernas
-    for x, z in ((-0.48, -0.18), (-0.48, 0.2), (0.4, -0.18)):
-        d = smin(d, elip(p, A(x, 0.26, z), A(0.1, 0.3, 0.1)), 0.05)
-    # pata da frente: estica pra frente e pra cima ao empurrar
-    ombro = A(0.45, 0.5, 0.2)
-    pe = A(0.45 + 0.45 * empurra, 0.05 + 0.3 * empurra, 0.22)
-    d = smin(d, cone_orelha(p, ombro, pe, 0.1) + 0.0, 0.05)
-    d = smin(d, elip(p, pe, A(0.11, 0.08, 0.1)), 0.03)
-    # rabo: curva saindo de trás e subindo
-    for k in range(9):
-        u = k / 8
-        c = A(-0.7 - 0.25 * np.sin(u * 2.4), 0.62 + 0.75 * u, -0.1 + 0.1 * u)
-        d = smin(d, esfera(p, c, 0.08 - 0.02 * u), 0.06)
+    """Gato sentado de frente pra +x; empurra 0..1 estica a pata da frente (lado da câmera)."""
+    cab = caixa(p, A(0.26, 1.58, 0), A(0.25, 0.3, 0.27), 0.13)
+    d = cab
+    for z in (-1, 1):
+        d = smin(d, cone_orelha(p, A(0.26, 1.78, 0.17 * z), A(0.27, 2.02, 0.21 * z), 0.11), 0.03)
+    peito = caixa(p, A(0.2, 1.02, 0), A(0.23, 0.5, 0.24), 0.17)
+    d = smin(d, peito, 0.12)
+    costas = elip(p, A(-0.15, 0.78, 0), A(0.48, 0.42, 0.3))
+    anca = elip(p, A(-0.38, 0.42, 0), A(0.42, 0.42, 0.34))
+    d = smin(d, smin(costas, anca, 0.15), 0.15)
+    d = smin(d, capsula(p, A(0.24, 0.7, -0.12), A(0.27, 0.04, -0.12), 0.065), 0.04)
+    pe = A(0.27 + 0.62 * empurra, 0.04 + 0.5 * empurra, 0.12)
+    d = smin(d, capsula(p, A(0.24, 0.7, 0.12), pe, 0.065), 0.04)
+    pts = rabo_pts()
+    for a, b in zip(pts[:-1], pts[1:]):
+        d = smin(d, capsula(p, a, b, 0.075), 0.02)
     return d
 
 
 def cor_gato(p, n):
-    base = np.array([243, 140, 45], float) / 255
-    escuro = np.array([196, 92, 22], float) / 255
-    claro = np.array([255, 236, 206], float) / 255
-    listra = (np.sin(p[..., 0] * 13 + p[..., 1] * 3) > 0.55) & (p[..., 1] > 0.5)
-    c = np.where(listra[..., None], escuro, base)
-    barriga = (p[..., 1] < 0.13) | (elip(p, A(0.5, 0.62, 0.22), A(0.2, 0.2, 0.14)) < 0.02) | ((p[..., 1] < 0.36) & (np.abs(p[..., 0]) < 0.45))
-    focinho = elip(p, A(1.0, 0.9, 0.28), A(0.16, 0.11, 0.18)) < 0.02
-    c = np.where((barriga | focinho)[..., None], claro, c)
-    olho = np.zeros(p.shape[:-1], bool)
-    for x, z in ((0.84, 0.40), (1.02, 0.27)):
-        olho |= esfera(p, A(x, 1.08, z), 0.06) < 0.03
-    c = np.where(olho[..., None], np.array([30, 20, 18]) / 255, c)
-    nariz = esfera(p, A(1.07, 0.97, 0.34), 0.04) < 0.025
-    c = np.where(nariz[..., None], np.array([240, 120, 140]) / 255, c)
-    return c, olho
+    base = np.array([232, 138, 52], float) / 255
+    listra = np.array([196, 104, 40], float) / 255
+    branco = np.array([248, 246, 240], float) / 255
+    x, y, z = p[..., 0], p[..., 1], p[..., 2]
+    c = np.broadcast_to(base, p.shape).copy()
+    costas = (y > 0.55) & (x < 0.05) & (np.sin(x * 11 - 0.6) > 0.55)
+    c[costas] = listra
+    testa = (y > 1.74) & (np.abs(z) < 0.12) & (x > 0.2)
+    c[testa] = listra
+    peito = (((y - 1.08) / 0.34) ** 2 + (z / 0.17) ** 2 < 1) & (x > 0.3)
+    c[peito] = branco
+    patas = (y < 0.07) & (x > 0.15)
+    c[patas] = branco
+    pts = rabo_pts()
+    ponta = np.linalg.norm(p - pts[-1], axis=-1) < 0.28
+    c[ponta & (y < 0.2)] = branco
+    return c, np.zeros(p.shape[:-1], bool)
+
+
+ROSTO = dict(olhos=[A(0.52, 1.63, -0.11), A(0.52, 1.63, 0.11)], boca=A(0.53, 1.5, 0.0))
 
 
 def vaso(p):
@@ -113,9 +132,9 @@ def cor_vaso(p, n):
 
 
 # ---------------------------------------------------------------- render
-def render(sdf, cor, w, h, centro, escala, ss=2):
+def render(sdf, cor, w, h, centro, escala, ss=2, yaw_g=-28, rosto=None):
     W, H = w * ss, h * ss
-    yaw, pitch = np.radians(-28), np.radians(-14)
+    yaw, pitch = np.radians(yaw_g), np.radians(-10)
     fw = np.array([np.sin(yaw) * np.cos(pitch), np.sin(pitch), -np.cos(yaw) * np.cos(pitch)])
     rt = np.cross(fw, [0, 1, 0]); rt /= np.linalg.norm(rt)
     up = np.cross(rt, fw)
@@ -142,50 +161,56 @@ def render(sdf, cor, w, h, centro, escala, ss=2):
                   sdf(p + A(0, e, 0)) - sdf(p - A(0, e, 0)),
                   sdf(p + A(0, 0, e)) - sdf(p - A(0, 0, e))], -1)
     n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-9
-    luz = np.array([-0.5, 0.8, 0.6]); luz /= np.linalg.norm(luz)
-    dif = n @ luz
+    luz = np.array([-0.45, 0.85, 0.55]); luz /= np.linalg.norm(luz)
+    dif = np.clip(0.5 + 0.5 * (n @ luz), 0, 1) ** 1.6
+    ao = np.ones(len(p))
+    for k in range(1, 6):
+        hk = 0.04 * k
+        ao -= (hk - sdf(p + n * hk)) * (1.0 / k)
+    ao = np.clip(ao, 0.45, 1)
+    meia = luz - fw; meia /= np.linalg.norm(meia)
+    spec = np.clip(n @ meia, 0, 1) ** 18 * 0.08
     c, _ = cor(p, n)
-    # tons chapados (desenho): luz, meio-tom, sombra
-    tom = np.where(dif > 0.45, 1.0, np.where(dif > 0.0, 0.82, 0.64))
-    sh = c * tom[..., None]
-    img = np.zeros((H, W, 3)); img[hit] = sh
-    N = np.zeros((H, W, 3)); N[hit] = n
-    D = np.where(hit, t, 20.0)
-    sombra = np.zeros((H, W), bool); sombra[hit] = dif <= 0.0
-    # hachura de lápis na sombra (riscos diagonais com tremidinho)
-    yy, xx = np.mgrid[0:H, 0:W]
-    onda = np.sin((xx + yy) * (2 * np.pi / (9 * ss)) + np.sin(yy / (23.0 * ss)) * 1.5)
-    risco = sombra & (onda > 0.72)
-    img[risco] *= 0.78
-    # contorno: borda da silhueta + quebras de profundidade/normal (traço marrom)
-    def dif_viz(a):
-        g = np.zeros(a.shape[:2])
-        for dy, dx in ((1, 0), (0, 1), (1, 1), (1, -1)):
-            b = np.roll(np.roll(a, dy, 0), dx, 1)
-            g = np.maximum(g, np.abs(a - b).reshape(H, W, -1).max(-1))
-        return g
-    borda_n = dif_viz(N) > 0.55
-    borda_d = dif_viz(D[..., None]) > 0.08
-    traco = (borda_n | borda_d)
-    from scipy.ndimage import binary_dilation
-    traco = binary_dilation(traco, iterations=ss + 1)
-    sil = binary_dilation(hit, iterations=ss * 2) & ~binary_dilation(~hit, iterations=0) if False else None
-    alfa = binary_dilation(hit, iterations=ss * 2)
-    traco |= alfa & ~hit
-    img[traco] = np.array([63, 36, 18]) / 255
-    rgba = np.dstack([np.clip(img, 0, 1) * 255, alfa * 255]).astype(np.uint8)
+    br = (c.min(-1) > 0.9)[..., None]
+    fator = (0.55 + 0.55 * dif[..., None]) * ao[..., None]
+    fator = np.where(br, 0.82 + 0.2 * fator, fator)
+    sh = c * fator + spec[..., None]
+    img = np.zeros((H, W, 3)); img[hit] = np.clip(sh, 0, 1)
+    rgba = np.dstack([img * 255, hit * 255]).astype(np.uint8)
     im = Image.fromarray(rgba, "RGBA").resize((w, h), Image.LANCZOS)
+    cam = (np.array(centro), rt, up, w / (2 * escala * (W / H)), h / (2 * escala))
     a = np.array(im)
     bb = np.argwhere(a[..., 3] > 8)
     (y0, x0), (y1, x1) = bb.min(0), bb.max(0)
+    if rosto:
+        c0, rt_, up_, sx, sy = cam
+        pr = lambda q: (w / 2 + (q - c0) @ rt_ * sx, h / 2 - (q - c0) @ up_ * sy)
+        rosto(im, pr)
     return im.crop((x0, y0, x1 + 1, y1 + 1))
+
+
+def desenha_rosto(im, pr):
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    tinta = (40, 26, 20, 255)
+    for o in ROSTO["olhos"]:
+        x, y = pr(o)
+        d.ellipse((x - 4.5, y - 5.5, x + 4.5, y + 5.5), fill=tinta)
+    bx, by = pr(ROSTO["boca"])
+    d.arc((bx - 12, by - 7, bx + 1, by + 5), 15, 165, fill=tinta, width=3)
+    d.arc((bx - 1, by - 7, bx + 12, by + 5), 15, 165, fill=tinta, width=3)
+    (ex0, ey0), (ex1, ey1) = sorted(pr(o) for o in ROSTO["olhos"])
+    for x0, sx in ((ex0 - 8, -1), (ex1 + 8, 1)):
+        for dy in (-3, 4):
+            d.line((x0, by - 1 + dy * 0.3, x0 + 20 * sx, by - 1 + dy), fill=tinta, width=2)
 
 
 def gera():
     os.makedirs(DIR, exist_ok=True)
     for k in range(POSES):
         e = 0.5 - 0.5 * np.cos(2 * np.pi * k / POSES)
-        render(lambda p: gato(p, e), cor_gato, 340, 300, (0.2, 0.8, 0.05), 1.25).save(os.path.join(DIR, f"gato_{k:02d}.png"))
+        render(lambda p: gato(p, e), cor_gato, 320, 340, (-0.05, 1.05, 0.0), 1.2, yaw_g=-62,
+               rosto=desenha_rosto).save(os.path.join(DIR, f"gato_{k:02d}.png"))
     render(vaso, cor_vaso, 200, 300, (0, 0.85, 0), 0.95).save(os.path.join(DIR, "vaso.png"))
 
 

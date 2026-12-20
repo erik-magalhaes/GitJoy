@@ -365,13 +365,13 @@ def cronometro(img, seg_rest, frac, fase):
     img.alpha_composite(mesa, (X0, Y0))
     chao = Y0 + 34                                        # onde os pés pisam no tampo
     k = int(fase * 10) % 10
-    gt = sprite3d(f"gato_{k:02d}", 132)
-    g0 = sprite3d("gato_00", 132)
+    gt = sprite3d(f"gato_{k:02d}", 150)
+    g0 = sprite3d("gato_00", 150)
     vs = sprite3d("vaso", 118)
-    curso = mesa.width - 36 - g0.width * 0.86 - vs.width
-    xv = X0 + 22 + g0.width * 0.86 + curso * min(1.0, frac)
+    curso = mesa.width - 36 - g0.width * 0.84 - vs.width
+    xv = X0 + 22 + g0.width * 0.84 + curso * min(1.0, frac)
     empurrao = 7 * max(0.0, np.sin(np.pi * min(1, fase * 2)))
-    for spr, x in ((vs, xv + empurrao * 0.5), (gt, xv - g0.width * 0.86 - 4)):
+    for spr, x in ((vs, xv + empurrao * 0.5), (gt, xv - g0.width * 0.84 - 4)):
         sh = Image.new("RGBA", (spr.width, 24), (0, 0, 0, 0))
         ImageDraw.Draw(sh).ellipse((spr.width * 0.12, 4, spr.width * 0.88, 20), fill=(60, 30, 10, 90))
         img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)), (int(x), chao - 12))
