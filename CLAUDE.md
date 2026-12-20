@@ -1842,4 +1842,4 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   patinhas, cronômetro 1:00, ASTERISCO no boop ("empurra os gatinhos do adversário e os seus também", pedido dele) e no
   "ganha" ("ou os 8 gatões na cama": ela FALOU "8 gatinhos"), "CAIU DA CAMA? VOLTA PRA MÃO DO DONO" (ela disse "sua
   mão"), carimbo "EXPLICADO EM N SEGUNDOS!", tela final sobre o close da caixa DELES (a caixa é a edição em português,
-  "Um Jogo Fofo e Desafiador Para 2 Gatos Espertos"). Rejoy: 2 jogadores, 30 min, 10+, 5 dias R$ 24,99 / 7 dias R$ 29,99.
+  "Um Jogo Fofo e Desafiador Para 2 Gatos Espertos"). Rejoy: 2 jogadores, 30 min, 10+, 5 dias R$ 24,99 / 7 dias R$ 29,99. **2ª rodada:** respiração no fim do "tabuleiro" e do "voltar pra sua mão" cortada (pedaços não se sobrepõem mais: a ponta de um item repetia no começo do outro; `trechos` aceita fim e começo fixos), o "p" do "boop" ficava fora (pausa antes do estouro do "p") → `PROTEGE` = trechos onde pausa não é cortada; na exceção, SEM rosto e a cena do 110827 a partir de 3,0 s para aparecer o dedo apontando os gatinhos cinzas (6,3–7,8 s). 57,2 s.

@@ -50,6 +50,7 @@ VOZ = (f"highpass=f=80,arnndn=m={RNN}:mix=0.85,afftdn=nr=8:nf=-48,equalizer=f=25
        "equalizer=f=3200:t=q:w=1.4:g=1.5")
 SR = 44100
 PAUSA_MIN, RESPIRO = 0.22, 0.12
+PROTEGE = [(16.80, 17.30)]   # o "p" do "boop" fica inteiro
 FINAL = 4.2
 Y_LEG = 1490
 FALA = "fala"
@@ -60,7 +61,7 @@ FICHA = "2 jogadores · 30 min · 10+"        # Rejoy, 20/dez
 CAMA = [("110659", 0.0, 2.0)]
 COLOCA = [("110659", 2.0, 7.6)]
 BOOP = [("110659", 8.0, 15.0)]
-EXCECAO = [("110827", 1.5, 9.8)]
+EXCECAO = [("110827", 3.0, 9.8)]   # inclui o dedo apontando os gatinhos cinzas (6,3–7,8 s)
 BORDA = [("110659", 15.0, 20.8)]
 TRES = [("111048", 1.8, 6.8), ("111048", 9.0, 12.3)]
 GANHA = [("111147", 0.0, 7.9)]
@@ -69,13 +70,13 @@ GANHA = [("111147", 0.0, 7.9)]
 ITENS = [
     ("gancho", [(0.0, 3.34)], None, [], "BOOP. EM 1 MINUTO OU MENOS"),
     ("jogadores", [(4.82, 7.56)], None, [], "2 JOGADORES · 8 GATINHOS CADA"),
-    ("cama", [(8.06, 11.10)], 1.1, CAMA, "A CAMA É O TABULEIRO"),
-    ("coloca", [(12.48, 15.28)], 0.9, COLOCA, "COLOCA 1 GATINHO NUM LUGAR LIVRE"),
+    ("cama", [(8.06, 11.10, 11.62)], 1.1, CAMA, "A CAMA É O TABULEIRO"),
+    ("coloca", [(12.48, 15.28, None, 12.45)], 0.9, COLOCA, "COLOCA 1 GATINHO NUM LUGAR LIVRE"),
     ("boop", [(16.04, 21.92)], 1.1, BOOP, "BOOP! EMPURRA 1 CASA PRA LONGE"),
-    ("excecao", [(23.10, 27.50)], 1.0, EXCECAO, "TEM PEÇA ATRÁS? NÃO EMPURRA"),
+    ("excecao", [(23.10, 27.50)], 0.0, EXCECAO, "TEM PEÇA ATRÁS? NÃO EMPURRA"),
     ("borda", [(27.82, 31.94)], 0.0, BORDA, "CAIU DA CAMA? VOLTA PRA MÃO DO DONO"),
     ("tres", [(33.18, 37.38)], 0.0, TRES, "3 GATINHOS EM LINHA = 3 GATÕES"),
-    ("gatoes", [(38.10, 42.86)], None, [], "GATÃO EMPURRA TODO MUNDO"),
+    ("gatoes", [(38.10, 42.86, None, 38.08)], None, [], "GATÃO EMPURRA TODO MUNDO"),
     ("gatinho", [(43.68, 46.00)], None, [], "GATINHO NÃO EMPURRA GATÃO"),
     ("ganha", [(47.36, 52.18)], 0.9, GANHA, "3 GATÕES EM LINHA = VITÓRIA!"),
     ("fim", [(53.24, 55.46)], None, [], None),
@@ -127,7 +128,7 @@ def faixa(lo, hi):
     return out
 
 
-def limites(ini, ult, fim=None):
+def limites(ini, ult, fim=None, comeco=None):
     ws = pal()
     i0 = min(range(len(ws)), key=lambda k: abs(ws[k][0] - ini))
     i1 = min(range(len(ws)), key=lambda k: abs(ws[k][0] - ult))
@@ -139,6 +140,8 @@ def limites(ini, ult, fim=None):
         b = min(b, ws[i1 + 1][0] - 0.06)
     if fim:
         b = fim
+    if comeco:
+        a = comeco
     return a, b
 
 
@@ -205,7 +208,9 @@ def sem_pausas(a, b):
             j = k
             while j < n and not on[j]:
                 j += 1
-            if (j - k) * 0.02 > PAUSA_MIN and k > 0 and j < n:
+            pa, pb = a0 + k * 0.02, a0 + j * 0.02
+            protegida = any(pa < y and pb > x for x, y in PROTEGE)
+            if (j - k) * 0.02 > PAUSA_MIN and k > 0 and j < n and not protegida:
                 out.append((a0 + k0 * 0.02, a0 + k * 0.02 + RESPIRO))
                 k0 = j - 2
             k = j
@@ -227,6 +232,10 @@ def linha():
         for tr in trechos:
             a0, b0 = limites(*tr)
             for a, b in sem_pausas(a0, b0):
+                if tl and a < tl[-1]["b"]:
+                    a = tl[-1]["b"]
+                if b - a < 0.06:
+                    continue
                 n = nq(t, b - a)
                 tl.append(dict(item=nome, a=a, b=b, t0=t, n=n, t1=t + n / FPS))
                 t += n / FPS
