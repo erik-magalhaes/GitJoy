@@ -329,51 +329,60 @@ def nota(txt):
 
 
 @lru_cache(None)
-def gato(nome, h):
-    g = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", f"gato_{nome}.png")).convert("RGBA")
+def sprite3d(nome, h):
+    g = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "gato3d", nome + ".png")).convert("RGBA")
     return g.resize((round(g.width * h / g.height), h), Image.LANCZOS)
 
 
 @lru_cache(None)
 def mesinha():
-    """Mesinha de madeira; a borda da direita é o 'fim do minuto'."""
-    im = Image.new("RGBA", (560, 150), (0, 0, 0, 0))
+    """Mesinha de madeira em 3D (tampo em perspectiva + frente + pernas); a borda da direita = 1 minuto."""
+    S = 2
+    w, h = 560 * S, 170 * S
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    for x in (56, 480):                                   # pernas
-        d.rounded_rectangle((x, 50, x + 22, 148), radius=6, fill=(120, 74, 40), outline=(63, 36, 18), width=4)
-    d.rounded_rectangle((6, 20, 552, 56), radius=10, fill=(176, 116, 64), outline=(63, 36, 18), width=5)
-    d.line((16, 30, 534, 30), fill=(205, 150, 95), width=4)
-    return im
+    esc, med, cla = (92, 52, 26), (160, 100, 54), (205, 146, 88)
+    for x in (60, 470):                                   # pernas de trás (mais escuras) e da frente
+        d.rounded_rectangle((S * (x + 22), S * 40, S * (x + 44), S * 150), radius=8, fill=esc)
+        d.rounded_rectangle((S * x, S * 60, S * (x + 26), S * 168), radius=8, fill=med, outline=(63, 36, 18), width=S * 3)
+    topo = [(S * 30, S * 14), (S * 556, S * 14), (S * 536, S * 44), (S * 6, S * 44)]
+    d.polygon(topo, fill=cla, outline=(63, 36, 18), width=S * 3)
+    for k in range(1, 5):                                 # veios da madeira
+        y = S * (14 + 6 * k)
+        d.line((S * 30 - k * 5 * S, y, S * 545 - k * 5 * S, y), fill=(190, 128, 72), width=S)
+    d.rounded_rectangle((S * 6, S * 44, S * 536, S * 64), radius=6, fill=med, outline=(63, 36, 18), width=S * 3)
+    return im.resize((w // S, h // S), Image.LANCZOS)
 
 
-def cronometro(img, seg_rest, frac, pulso, cai=0.0):
-    """Gatinho laranja empurra o cinza pela mesa; na borda = 1 minuto. cai: 0..1 o cinza caindo."""
-    X0, Y0 = 24, 170                                     # canto da mesa na tela
+def cronometro(img, seg_rest, frac, fase):
+    """Gatinho laranja 3D empurra um vasinho pela mesa; na borda da direita = 1 minuto.
+    fase: 0..1 dentro de cada segundo (a patinha empurra)."""
+    X0, Y0 = 24, 150
     mesa = mesinha()
+    sombra = Image.new("RGBA", (mesa.width, 40), (0, 0, 0, 0))
+    ImageDraw.Draw(sombra).ellipse((10, 4, mesa.width - 10, 36), fill=(0, 0, 0, 70))
+    img.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(8)), (X0, Y0 + 150))
     img.alpha_composite(mesa, (X0, Y0))
-    topo = Y0 + 20
-    cz, lj = gato("cinza", 92), gato("laranja", 92)
-    curso = mesa.width - 20 - cz.width - lj.width         # quanto o cinza anda
-    xc = X0 + 12 + lj.width + curso * min(1.0, frac) - 4
-    tranco = 6 * pulso                                    # empurrãozinho a cada segundo
-    if cai >= 1:
-        pass
-    elif cai > 0:
-        ang = -95 * min(1, cai * 1.6)
-        g = cz.rotate(ang, expand=True, resample=Image.BICUBIC)
-        dx = 30 * cai
-        dy = 260 * max(0, cai - 0.25) ** 2
-        img.alpha_composite(g, (int(xc + dx), int(topo - g.height + 30 + dy)))
-    else:
-        img.alpha_composite(cz, (int(xc + tranco * 0.6), topo - cz.height + 4))
-    img.alpha_composite(lj, (int(xc - lj.width + 2 + tranco), topo - lj.height + 4))
+    chao = Y0 + 34                                        # onde os pés pisam no tampo
+    k = int(fase * 10) % 10
+    gt = sprite3d(f"gato_{k:02d}", 132)
+    g0 = sprite3d("gato_00", 132)
+    vs = sprite3d("vaso", 118)
+    curso = mesa.width - 36 - g0.width * 0.86 - vs.width
+    xv = X0 + 22 + g0.width * 0.86 + curso * min(1.0, frac)
+    empurrao = 7 * max(0.0, np.sin(np.pi * min(1, fase * 2)))
+    for spr, x in ((vs, xv + empurrao * 0.5), (gt, xv - g0.width * 0.86 - 4)):
+        sh = Image.new("RGBA", (spr.width, 24), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).ellipse((spr.width * 0.12, 4, spr.width * 0.88, 20), fill=(60, 30, 10, 90))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)), (int(x), chao - 12))
+        img.alpha_composite(spr, (int(x), chao - spr.height + 4))
     cor = VERMELHO if seg_rest <= 10 else NAVY
     tx = texto(f"0:{seg_rest:02d}" if seg_rest < 60 else "1:00", "lilita", 46, BRANCO)
     pil = Image.new("RGBA", (tx.width + 36, tx.height + 16), (0, 0, 0, 0))
     ImageDraw.Draw(pil).rounded_rectangle((0, 0, pil.width - 1, pil.height - 1), radius=pil.height // 2,
                                           fill=cor, outline=LILAS, width=4)
     pil.alpha_composite(tx, (18, 8))
-    cola(img, pil, X0 + mesa.width / 2, Y0 + 112, sc=1 + 0.08 * pulso)
+    cola(img, pil, X0 + mesa.width / 2, Y0 + 125)
 
 
 @lru_cache(None)
@@ -425,7 +434,7 @@ def overlay(t):
     if r0 - 0.4 <= t < item("fim")["t0"] + 2.2:
         tt = min(max(t - r0, 0), r1 - r0)
         resto = int(np.ceil(60 - tt)) if tt > 0 else 60
-        cronometro(img, resto, tt / 60, max(0, 1 - ((t - r0) % 1) * 4) if r0 <= t < r1 else 0)
+        cronometro(img, resto, tt / 60, ((t - r0) % 1) if r0 <= t < r1 else 0.0)
     if it["placa"]:
         u = out_back(seg(lt, 0.05, 0.4))
         cola(img, placa(it["placa"], 50 if len(it["placa"]) > 26 else 58), W / 2, 1310, rot=-1.5, sc=u)
