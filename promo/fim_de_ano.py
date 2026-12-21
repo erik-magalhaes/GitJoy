@@ -344,6 +344,43 @@ def story_contagem(nome):
     return img
 
 
+MAIS = [os.path.join(AC, "passaporte_mundo.png"), os.path.join(AC, "spyfall.png"),
+        os.path.join(REPO, "roleta-reels", "assets", "happy_salmon.png"), os.path.join(AC, "uga_buga.png"),
+        os.path.join(REPO, "feed-sua-vez", "assets", "seu_perde", "sushi_go.png")]
+
+
+def story_jogos():
+    """story com os JOGOS em destaque: pilha de 9 caixas brilhando no meio + link."""
+    img = fundo(1080, 1920, 17)
+    topo(img, 150)
+    pilha(img, 290, [(E.titulo("ALUGA NO NATAL,", 92, (255, 255, 255)), 0),
+                     (E.titulo("DEVOLVE NO ANO NOVO!", 92, DOURADO, larg_max=1000), -16)])
+    # brilho dourado atrás da pilha
+    gl = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl).ellipse((90, 560, 990, 1320), fill=(255, 210, 90, 120))
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(90)))
+    fileiras = [(JOGOS[:3], 560, 250), (JOGOS[3:] + MAIS[:2], 780, 265), (MAIS[2:], 1010, 280)]
+    rnd = random.Random(4)
+    for paths, y, h in fileiras:
+        cx = [E.jogo(p, h) for p in paths]
+        larg = sum(c.width for c in cx)
+        gap = min(10, (1000 - larg) // max(1, len(cx) - 1))
+        x = (1080 - (larg + gap * (len(cx) - 1))) // 2
+        for c in cx:
+            r = c.rotate(rnd.uniform(-6, 6), expand=True, resample=Image.BICUBIC)
+            img.alpha_composite(r, (int(x - (r.width - c.width) / 2), int(y + rnd.uniform(-12, 12))))
+            x += c.width + gap
+    centro(img, E.pilula("QUANTO ANTES ALUGAR, MAIS DIAS DE JOGO!", 36, DOURADO), 1355)
+    centro(img, E.titulo("garanta seus jogos aqui:", 54, (255, 255, 255)), 1450)
+    d = ImageDraw.Draw(img)
+    d.polygon([(500, 1495), (580, 1495), (580, 1535), (620, 1535), (540, 1595), (460, 1535), (500, 1535)],
+              fill=DOURADO, outline=E.MARROM, width=6)
+    # y≈1610–1740 livre para o adesivo de link
+    centro(img, E.texto("Alugue na opção de 7 dias até quarta, 23/12,\ne fique com os jogos até 2 de janeiro!", 34,
+                        (255, 255, 255), 800, larg_max=960), 1810)
+    return img
+
+
 def main():
     os.makedirs(os.path.join(OUT, "stories"), exist_ok=True)
     telas = [tela1(), tela_antes(), tela2(), tela3()]
@@ -351,6 +388,7 @@ def main():
         t.convert("RGB").save(os.path.join(OUT, f"{k:02d}.png"))
         story_de(t).convert("RGB").save(os.path.join(OUT, "stories", f"story_{k:02d}.png"))
     story_link().convert("RGB").save(os.path.join(OUT, "stories", "story_link.png"))
+    story_jogos().convert("RGB").save(os.path.join(OUT, "stories", "story_jogos.png"))
     for nome in CONTAGEM:
         story_contagem(nome).convert("RGB").save(os.path.join(OUT, "stories", f"contagem_{nome}.png"))
     # folha de conferência
