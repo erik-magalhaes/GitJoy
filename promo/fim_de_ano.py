@@ -331,10 +331,11 @@ def story_contagem(nome):
     pilha(img, 300, [(E.titulo(tit, 120 if len(tit) < 12 else 104, DOURADO), 0),
                      (E.titulo(sub, 52, (255, 255, 255), larg_max=980), 0),
                      (dias3(hoje), 40)])
-    pilha(img, 930, [(E.titulo("ALUGA NO NATAL,", 76, (255, 255, 255)), 0),
-                     (E.titulo("DEVOLVE NO ANO NOVO!", 76, DOURADO, larg_max=1000), -14),
-                     (E.texto("Alugue na opção de 7 dias e fique com os jogos até 2 de janeiro!", 38,
-                              (255, 255, 255), 800, larg_max=900), 18)])
+    jogos_dia = [MONTE[:5], MONTE[4:9], MONTE[7:12]][hoje]
+    monte(img, [(jogos_dia, 205)], 900, 0, semente=20 + hoje)
+    centro(img, E.titulo("ALUGA NO NATAL, DEVOLVE NO ANO NOVO!", 50, DOURADO, larg_max=1000), 1170)
+    centro(img, E.texto("Alugue na opção de 7 dias e fique com os jogos até 2 de janeiro!", 34,
+                        (255, 255, 255), 800, larg_max=900), 1260)
     centro(img, E.titulo("garanta seus jogos aqui:", 54, DOURADO), 1395)
     d = ImageDraw.Draw(img)
     d.polygon([(500, 1440), (580, 1440), (580, 1480), (620, 1480), (540, 1540), (460, 1480), (500, 1480)],
@@ -381,23 +382,134 @@ def story_jogos():
     return img
 
 
+BOOP = os.path.join(ROOT, "assets", "fim_de_ano", "boop_pt.png")   # caixa DELES (edição Grok), tirada do vídeo
+SKY = os.path.join(REPO, "gravados-reels", "assets", "sky", "sky_team.png")
+INDICA = [
+    ("NA CEIA COM", "A FAMÍLIA TODA", [
+        ("DIXIT: DISNEY", "3 a 6 · 30 min", "Cada um conta uma história com as cartas da Disney.", os.path.join(AC, "dixit_disney_edition.png")),
+        ("PASSAPORTE MUNDO", "1 a 6 · 45 min", "Todo mundo junto contra o jogo, viajando pelos países.", os.path.join(AC, "passaporte_mundo.png")),
+        ("HAPPY SALMON", "3 a 8 · 2 min", "Partidas de 2 minutos e muita risada.", os.path.join(REPO, "roleta-reels", "assets", "happy_salmon.png"))]),
+    ("NA VIRADA", "COM A GALERA", [
+        ("HITSTER", "2 a 10 · 30 min", "Adivinhe o ano da música e monte sua linha do tempo.", os.path.join(AC, "hitster.png")),
+        ("TELMA", "4 a 8 · 20 min", "Jogo de festa rápido pra rir com todo mundo.", os.path.join(AC, "telma.png")),
+        ("SPYFALL", "3 a 8 · 15 min", "Tem um espião na mesa: descubra quem é antes que ele descubra onde vocês estão.", os.path.join(AC, "spyfall.png"))]),
+    ("A DOIS, NOS", "DIAS DE FOLGA", [
+        ("SKY TEAM", "2 jogadores · 20 min", "Pousem o avião juntos, sem combinar os dados.", SKY),
+        ("7 WONDERS DUEL", "2 jogadores · 30 min", "Construam suas civilizações: três jeitos de vencer.", os.path.join(AC, "7_wonders_duel.png")),
+        ("BOOP.", "2 jogadores · 30 min", "Gatinhos fofos se empurrando na cama. Estratégia pura!", BOOP)]),
+    ("UM JOGÃO PRA", "APRENDER COM CALMA", [
+        ("WINGSPAN", "1 a 5 · 70 min", "Monte a sua reserva de pássaros. Lindo e tranquilo.", os.path.join(AC, "wingspan.png")),
+        ("FLAMECRAFT", "1 a 5 · 60 min", "Dragõezinhos ajudando as lojinhas da vila.", os.path.join(AC, "flamecraft.png")),
+        ("CLANK! CATACOMBS", "2 a 4 · 90 min", "Pegue o tesouro na masmorra e fuja antes do dragão.", os.path.join(AC, "clank_catacombs.png"))]),
+]
+MONTE = [JOGOS[0], JOGOS[1], JOGOS[2], JOGOS[3], os.path.join(AC, "passaporte_mundo.png"), os.path.join(AC, "spyfall.png"),
+         SKY, BOOP, os.path.join(AC, "wingspan.png"), os.path.join(AC, "flamecraft.png"),
+         os.path.join(REPO, "roleta-reels", "assets", "happy_salmon.png"), os.path.join(AC, "clank_catacombs.png")]
+
+
+def monte(img, fileiras, y0, gap_y, semente=4, brilho=True):
+    """fileiras = [(paths, altura)]: caixas lado a lado, giradas, a partir de y0."""
+    rnd = random.Random(semente)
+    if brilho:
+        tot = sum(h for _, h in fileiras) + gap_y * (len(fileiras) - 1)
+        gl = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(gl).ellipse((90, y0 - 40, 990, y0 + tot + 60), fill=(255, 210, 90, 120))
+        img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(90)))
+    y = y0
+    for paths, h in fileiras:
+        cx = [E.jogo(q, h, larg=int(h * 0.95)) for q in paths]
+        larg = sum(c.width for c in cx)
+        gap = min(14, (1010 - larg) // max(1, len(cx) - 1))
+        x = (img.width - (larg + gap * (len(cx) - 1))) // 2
+        for c in cx:
+            r = c.rotate(rnd.uniform(-6, 6), expand=True, resample=Image.BICUBIC)
+            img.alpha_composite(r, (int(x - (r.width - c.width) / 2), int(y + rnd.uniform(-10, 10))))
+            x += c.width + gap
+        y += h + gap_y
+    return y
+
+
+def capa():
+    img = fundo(1080, 1350, 5)
+    topo(img)
+    y = pilha(img, 165, [(E.titulo("ALUGA NO NATAL,", 92, (255, 255, 255)), 0),
+                         (E.titulo("DEVOLVE NO ANO NOVO!", 92, DOURADO, larg_max=1000), -18),
+                         (riscado(54), 14)])
+    monte(img, [(MONTE[:4], 230), (MONTE[4:8], 240)], y + 30, 6)
+    centro(img, E.pilula("+ 12 INDICAÇÕES PRA CEIA E PRO RÉVEILLON", 34, (255, 255, 255)), 1150)
+    centro(img, E.titulo("SÓ ATÉ QUARTA, 23/12!", 66, DOURADO), 1250)
+    sl = selo(190, ("SÓ", "3 DIAS!"))
+    img.alpha_composite(sl.rotate(-8, expand=True, resample=Image.BICUBIC), (img.width - sl.width - 10, 440))
+    return img
+
+
+def antes():
+    img = tela_antes()
+    monte(img, [([MONTE[6], MONTE[7], MONTE[9], MONTE[11]], 190)], 1110, 0, semente=8, brilho=False)
+    return img
+
+
+def cartao_jogo(nome, ficha, frase, path, k):
+    w, h = 940, 250
+    b = E.bloco(w, h, CREME, raio=30)
+    c = E.jogo(path, 205, larg=230)
+    b.alpha_composite(c, (24 + (230 - c.width) // 2, (h - c.height) // 2))
+    d = ImageDraw.Draw(b)
+    x0 = 290
+    d.text((x0, 30), nome, font=E.lilita(52 if len(nome) < 15 else 44), fill=E.MARROM)
+    fp = E.pilula(ficha, 26, (VERMELHO, VERDE, E.PETROLEO)[k], cor_txt=(255, 255, 255), pad=(18, 8), ow=4, sombra=5)
+    b.alpha_composite(fp, (x0, 96))
+    t = E.texto(frase, 30, E.MARROM, 700, larg_max=620, alinha="lm")
+    b.alpha_composite(t, (x0, 150))
+    return b.rotate((0.8, -0.8, 0.6)[k], expand=True, resample=Image.BICUBIC)
+
+
+def tela_indica(n):
+    l1, l2, jogos = INDICA[n]
+    img = fundo(1080, 1350, 40 + n)
+    topo(img)
+    pilha(img, 165, [(E.pilula("INDICAÇÃO DA SUA VEZ", 32, (255, 255, 255)), 0),
+                     (E.titulo(l1, 78, (255, 255, 255)), 14),
+                     (E.titulo(l2, 86, DOURADO, larg_max=1000), -14)])
+    y = 505
+    for k, (nome, ficha, frase, path) in enumerate(jogos):
+        centro(img, cartao_jogo(nome, ficha, frase, path, k), y + 130)
+        y += 275
+    return img
+
+
+def final():
+    img = fundo(1080, 1350, 12)
+    topo(img)
+    y = pilha(img, 180, [(E.titulo("ESCOLHEU O SEU?", 96, (255, 255, 255)), 0),
+                         (E.titulo("CORRE QUE É SÓ ATÉ", 66, (255, 255, 255)), 22),
+                         (E.titulo("QUARTA, 23/12!", 96, DOURADO), -8)])
+    monte(img, [(MONTE[:6], 190), (MONTE[6:], 190)], y + 30, 4, semente=9)
+    centro(img, E.pilula("ALUGUE NA OPÇÃO DE 7 DIAS E DEVOLVA SÓ EM 2/01", 30, (255, 255, 255)), 1080)
+    centro(img, E.pilula("RETIRE EM MAUÁ OU RECEBA EM CASA", 34, (255, 255, 255)), 1165)
+    centro(img, E.pilula("LINK NA BIO · @SUAVEZ_BG", 38, DOURADO), 1260)
+    return img
+
+
 def main():
     os.makedirs(os.path.join(OUT, "stories"), exist_ok=True)
-    telas = [tela1(), tela_antes(), tela2(), tela3()]
+    telas = [capa(), antes(), tela2()] + [tela_indica(n) for n in range(4)] + [final()]
+    for f in os.listdir(OUT):
+        if f.endswith(".png"):
+            os.remove(os.path.join(OUT, f))
     for k, t in enumerate(telas, 1):
         t.convert("RGB").save(os.path.join(OUT, f"{k:02d}.png"))
         story_de(t).convert("RGB").save(os.path.join(OUT, "stories", f"story_{k:02d}.png"))
-    story_link().convert("RGB").save(os.path.join(OUT, "stories", "story_link.png"))
     story_jogos().convert("RGB").save(os.path.join(OUT, "stories", "story_jogos.png"))
     for nome in CONTAGEM:
         story_contagem(nome).convert("RGB").save(os.path.join(OUT, "stories", f"contagem_{nome}.png"))
     # folha de conferência
-    extra = [story_link()] + [story_contagem(n) for n in CONTAGEM]
-    sh = Image.new("RGB", (4 * 370 + 10, 1130), (240, 236, 228))
+    extra = [story_jogos()] + [story_contagem(n) for n in CONTAGEM]
+    sh = Image.new("RGB", (5 * 370 + 10, 1600), (240, 236, 228))
     for k, t in enumerate(telas):
-        sh.paste(t.convert("RGB").resize((360, 450)), (10 + k * 370, 10))
+        sh.paste(t.convert("RGB").resize((360, 450)), (10 + (k % 4) * 370, 10 + (k // 4) * 465))
     for k, t in enumerate(extra):
-        sh.paste(t.convert("RGB").resize((360, 640)), (10 + k * 370, 480))
+        sh.paste(t.convert("RGB").resize((360, 640)), (10 + k * 370, 950))
     sh.save(os.path.join(OUT, "conferencia.jpg"), quality=88)
     print("ok", OUT)
 
