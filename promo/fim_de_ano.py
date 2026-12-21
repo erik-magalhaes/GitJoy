@@ -239,6 +239,19 @@ def tela2():
     return img
 
 
+def tela_antes():
+    img = fundo(1080, 1350, 9)
+    topo(img)
+    pilha(img, 190, [(E.titulo("QUANTO ANTES", 100, (255, 255, 255)), 0),
+                     (E.titulo("VOCÊ ALUGAR,", 100, (255, 255, 255)), -18),
+                     (E.titulo("MAIS DIAS DE JOGO!", 100, DOURADO, larg_max=1000), -18),
+                     (dias3(-1), 50),
+                     (E.titulo("todo mundo devolve só em 2 de janeiro!", 50, (255, 255, 255), larg_max=980), 50),
+                     (E.texto("Vale para o aluguel na opção de 7 dias,\nfeito até quarta, 23/12.", 38,
+                              (255, 255, 255), 700, larg_max=900), 22)])
+    return img
+
+
 def tela3():
     img = fundo(1080, 1350, 11)
     topo(img)
@@ -279,10 +292,13 @@ def story_link():
 
 
 CONTAGEM = {  # nome: (título, subtítulo, índice do dia de hoje)
-    "1_segunda": ("COMEÇOU!", "e vai só até quarta!", 0),
-    "2_terca": ("FALTAM 2 DIAS!", "acaba amanhã, quarta, 23/12", 1),
-    "3_quarta": ("ÚLTIMO DIA!", "aluga hoje e fica até 2 de janeiro", 2),
+    "1_segunda": ("COMEÇOU!", "alugando hoje: 12 dias de jogo!", 0),
+    "2_terca": ("FALTAM 2 DIAS!", "alugando hoje: 11 dias de jogo!", 1),
+    "3_quarta": ("ÚLTIMO DIA!", "alugando hoje: 10 dias de jogo!", 2),
 }
+
+
+DIAS_JOGO = ("12", "11", "10")  # alugou em 21, 22 ou 23/12 → devolve 02/01
 
 
 def dias3(hoje, w=900):
@@ -301,7 +317,7 @@ def dias3(hoje, w=900):
         d.rectangle((x + 7, y + 7, x + c - 7, y + int(h * 0.25)), fill=VERMELHO if aceso else (150, 60, 60))
         d.text((x + c / 2, y + h * 0.14), sem, font=E.lilita(52), fill=(255, 255, 255), anchor="mm")
         d.text((x + c / 2, y + h * 0.56), n, font=E.lilita(130), fill=E.MARROM, anchor="mm")
-        d.text((x + c / 2, y + h * 0.86), "DEZ", font=E.fig(40, 900), fill=E.MARROM, anchor="mm")
+        d.text((x + c / 2, y + h * 0.86), f"= {DIAS_JOGO[k]} DIAS", font=E.fig(38, 900), fill=E.MARROM, anchor="mm")
         if k < hoje:
             d.line((x + 25, y + 25, x + c - 25, y + h - 25), fill=VERMELHO, width=16)
             d.line((x + c - 25, y + 25, x + 25, y + h - 25), fill=VERMELHO, width=16)
@@ -330,7 +346,7 @@ def story_contagem(nome):
 
 def main():
     os.makedirs(os.path.join(OUT, "stories"), exist_ok=True)
-    telas = [tela1(), tela2(), tela3()]
+    telas = [tela1(), tela_antes(), tela2(), tela3()]
     for k, t in enumerate(telas, 1):
         t.convert("RGB").save(os.path.join(OUT, f"{k:02d}.png"))
         story_de(t).convert("RGB").save(os.path.join(OUT, "stories", f"story_{k:02d}.png"))
@@ -338,10 +354,12 @@ def main():
     for nome in CONTAGEM:
         story_contagem(nome).convert("RGB").save(os.path.join(OUT, "stories", f"contagem_{nome}.png"))
     # folha de conferência
-    sh = Image.new("RGB", (4 * 370 + 10, 700), (240, 236, 228))
+    extra = [story_link()] + [story_contagem(n) for n in CONTAGEM]
+    sh = Image.new("RGB", (4 * 370 + 10, 1130), (240, 236, 228))
     for k, t in enumerate(telas):
         sh.paste(t.convert("RGB").resize((360, 450)), (10 + k * 370, 10))
-    sh.paste(story_link().convert("RGB").resize((360, 640)), (10 + 3 * 370, 10))
+    for k, t in enumerate(extra):
+        sh.paste(t.convert("RGB").resize((360, 640)), (10 + k * 370, 480))
     sh.save(os.path.join(OUT, "conferencia.jpg"), quality=88)
     print("ok", OUT)
 
