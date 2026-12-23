@@ -42,7 +42,7 @@ ROSTO = A1.ROSTO
 
 # texto da reclamação, pedaços [(arquivo, ini, fim)], instante (bruto, no pedaço da resposta) do nome = PÁ, foto, zoom
 FALAS = [
-    dict(q="AI, MAS JOGO DE TABULEIRO É MUITO PARADO!", p=[("111655", 7.18, 9.08), ("111655", 17.40, 21.25), ("111655", 21.25, 21.62, 0.25, "burrito"), ("111655", 21.62, 22.15)],
+    dict(q="AI, MAS JOGO DE TABULEIRO É MUITO PARADO!", p=[("111655", 7.18, 9.08), ("111655", 17.40, 21.25), ("111655", 21.25, 21.57, 0.15, "burrito")],
          pa=17.45, foto="throw-throw-burrito", sai=20.90, aberto=20.70),      # 21,0–22,1: joga o burrito na câmera
     dict(q="AI, MAS EU SEMPRE PERCO!", p=[("111013", 115.98, 117.84), ("111013", 120.47, 124.52)],
          pa=120.50, foto="marvel-united"),
@@ -61,6 +61,9 @@ FINAL = 3.4
 JANELA = (30, 935, 1800)        # esquerda, direita e pé da área que pode aparecer (o resto é bagunça)
 
 
+TREME = 0.3                     # depois do burrito bater: quadro parado tremendo, aí corta
+
+
 def nq(t0, d):
     return round((t0 + d) * FPS) - round(t0 * FPS)
 
@@ -71,7 +74,7 @@ def linha():
     for k, f in enumerate(FALAS):
         for j, (src, a, b, *ex) in enumerate(f["p"]):
             vel = ex[0] if ex else 1.0              # < 1 = câmera lenta
-            n = nq(t, (b - a) / vel)
+            n = nq(t, (b - a) / vel + (TREME if len(ex) > 1 else 0))
             tl.append(dict(k=k, j=j, src=src, a=a, b=b, n=n, t0=t, t1=t + n / FPS, vel=vel, lento=ex[1] if ex else None))
             t += n / FPS
     return tl, t
@@ -227,7 +230,7 @@ def planos(p):
         return [(t0, t1, 1.20, 1.32, 760)]
     pl = []
     if k == 5 and tp > t0 + 0.4:                # a reclamação do "guardar" está no mesmo pedaço da resposta
-        pl.append((t0, tp, 2.7, 2.75, 860, "segue"))     # ele chega de lado: só o rosto, câmera seguindo
+        pl.append((t0, tp, 1.62, 1.70, 620))
     f = FALAS[k]
     if "aberto" in f and p["j"] == 1:            # o arremesso do burrito: plano aberto, câmera parada
         ta = p["t0"] + f["aberto"] - p["a"]
@@ -247,7 +250,8 @@ BURRITO = [(0.0, 270, 1090), (0.46, 280, 1075), (0.68, 325, 1050), (0.81, 305, 1
 
 def camera(p, t):
     if p["lento"] == "burrito":                 # câmera lenta: aproxima no burrito vindo na cara
-        u = min(1.0, max(0.0, (t - p["t0"]) / (p["t1"] - p["t0"])))
+        t_bate = p["t1"] - TREME
+        u = min(1.0, max(0.0, (t - p["t0"]) / (t_bate - p["t0"])))
         ant = TL[idx(p) - 1]
         z0, cx0, cy0, _ = camera(ant, ant["t1"] - 1e-3)
         bx = np.interp(u, [b[0] for b in BURRITO], [b[1] for b in BURRITO])
@@ -257,11 +261,17 @@ def camera(p, t):
         cx = cx0 + (bx - cx0) * min(1, e * 1.6)
         cy = cy0 + (by - cy0) * min(1, e * 1.6)
         cw, ch = W / z, H / z
+        g = 0.0
+        if t >= t_bate:                          # bateu: tremida forte
+            k = round((t - t_bate) * FPS)
+            cx += (34, -30, 26, -22, 18, -14, 10, -8, 6)[k % 9] / z
+            cy += (-24, 20, -18, 14, -12, 9, -7, 5, -3)[k % 9] / z
+            g = (2.5, -2.2, 1.8, -1.4, 1.0, -0.8, 0.5, -0.3, 0.2)[k % 9]
+            z *= 1.04
+            cw, ch = W / z, H / z
         cx = min(max(cx, cw / 2), W - cw / 2)
         cy = min(max(cy, ch / 2), H - ch / 2)
-        return z, cx, cy, 0.0
-    if p["k"] == 0 and p["j"] == 3:             # depois do burrito: volta aberto
-        return camera_plano(p, t, [(p["t0"], p["t1"], 1.20, 1.20, 700)])
+        return z, cx, cy, g
     return camera_plano(p, t, planos(p))
 
 

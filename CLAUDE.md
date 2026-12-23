@@ -1854,10 +1854,10 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   2ª rodada: a foto NÃO acompanha a mão: aparece onde a mão está no PÁ e fica PARADA; voltou o burrito jogado na
   câmera (111655 21,0–22,1 s, plano aberto; a foto some quando ele puxa o burrito). 42 s. 3ª rodada: "fala que é igual War!"
   (111320 80,70–83,45) com RAGE (tela vermelha pulsando + tremor + 💢😡, sem aspas); "o link tá na bio" = ele SUBINDO
-  pro quadro (111601 2,45–3,85) e corta, pílula embaixo (y 1730); no "não tenho onde guardar" (ele de lado) câmera
-  BEM fechada (2,7x) seguindo o rosto e ENDIREITADA pela linha dos olhos do YuNet (`inclinacao`, `afim` com giro);
-  burrito em CÂMERA LENTA (21,25–21,62 s a 0,25x, quadros misturados, som grave com asetrate) com zoom acompanhando o
+  pro quadro (111601 2,45–3,85) e corta, pílula embaixo (y 1730); no "não tenho onde guardar" testei câmera fechada
+  endireitada pela linha dos olhos (`inclinacao`, `afim` com giro) e ele NÃO gostou: voltou o plano de antes (1,62x);
+  burrito em CÂMERA LENTA (21,25–21,57 s a 0,15x, pedido dele "mais tensão"; para no impacto com 0,3 s de TREMIDA (`TREME`) e corta direto pra fala seguinte, quadros misturados, som grave com asetrate) com zoom acompanhando o
   burrito até 2,2x (`BURRITO` = posição no bruto); peça com 4º/5º campo (vel, "burrito"). ~46 s. Capa
-  `capa_aimas2.py` (close indignado 111320 82,77 s, bordas vermelhas, "AI, MAS…" amarelo + "PARTE 2", 5 caixas) e
+  `capa_aimas2.py` (foto escolhida por ele: 111655 18,73 s sorrindo, `enquadra()` pelo rosto YuNet; antes era o close indignado 111320 82,77 s; bordas vermelhas, "AI, MAS…" amarelo + "PARTE 2", 5 caixas) e
   legenda em `legenda_aimas2.md`.
 

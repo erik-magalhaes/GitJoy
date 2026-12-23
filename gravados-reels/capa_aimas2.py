@@ -75,8 +75,34 @@ def capa():
     return img
 
 
+def enquadra(bruto, t, largura=380, yrosto=880):
+    """acha o rosto (YuNet) e escolhe zoom/centro: rosto com `largura` px, centro em y = yrosto."""
+    import cv2
+    import numpy as np
+    global BRUTO, T, Z, CX, TOPO
+    BRUTO, T = bruto, t
+    im = np.asarray(quadro())[:, :, ::-1].copy()
+    det = cv2.FaceDetectorYN.create(os.path.join(ROOT, "assets", "modelos", "yunet.onnx"), "", (im.shape[1], im.shape[0]), 0.6)
+    _, fc = det.detect(im)
+    x, y, w, h = max(fc, key=lambda q: q[2])[:4]
+    Z = max(1.0, largura / w)
+    CX = x + w / 2
+    TOPO = y + h / 2 - yrosto / Z
+
+
+# fotos escolhidas da folha de opções (sorrindo e olhando pra câmera)
+OPCOES = {"4": ("111655", 18.73), "12": ("111320", 52.17), "14": ("111013", 124.4)}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if len(sys.argv) > 1:
+        for k in sys.argv[1:]:
+            enquadra(*OPCOES[k])
+            capa().convert("RGB").save(os.path.join(OUT, f"capa_aimas2_{k}.png"))
+        print("ok")
+        return
+    enquadra(*OPCOES["4"])                    # escolhida por ele (opção 1 da folha)
     capa().convert("RGB").save(os.path.join(OUT, "capa_aimas2.png"))
     print("ok")
 
