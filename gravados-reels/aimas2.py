@@ -50,7 +50,7 @@ FALAS = [
     dict(q="MAS TODO JOGO DE TABULEIRO É IGUAL WAR E BANCO IMOBILIÁRIO!", p=[("111320", 41.68, 44.68),
                                                                          ("111320", 50.53, 54.33)],
          pa=50.55, foto="unicorn-fever"),
-    dict(q="AI, MAS NINGUÉM TEM PACIÊNCIA PRA APRENDER REGRA!", p=[("111458", 9.57, 12.10), ("111458", 15.07, 17.72)],
+    dict(q="AI, MAS AS PESSOAS NÃO TÊM PACIÊNCIA PRA APRENDER REGRA!", p=[("111458", 9.57, 12.10), ("111458", 15.07, 17.72)],
          pa=15.08, foto="trio"),
     dict(q="AI, MAS EU NÃO TENHO ONDE GUARDAR TANTO JOGO!", p=[("111530", 19.45, 24.50), ("111601", 3.12, 4.15)],
          pa=22.30, foto=None, bio=3.15),
