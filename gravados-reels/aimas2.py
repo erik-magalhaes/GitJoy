@@ -41,8 +41,8 @@ ROSTO = A1.ROSTO
 
 # texto da reclamação, pedaços [(arquivo, ini, fim)], instante (bruto, no pedaço da resposta) do nome = PÁ, foto, zoom
 FALAS = [
-    dict(q="AI, MAS JOGO DE TABULEIRO É MUITO PARADO!", p=[("111655", 7.18, 9.08), ("111655", 17.40, 21.32)],
-         pa=17.45, foto="throw-throw-burrito"),
+    dict(q="AI, MAS JOGO DE TABULEIRO É MUITO PARADO!", p=[("111655", 7.18, 9.08), ("111655", 17.40, 22.15)],
+         pa=17.45, foto="throw-throw-burrito", sai=20.90, aberto=20.70),      # 21,0–22,1: joga o burrito na câmera
     dict(q="AI, MAS EU SEMPRE PERCO!", p=[("111013", 115.98, 117.84), ("111013", 120.47, 124.52)],
          pa=120.50, foto="marvel-united"),
     dict(q="AI, MAS AQUI EM CASA É SÓ EU E O MOZÃO!", p=[("111013", 42.88, 45.18), ("111013", 53.83, 59.58)],
@@ -168,8 +168,8 @@ def rosto(p, t):
     return face[i]
 
 
-def caixa(p, t):
-    """centro e tamanho do pôster que cobre a caixa do Emblems (no quadro bruto 1080x1920)."""
+def caixa_movel(p, t):
+    """centro e tamanho da caixa do Emblems (no quadro bruto 1080x1920) no instante t."""
     face, rosa = rastros()[idx(p)]
     i = min(p["n"] - 1, max(0, round((t - p["t0"]) * FPS)))
     fx, fy, fw = face[i]
@@ -177,6 +177,13 @@ def caixa(p, t):
         return fx + 0.9 * fw, fy + 2.4 * fw, 2.5 * fw
     rx, rtop, rbot = rosa[i]
     return rx, rtop + 1.05 * fw, 2.5 * fw
+
+
+def caixa(p, t):
+    """o pôster aparece onde a mão está no PÁ e FICA PARADO ali (pedido dele: nada de o jogo ficar se mexendo)."""
+    tp = tempo_pa(p["k"])
+    pp = ped(tp + 1e-4)
+    return caixa_movel(pp, tp + 0.05)
 
 
 # ---------------------------------------------------------------- câmera
@@ -192,6 +199,11 @@ def planos(p):
     pl = []
     if k == 5 and tp > t0 + 0.4:                # a reclamação do "guardar" está no mesmo pedaço da resposta
         pl.append((t0, tp, 1.62, 1.70, 620))
+    f = FALAS[k]
+    if "aberto" in f and p["j"] == 1:            # o arremesso do burrito: plano aberto, câmera parada
+        ta = p["t0"] + f["aberto"] - p["a"]
+        meio = tp + 0.55 * (ta - tp)
+        return [(tp, meio, 1.28, 1.33, 600), (meio, ta, 1.42, 1.47, 600), (ta, t1, 1.20, 1.20, 700)]
     meio = tp + 0.55 * (t1 - tp)
     if t1 - tp > 2.6:
         pl += [(tp, meio, 1.28, 1.33, 600), (meio, t1, 1.42, 1.47, 600)]
@@ -242,8 +254,15 @@ def na_caixa(fr, p, t):
     im = Image.fromarray(fr).convert("RGBA")
     x, y, s = caixa(p, t)
     u = t - tp
+    sc = pop(u)
+    if "sai" in f:
+        ts = p["t0"] + f["sai"] - p["a"]
+        if t >= ts + 0.15:
+            return fr
+        if t >= ts:
+            sc = 1 - ease((t - ts) / 0.15)
     if f["foto"]:
-        cola(im, A1.poster(f["foto"], int(s)), x, y, rot=(-4, 3)[k % 2], sc=pop(u))
+        cola(im, A1.poster(f["foto"], int(s)), x, y, rot=(-4, 3)[k % 2], sc=sc)
     else:
         cola(im, logo_card(int(s * 1.05)), x, y, sc=pop(u))
     return np.asarray(im.convert("RGB"))

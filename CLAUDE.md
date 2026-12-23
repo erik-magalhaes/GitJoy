@@ -1850,5 +1850,7 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   Imobiliário → Unicorn Fever, paciência pra regra → Trio, onde guardar → aluga com a gente + "O link tá na bio!" (111601).
   Ele segura a caixa do Emblems com o microfone rosa espetado: a foto do site cobre a caixa (rosa rastreado por cor
   HSV 158–178, sat > 140; o limiar largo pegava a pele). Pedido: DINÂMICO e ESCONDER A BAGUNÇA (janela da câmera até
-  x 935 e y 1800: sacolas, casaco e cadeira à direita). Frase entre aspas no ALTO (y 330), nunca batendo na foto. 41 s.
+  x 935 e y 1800: sacolas, casaco e cadeira à direita). Frase entre aspas no ALTO (y 330), nunca batendo na foto.
+  2ª rodada: a foto NÃO acompanha a mão: aparece onde a mão está no PÁ e fica PARADA; voltou o burrito jogado na
+  câmera (111655 21,0–22,1 s, plano aberto; a foto some quando ele puxa o burrito). 42 s.
 
