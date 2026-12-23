@@ -1854,7 +1854,7 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   2ª rodada: a foto NÃO acompanha a mão: aparece onde a mão está no PÁ e fica PARADA; voltou o burrito jogado na
   câmera (111655 21,0–22,1 s, plano aberto; a foto some quando ele puxa o burrito). 42 s. 3ª rodada: "fala que é igual War!"
   (111320 80,70–83,45) com RAGE (tela vermelha pulsando + tremor + 💢😡, sem aspas); "o link tá na bio" = ele SUBINDO
-  pro quadro (111601 2,45–3,85) e corta, pílula embaixo (y 1730); no "não tenho onde guardar" testei câmera fechada
+  pro quadro (111601 2,80–3,85; a respiração antes da 1ª palavra fica muda, `MUDO`) e corta, pílula embaixo (y 1730); no "não tenho onde guardar" testei câmera fechada
   endireitada pela linha dos olhos (`inclinacao`, `afim` com giro) e ele NÃO gostou: voltou o plano de antes (1,62x);
   burrito em CÂMERA LENTA (21,25–21,57 s a 0,15x, pedido dele "mais tensão"; para no impacto com 0,3 s de TREMIDA (`TREME`) e corta direto pra fala seguinte, quadros misturados, som grave com asetrate) com zoom acompanhando o
   burrito até 2,2x (`BURRITO` = posição no bruto); peça com 4º/5º campo (vel, "burrito"). ~46 s. Capa

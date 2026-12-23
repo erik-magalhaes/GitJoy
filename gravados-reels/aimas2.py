@@ -54,7 +54,7 @@ FALAS = [
          pa=50.55, foto="unicorn-fever", raiva=2),      # 3º pedaço: "fala que é igual War!" com efeito de raiva
     dict(q="AI, MAS AS PESSOAS NÃO TÊM PACIÊNCIA PRA APRENDER REGRA!", p=[("111458", 9.57, 12.10), ("111458", 15.07, 17.72)],
          pa=15.08, foto="trio"),
-    dict(q="AI, MAS EU NÃO TENHO ONDE GUARDAR TANTO JOGO!", p=[("111530", 19.45, 24.50), ("111601", 2.45, 3.85)],
+    dict(q="AI, MAS EU NÃO TENHO ONDE GUARDAR TANTO JOGO!", p=[("111530", 19.45, 24.50), ("111601", 2.80, 3.85)],
          pa=22.30, foto=None, bio=3.15),
 ]
 FINAL = 3.4
@@ -453,6 +453,9 @@ def quadros():
         yield fundo
 
 
+MUDO = {"111601": 3.12}          # "o link tá na bio": a voz começa em 3,15 s do bruto
+
+
 def audio(path):
     import wave
     sr = 44100
@@ -467,6 +470,10 @@ def audio(path):
         f = int(0.012 * sr)
         x[:f] *= np.linspace(0, 1, f)
         x[-f:] *= np.linspace(1, 0, f)
+        if p["src"] in MUDO:                     # respiração antes da 1ª palavra: silencia
+            k = max(0, round((MUDO[p["src"]] - p["a"]) * sr))
+            x[:k] = 0
+            x[k:k + f] *= np.linspace(0, 1, len(x[k:k + f]))
         i0 = round(p["t0"] * sr)
         total[i0:i0 + len(x)] += x
     pa = A1.som_pa(sr)
