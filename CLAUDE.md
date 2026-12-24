@@ -1868,3 +1868,11 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   MESA, / CADA PARTIDA DIFÍCIL, / CADA VITÓRIA... / ...E CADA REVANCHE! / OBRIGADO POR JOGAR COM A GENTE!" → volta pra
   árvore: "FELIZ NATAL! / QUE 2027 VENHA COM A MESA CHEIA! / COM CARINHO, ERIK E JÉSSICA · SUA VEZ". Fundo verde com
   bokeh e neve. 25,9 s, SEM som. Chat: `out/chat/feliz_natal.mp4` (8000k, 25 MB).
+  **REJEITADO ("não gostei, escolhe outros vídeos, deixa mais bonito"). v2 = `natal-reels/sala.py`:** sala de Natal
+  ILUSTRADA do Gemini (imagem + Veo 720x1280 24 fps 10 s em `natal-reels/assets/gemini_sala.*`) com varal de 5 polaroides
+  EM BRANCO; o branco é achado quadro a quadro (min > 215, sat < 30, `minAreaRect`) e recebe uma cena deles (Beca’s 20/11,
+  Art Society, Sky Team, boop., Take Time). A câmera entra na polaroide do meio → montagem em tela cheia com
+  fusões e texto serifado creme (DM Serif) no pé "Obrigado por cada partida, / cada mesa cheia, / cada jogo novo, / e cada
+  revanche! / Obrigado por jogar com a gente!" → volta pra sala e "Feliz Natal" (Great Vibes dourado), "Que 2027 venha com a
+  mesa cheia!", "com carinho, Erik e Jéssica" + logo num cartão creme. Sem a Jéssica/Lila nem selfie. 24,8 s, SEM som.
+  Lição: o Gemini faz o cenário bonito e eu encaixo as cenas reais nos espaços em branco (pedir espaços BRANCOS LISOS).
