@@ -1861,3 +1861,10 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   `capa_aimas2.py` (foto escolhida por ele: 111655 18,73 s sorrindo, `enquadra()` pelo rosto YuNet; antes era o close indignado 111320 82,77 s; bordas vermelhas, "AI, MAS…" amarelo + "PARTE 2", 5 caixas) e
   legenda em `legenda_aimas2.md`.
 
+- **FELIZ NATAL (`natal-reels/natal.py`, 24/dez, "seja criativo"):** árvore de Natal MONTADA com 15 caixas do acervo
+  caindo uma a uma (5-4-3-2-1), pisca-pisca acendendo, logo = estrela com raios; 5 BOLINHAS com cenas reais deles; a
+  bolinha do topo abre em ÍRIS numa montagem de 11 cenas (Beca’s 20/11, Art Society, boop., Sky Team, Unlock, Take Time,
+  Passaporte, vitrine do Beca’s, Blablabel, Jéssica com a Lila) com "OBRIGADO POR CADA MESA CHEIA, / CADA JOGO NOVO NA
+  MESA, / CADA PARTIDA DIFÍCIL, / CADA VITÓRIA... / ...E CADA REVANCHE! / OBRIGADO POR JOGAR COM A GENTE!" → volta pra
+  árvore: "FELIZ NATAL! / QUE 2027 VENHA COM A MESA CHEIA! / COM CARINHO, ERIK E JÉSSICA · SUA VEZ". Fundo verde com
+  bokeh e neve. 25,9 s, SEM som. Chat: `out/chat/feliz_natal.mp4` (8000k, 25 MB).
