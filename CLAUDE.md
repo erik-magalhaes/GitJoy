@@ -1879,9 +1879,9 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
 - **"FRASES QUE SERVEM NA VIRADA E NO JOGO" (`feed-sua-vez/frases_ano_novo.py`, 26/dez):** o `frases_natal.py` adaptado
   pro Ano Novo (importa e troca fundo/frases): azul-noite com fogos e confete dourado, cartão "NA VIRADA" 🥂 em magenta;
   frases de Réveillon (sete ondas, 12 uvas, lentilha, contagem regressiva) + nova "ANO QUE VEM EU GANHO!". 11 telas + stories.
-- **Carrossel "MINHAS METAS PRA 2027" (`feed-sua-vez/metas_2027.py`, 26/dez, pedido dele):** metas escritas À MÃO na
+- **Carrossel "IDEIAS DE METAS PRA 2027" (era "Minhas metas"; ele: "é pras PESSOAS se inspirarem, não metas nossas") (`feed-sua-vez/metas_2027.py`, 26/dez, pedido dele):** metas escritas À MÃO na
   folha de caderno realista do Tikal (`tikal-reels/papel.py`: papel, pauta, espiral, tinta Caveat em multiplicar), uma por
-  tela com caixinha a caneta + post-it amarelo "como cumprir" (menos tela, tempo de qualidade com quem eu amo, rir mais,
+  tela com caixinha a caneta + post-it amarelo "como cumprir" (menos tela, tempo de qualidade com quem você ama, rir mais,
   ver os amigos, aprender coisas novas, gastar menos; a CAPA lista as 6 + "Psiu... eu sei como você pode cumprir
   TODAS!" com seta); final com tudo marcado em vermelho + "...alugando jogos de tabuleiro
   na Sua Vez!" circulado, 5 caixas, retire/receba, link na bio, "qual é a sua meta nº 1?". 8 telas 1080x1350 + stories.

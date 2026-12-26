@@ -29,13 +29,13 @@ AZUL, VERM, GRAF = P.TINTA_AZUL, P.TINTA_VERM, (58, 58, 64)
 
 METAS = [  # (meta, post-it)
     ("Diminuir o tempo\nde tela", "Noite de jogo =\ncelular na caixa.\n2 horas sem rolar\no feed!"),
-    ("Tempo de qualidade\ncom quem eu amo", "Todo mundo na\nmesma mesa,\nolhando um pro\noutro (de verdade)."),
+    ("Tempo de qualidade\ncom quem você ama", "Todo mundo na\nmesma mesa,\nolhando um pro\noutro (de verdade)."),
     ("Rir mais\n(e reclamar menos)", "Tem jogo que é\nrisada garantida\ndo começo\nao fim."),
     ("Ver mais\nos amigos", "\"Bora jogar lá\nem casa?\" é o\nconvite mais fácil\ndo ano."),
     ("Aprender\ncoisas novas", "Cada jogo novo é\num desafio\ndiferente pra\ncabeça."),
     ("Gastar menos", "Alugar sai bem\nmais barato que\ncomprar todo jogo\nque dá vontade."),
 ]
-CURTAS = ["menos tela", "tempo com quem amo", "rir mais", "ver os amigos", "aprender coisas novas", "gastar menos"]
+CURTAS = ["menos tela", "tempo com quem ama", "rir mais", "ver os amigos", "aprender coisas novas", "gastar menos"]
 CAIXAS = ["dixit.png", "the_mind.png", "throw_throw_burrito.png", "harmonies.png", "camel_up_second_edition.png"]
 
 
@@ -163,19 +163,18 @@ def cabecalho(img, y0, k):
 def capa(H=1350, y0=0):
     img = folha(1, H, y0)
     logo(img, y0)
-    escreve(img, "Minhas metas", 150, 200, linha(2, y0), AZUL, sem=3)
+    escreve(img, "Ideias de metas", 128, 195, linha(2, y0), AZUL, sem=3)
     escreve(img, "pra 2027", 150, 300, linha(4, y0), AZUL, sem=4)
     sublinha(img, 300, 820, linha(4, y0) + 22, VERM, sem=2, dupla=True)
-    estrela(img, 900, linha(3, y0) - 10, 46, VERM, 5)
+    estrela(img, 920, linha(4, y0) - 40, 46, VERM, 5)
     estrela(img, 205, linha(5, y0) + 40, 30, VERM, 6)
     for i, c in enumerate(CURTAS):
         y = linha(7 + i, y0)
         caixinha(img, 215, y - 52, 52, sem=20 + i)
         escreve(img, c, 80, 295, y - 2, AZUL, sem=40 + i, alpha=0.9)
-    escreve(img, "(dessa vez eu cumpro!)", 70, 420, linha(13, y0) + 4, GRAF, sem=61, centro=False)
-    escreve(img, "Psiu... eu sei como você", 80, 200, linha(15, y0) - 10, VERM, sem=62)
-    escreve(img, "pode cumprir TODAS!", 80, 200, linha(16, y0) + 6, VERM, sem=63)
-    seta(img, 840, linha(16, y0) - 30, 1010, linha(16, y0) - 10, VERM, sem=64)
+    escreve(img, "Psiu... eu sei como você", 80, 200, linha(14, y0) + 10, VERM, sem=62)
+    escreve(img, "pode cumprir TODAS!", 80, 200, linha(15, y0) + 26, VERM, sem=63)
+    seta(img, 840, linha(15, y0) - 10, 1010, linha(15, y0) + 10, VERM, sem=64)
     return img
 
 
