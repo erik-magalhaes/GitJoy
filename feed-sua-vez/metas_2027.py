@@ -168,12 +168,14 @@ def capa(H=1350, y0=0):
     sublinha(img, 300, 820, linha(4, y0) + 22, VERM, sem=2, dupla=True)
     estrela(img, 900, linha(3, y0) - 10, 46, VERM, 5)
     estrela(img, 205, linha(5, y0) + 40, 30, VERM, 6)
-    for i, c in enumerate(CURTAS[:4]):
+    for i, c in enumerate(CURTAS):
         y = linha(7 + i, y0)
         caixinha(img, 215, y - 52, 52, sem=20 + i)
         escreve(img, c, 80, 295, y - 2, AZUL, sem=40 + i, alpha=0.9)
-    escreve(img, "...", 80, 295, linha(11, y0) - 2, AZUL, sem=60)
-    escreve(img, "(dessa vez eu cumpro!)", 76, 380, linha(12, y0) + 6, VERM, sem=61, centro=False)
+    escreve(img, "(dessa vez eu cumpro!)", 70, 420, linha(13, y0) + 4, GRAF, sem=61, centro=False)
+    escreve(img, "Psiu... eu sei como você", 80, 200, linha(15, y0) - 10, VERM, sem=62)
+    escreve(img, "pode cumprir TODAS!", 80, 200, linha(16, y0) + 6, VERM, sem=63)
+    seta(img, 840, linha(16, y0) - 30, 1010, linha(16, y0) - 10, VERM, sem=64)
     return img
 
 

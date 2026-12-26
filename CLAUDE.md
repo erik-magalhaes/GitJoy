@@ -1882,6 +1882,7 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
 - **Carrossel "MINHAS METAS PRA 2027" (`feed-sua-vez/metas_2027.py`, 26/dez, pedido dele):** metas escritas À MÃO na
   folha de caderno realista do Tikal (`tikal-reels/papel.py`: papel, pauta, espiral, tinta Caveat em multiplicar), uma por
   tela com caixinha a caneta + post-it amarelo "como cumprir" (menos tela, tempo de qualidade com quem eu amo, rir mais,
-  ver os amigos, aprender coisas novas, gastar menos); final com tudo marcado em vermelho + "...alugando jogos de tabuleiro
+  ver os amigos, aprender coisas novas, gastar menos; a CAPA lista as 6 + "Psiu... eu sei como você pode cumprir
+  TODAS!" com seta); final com tudo marcado em vermelho + "...alugando jogos de tabuleiro
   na Sua Vez!" circulado, 5 caixas, retire/receba, link na bio, "qual é a sua meta nº 1?". 8 telas 1080x1350 + stories.
   As frases de Ano Novo (`frases_ano_novo.py`) ele achou "uma merda": mandei 10 frases mais engraçadas, esperando escolha.
