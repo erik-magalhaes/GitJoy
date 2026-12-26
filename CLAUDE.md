@@ -1876,3 +1876,6 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   revanche! / Obrigado por jogar com a gente!" → volta pra sala e "Feliz Natal" (Great Vibes dourado), "Que 2027 venha com a
   mesa cheia!", "com carinho, Erik e Jéssica" + logo num cartão creme. Sem a Jéssica/Lila nem selfie. 24,8 s, SEM som.
   "cada jogo novo" virou "cada locação" (pedido dele: parecia que as pessoas davam jogo pra eles). Lição: o Gemini faz o cenário bonito e eu encaixo as cenas reais nos espaços em branco (pedir espaços BRANCOS LISOS).
+- **"FRASES QUE SERVEM NA VIRADA E NO JOGO" (`feed-sua-vez/frases_ano_novo.py`, 26/dez):** o `frases_natal.py` adaptado
+  pro Ano Novo (importa e troca fundo/frases): azul-noite com fogos e confete dourado, cartão "NA VIRADA" 🥂 em magenta;
+  frases de Réveillon (sete ondas, 12 uvas, lentilha, contagem regressiva) + nova "ANO QUE VEM EU GANHO!". 11 telas + stories.
