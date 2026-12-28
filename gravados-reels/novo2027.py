@@ -55,7 +55,7 @@ VIDEOS = [
          zoom=[(8.74, 1.35)], fora=[(4.92, 5.62)], inteiro=[(8.6, 11.55)]),
     dict(src="063428", a=2.15, b=13.45, aponta=6.4, foto="throw-throw-burrito", nome="THROW THROW BURRITO", sai=10.9,
          drama=[(11.3, 0.3)], fora=[(5.16, 5.98)]),
-    dict(src="063610", a=0.0, b=8.55, aponta=1.95, foto="high-society", nome="HIGH SOCIETY", sai=6.6),
+    dict(src="063610", a=0.0, b=8.55, aponta=1.95, foto="mao-de-vaca", nome="MÃO DE VACA", sai=6.6),
     dict(src="063832", a=0.0, b=14.75, aponta=2.4, foto="passaporte-mundo", nome="PASSAPORTE MUNDO", sai=7.6,
          drama=[(12.0, 0.3), (13.1, 0.2), (13.6, 0.2)], zoom=[(9.80, 1.35)], inteiro=[(8.5, 14.75)],
          fusos=9.88),

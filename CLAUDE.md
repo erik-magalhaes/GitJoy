@@ -1889,7 +1889,7 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
 - **"PESSOA NOVA EM 2027" (`gravados-reels/novo2027.py`, 28/dez, gravado pela JÉSSICA; roteiro em `roteiro_pessoa_nova.md`):**
   brutos VID_20261228_06xxxx → `brutos/dez28/<hhmmss>.mp4` (fora do git; 064133 = cópia do 064107, 120 fps em alguns).
   Ela mudou as falas: mais zen → Harmonies, parar de mentir → Coup, organizada → Next Station London, fitness → Throw
-  Throw Burrito, economizar → High Society (ela NÃO fala o nome: "pra economizar, mão de vaca..."), viajar → Passaporte
+  Throw Burrito, economizar → **Mão de Vaca** (PaperGames, 2–6, 15 min, 8+; ERA o jogo, não uma expressão: eu tinha posto o High Society. Foto do site tirada do print dele, `assets/novo2027/mao-de-vaca.jpg`), viajar → Passaporte
   Mundo + "a Rússia tem 11 fusos horários? Pra quê? Não faz bem." Fotos do SITE Rejoy (og:image) em `assets/novo2027/`.
   Pedido do Erik: a foto do jogo CAI DO ALTO quando ela aponta pra cima (a imagem desce 380 px e o topo vira a parede
   espelhada e desfocada), edição "cinematográfica e engraçada": punch-in alternado por frase, empurrão lento, crash zoom
@@ -1900,5 +1900,5 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   Sem música nem efeito. Tela final com as 6 caixas e "QUAL VAI SER A SUA NOVA PERSONALIDADE? COMENTA AQUI!".
   **2ª rodada:** os zooms ficaram "péssimos" (tremidinha do rosto seguido + quique) → SEM punch-in/empurrão; crash zoom
   só no quarto, no Duque e no fuso, com o rosto FIXO e sem quique. Frases do quarto e do fuso INTEIRAS (`inteiro`: pausa
-  natural fica); ela diz "Pra quê? Não sei." (o Whisper ouviu "não faz bem"). 71 s. **3ª:** High Society cai no "mão de vaca"
+  natural fica); ela diz "Pra quê? Não sei." (o Whisper ouviu "não faz bem"). 71 s. **3ª:** a caixa cai no "mão de vaca"
   (1,95 s, quando ela aponta); fuso = UM zoom só no "11 fusos" que fica até o fim do assunto; fim "garanta... Beijo!" inteiro. 71,6 s.
