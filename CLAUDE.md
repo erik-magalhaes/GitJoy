@@ -1886,3 +1886,13 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   TODAS!" com seta); final com tudo marcado em vermelho + "...alugando jogos de tabuleiro
   na Sua Vez!" circulado, 5 caixas, retire/receba, link na bio, "qual é a sua meta nº 1?". 8 telas 1080x1350 + stories.
   As frases de Ano Novo (`frases_ano_novo.py`) ele achou "uma merda": mandei 10 frases mais engraçadas, esperando escolha.
+- **"PESSOA NOVA EM 2027" (`gravados-reels/novo2027.py`, 28/dez, gravado pela JÉSSICA; roteiro em `roteiro_pessoa_nova.md`):**
+  brutos VID_20261228_06xxxx → `brutos/dez28/<hhmmss>.mp4` (fora do git; 064133 = cópia do 064107, 120 fps em alguns).
+  Ela mudou as falas: mais zen → Harmonies, parar de mentir → Coup, organizada → Next Station London, fitness → Throw
+  Throw Burrito, economizar → High Society (ela NÃO fala o nome: "pra economizar, mão de vaca..."), viajar → Passaporte
+  Mundo + "a Rússia tem 11 fusos horários? Pra quê? Não faz bem." Fotos do SITE Rejoy (og:image) em `assets/novo2027/`.
+  Pedido do Erik: a foto do jogo CAI DO ALTO quando ela aponta pra cima (a imagem desce 380 px e o topo vira a parede
+  espelhada e desfocada), edição "cinematográfica e engraçada": punch-in alternado por frase, empurrão lento, crash zoom
+  no rosto com faixas de cinema + menos cor nas pausas dramáticas (`zoom`, `drama`), chicote entre os vídeos, 1,1x
+  (`VEL`), pausas cortadas pela ENERGIA com o começo das palavras do Whisper protegido (fala baixinha: "Eu", "É...").
+  Sem música nem efeito. Tela final com as 6 caixas e "QUAL VAI SER A SUA NOVA PERSONALIDADE? COMENTA AQUI!".
