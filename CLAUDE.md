@@ -1900,4 +1900,5 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   Sem música nem efeito. Tela final com as 6 caixas e "QUAL VAI SER A SUA NOVA PERSONALIDADE? COMENTA AQUI!".
   **2ª rodada:** os zooms ficaram "péssimos" (tremidinha do rosto seguido + quique) → SEM punch-in/empurrão; crash zoom
   só no quarto, no Duque e no fuso, com o rosto FIXO e sem quique. Frases do quarto e do fuso INTEIRAS (`inteiro`: pausa
-  natural fica); ela diz "Pra quê? Não sei." (o Whisper ouviu "não faz bem"). 71 s.
+  natural fica); ela diz "Pra quê? Não sei." (o Whisper ouviu "não faz bem"). 71 s. **3ª:** High Society cai no "mão de vaca"
+  (1,95 s, quando ela aponta); fuso = UM zoom só no "11 fusos" que fica até o fim do assunto; fim "garanta... Beijo!" inteiro. 71,6 s.
