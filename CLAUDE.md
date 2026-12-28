@@ -1898,3 +1898,6 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   e respiração do começo cortada (`sem_respiro`). Ele pediu NO MÁXIMO ~1:10 e o FINAL INTEIRO → saíram (`fora`) "Você tem
   as suas cartinhas..." (Coup), "Esse sim, galera" e "aí a dica"; pausa 0,09 s, dramáticas 0,2–0,35 s. 69 s.
   Sem música nem efeito. Tela final com as 6 caixas e "QUAL VAI SER A SUA NOVA PERSONALIDADE? COMENTA AQUI!".
+  **2ª rodada:** os zooms ficaram "péssimos" (tremidinha do rosto seguido + quique) → SEM punch-in/empurrão; crash zoom
+  só no quarto, no Duque e no fuso, com o rosto FIXO e sem quique. Frases do quarto e do fuso INTEIRAS (`inteiro`: pausa
+  natural fica); ela diz "Pra quê? Não sei." (o Whisper ouviu "não faz bem"). 71 s.
