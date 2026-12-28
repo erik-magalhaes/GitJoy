@@ -1903,4 +1903,4 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   natural fica); ela diz "Pra quê? Não sei." (o Whisper ouviu "não faz bem"). 71 s. **3ª:** a caixa cai no "mão de vaca"
   (1,95 s, quando ela aponta); fuso = UM zoom só no "11 fusos" que fica até o fim do assunto; fim "garanta... Beijo!" inteiro. 71,6 s.
   **Capa** `capa_novo2027.py` (frase dele: "mudando ou não de personalidade, sempre tem um jogo pra você"): céu de Ano Novo
-  com confete no alto, "PESSOA NOVA / EM 2027?", 6 caixas em leque; opção 1 = 064107 15,7 s, opção 2 = 063338 5,0 s.
+  com confete no alto, "PESSOA NOVA / EM 2027?", 6 caixas em leque; opção 1 = 064107 15,7 s, opção 2 = 063338 5,0 s. Ela não gostou das fotos → `texto` = sem foto (título enorme + 6 caixas em 2x3) e folha `out/capa_novo2027_fotos.jpg` com 12 quadros.

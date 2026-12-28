@@ -114,7 +114,42 @@ def capa(src, t):
     return img
 
 
+def capa_texto():
+    """sem foto: noite de Ano Novo, título enorme no centro e as 6 caixas em 2 fileiras."""
+    yy, xx = np.mgrid[0:H, 0:W]
+    d = np.sqrt(((xx - W / 2) / W) ** 2 + ((yy - H * 0.45) / H) ** 2)
+    a = np.clip(1 - d * 1.6, 0, 1)[..., None]
+    arr = (np.array([12, 20, 52]) * (1 - a) + np.array([40, 62, 130]) * a).astype(np.uint8)
+    img = Image.fromarray(arr).convert("RGBA")
+    confete(img)
+    r = random.Random(7)
+    dr = ImageDraw.Draw(img)
+    for _ in range(120):                       # confete também no meio e embaixo
+        x, y = r.uniform(0, W), r.uniform(700, H)
+        c = r.choice([OURO, (250, 250, 250), (244, 136, 37), (64, 170, 200)])
+        s_ = r.uniform(5, 10)
+        dr.ellipse((x - s_, y - s_, x + s_, y + s_), fill=c)
+    E.cola(img, E.titulo("PESSOA NOVA", 150, E.BRANCO, E.MARROM, sw=13, sombra=11), W / 2, 420, rot=-3)
+    E.cola(img, E.titulo("EM 2027?", 190, OURO, E.MARROM, sw=14, sombra=12), W / 2, 610, rot=-3)
+    E.cola(img, E.pilula("MUDANDO OU NÃO DE PERSONALIDADE,", 44, E.BRANCO, E.MARROM, fonte_titulo=True), W / 2, 800, rot=2)
+    E.cola(img, E.pilula("SEMPRE TEM UM JOGO PRA VOCÊ!", 54, (244, 136, 37), E.BRANCO, fonte_titulo=True), W / 2, 890, rot=2)
+    for i, j in enumerate(JOGOS):
+        c = Image.open(os.path.join(A, j + ".jpg")).convert("RGB")
+        c.thumbnail((270, 270))
+        cart = E.bloco(c.width + 18, c.height + 18, E.BRANCO, raio=16, ow=6, sombra=8)
+        cart.paste(c, (9, 9))
+        x = W / 2 + (i % 3 - 1) * 315
+        y = 1155 + (i // 3) * 315 + (25 if i % 3 == 1 else 0)
+        E.cola(img, cart, x, y, rot=(-6, 3, 7, 5, -4, -7)[i])
+    E.cola(img, E.logo(160), W - 135, 140, rot=4)
+    return img
+
+
 def main():
+    if sys.argv[1:] == ["texto"]:
+        capa_texto().convert("RGB").save(os.path.join(OUT, "capa_novo2027_texto.png"))
+        print("ok")
+        return
     os.makedirs(OUT, exist_ok=True)
     ks = sys.argv[1:] or list(OPCOES)
     for k in ks:
