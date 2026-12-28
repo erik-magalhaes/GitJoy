@@ -1902,3 +1902,5 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   só no quarto, no Duque e no fuso, com o rosto FIXO e sem quique. Frases do quarto e do fuso INTEIRAS (`inteiro`: pausa
   natural fica); ela diz "Pra quê? Não sei." (o Whisper ouviu "não faz bem"). 71 s. **3ª:** a caixa cai no "mão de vaca"
   (1,95 s, quando ela aponta); fuso = UM zoom só no "11 fusos" que fica até o fim do assunto; fim "garanta... Beijo!" inteiro. 71,6 s.
+  **Capa** `capa_novo2027.py` (frase dele: "mudando ou não de personalidade, sempre tem um jogo pra você"): céu de Ano Novo
+  com confete no alto, "PESSOA NOVA / EM 2027?", 6 caixas em leque; opção 1 = 064107 15,7 s, opção 2 = 063338 5,0 s.
