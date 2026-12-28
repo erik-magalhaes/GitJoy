@@ -23,8 +23,10 @@ W, H = 1080, 1920
 OUT = os.path.join(ROOT, "out")
 A = os.path.join(ROOT, "assets", "novo2027")
 JOGOS = ["harmonies", "coup", "next-station-london", "throw-throw-burrito", "mao-de-vaca", "passaporte-mundo"]
-OPCOES = {"1": ("064107", 15.7), "2": ("063338", 5.0)}
+OPCOES = {"1": ("064107", 15.7), "2": ("063338", 5.0), "11": ("064107", 17.0)}
 OURO = (255, 199, 31)
+PERMITE_AFASTAR = {}
+AJUSTE = {"11": dict(largura=1, yrosto=905)}   # a 11 está colada na câmera: sem zoom, rosto mais alto
 
 
 def quadro(src, t):
@@ -41,14 +43,14 @@ def fundo(src, t, largura=330, yrosto=1010):
     det = cv2.FaceDetectorYN.create(os.path.join(ROOT, "assets", "modelos", "yunet.onnx"), "", (a.shape[1], a.shape[0]), 0.6)
     _, fc = det.detect(a)
     x, y, w, h = max(fc, key=lambda q: q[2])[:4]
-    z = max(1.0, largura / w)
+    z = largura / w if PERMITE_AFASTAR.get(src, False) else max(1.0, largura / w)
     # a foto inteira cabe só se z = 1; o que faltar em cima vira a própria parede (espelhada e desfocada)
     cx, cy = x + w / 2, y + h / 2
     big = im.resize((int(im.width * z), int(im.height * z)), Image.LANCZOS)
     ox = int(W / 2 - cx * z)
     oy = int(yrosto - cy * z)
     ox = min(0, max(W - big.width, ox))
-    tela = Image.new("RGB", (W, H))
+    tela = im.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(30))  # sobra = a própria foto desfocada
     if oy > 0:
         topo = big.crop((0, 0, big.width, oy)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur(18))
         tela.paste(topo, (ox, 0))
@@ -93,8 +95,8 @@ def confete(img):
                    (x, y + s), (x - s * .25, y + s * .25), (x - s, y), (x - s * .25, y - s * .25)], fill=(255, 240, 190))
 
 
-def capa(src, t):
-    img = fundo(src, t)
+def capa(src, t, **kw):
+    img = fundo(src, t, **kw)
     t1 = E.titulo("PESSOA NOVA", 128, E.BRANCO, E.MARROM, sw=12, sombra=10)
     E.cola(img, t1, W / 2, 400, rot=-3)
     t2 = E.titulo("EM 2027?", 150, OURO, E.MARROM, sw=12, sombra=10)
@@ -153,7 +155,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     ks = sys.argv[1:] or list(OPCOES)
     for k in ks:
-        capa(*OPCOES[k]).convert("RGB").save(os.path.join(OUT, f"capa_novo2027_{k}.png"))
+        capa(*OPCOES[k], **AJUSTE.get(k, {})).convert("RGB").save(os.path.join(OUT, f"capa_novo2027_{k}.png"))
     print("ok")
 
 
