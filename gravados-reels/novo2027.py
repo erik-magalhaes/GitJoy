@@ -48,22 +48,23 @@ VOZ = ("highpass=f=80,afftdn=nr=10:nf=-48,equalizer=f=250:t=q:w=1.2:g=-2,equaliz
 VIDEOS = [
     dict(src="062638", a=0.40, b=7.75),
     dict(src="062844", a=0.0, b=17.0, aponta=4.05, foto="harmonies", nome="HARMONIES", sai=8.9,
-         drama=[(9.5, 0.55), (15.2, 0.6)], zoom=[(10.48, 1.35), (15.66, 1.7)]),
+         drama=[(9.5, 0.3), (15.2, 0.35)], zoom=[(10.48, 1.35), (15.66, 1.7)]),
     dict(src="063122", a=0.45, b=18.45, aponta=3.0, foto="coup", nome="COUP", sai=7.9,
-         drama=[(16.6, 0.6)], zoom=[(12.70, 1.3), (17.42, 1.75)]),
+         drama=[(16.6, 0.35)], fora=[(4.30, 9.50)], zoom=[(12.70, 1.3), (17.42, 1.75)]),
     dict(src="063338", a=0.50, b=11.55, aponta=2.8, foto="next-station-london", nome="NEXT STATION LONDON", sai=8.6,
-         zoom=[(8.74, 1.4)]),
+         zoom=[(8.74, 1.4)], fora=[(4.92, 5.62)]),
     dict(src="063428", a=2.15, b=13.45, aponta=6.4, foto="throw-throw-burrito", nome="THROW THROW BURRITO", sai=10.9,
-         drama=[(11.3, 0.45)], zoom=[(11.94, 1.4), (12.92, 1.8)]),
+         drama=[(11.3, 0.3)], fora=[(5.16, 5.98)], zoom=[(11.94, 1.4), (12.92, 1.8)]),
     dict(src="063610", a=0.0, b=8.55, aponta=1.4, foto="high-society", nome="HIGH SOCIETY", sai=6.6,
          zoom=[(6.68, 1.3)]),
     dict(src="063832", a=0.0, b=14.75, aponta=2.4, foto="passaporte-mundo", nome="PASSAPORTE MUNDO", sai=7.6,
-         drama=[(12.0, 0.55), (13.1, 0.3), (13.6, 0.35)], zoom=[(9.80, 1.25), (12.56, 1.65), (13.96, 1.9)],
+         drama=[(12.0, 0.3), (13.1, 0.2), (13.6, 0.2)], zoom=[(9.80, 1.25), (12.56, 1.65), (13.96, 1.9)],
          fusos=9.88),
     dict(src="064107", a=9.15, b=22.74, zoom=[(21.90, 1.35)], bio=18.02),
 ]
-FINAL = 3.6
-VEL = 1.1               # fala e imagem 1,1x
+FINAL = 2.6
+VEL = 1.2               # fala e imagem 1,2x (pedido: no máximo 1 minuto)
+PAUSA = 0.09
 CHICOTE = 0.16          # meia transição (s) entre vídeos
 DESCE = 380             # quanto a imagem desce quando a caixa cai do alto
 
@@ -118,30 +119,73 @@ def silencios(src, a, b, thr=20, minimo=0.25):
     return runs
 
 
+@lru_cache(None)
+def espectro(src):
+    """por bloco de 10 ms: fração da energia em 80–1000 Hz (voz) e acima de 4,5 kHz (chiado do 's')."""
+    x = pcm(src)
+    h, n = 441, 1024
+    m = (len(x) - n) // h
+    fr = np.lib.stride_tricks.sliding_window_view(x, n)[::h][:m] * np.hanning(n)
+    p = np.abs(np.fft.rfft(fr, axis=1)) ** 2
+    f = np.fft.rfftfreq(n, 1 / 44100)
+    tot = p[:, f > 60].sum(1) + 1e-12
+    return p[:, (f > 80) & (f < 1000)].sum(1) / tot, p[:, f > 4500].sum(1) / tot
+
+
+def sem_respiro(src, a, b):
+    """avança o começo enquanto for respiração (som sem grave e sem chiado agudo), até 0,5 s."""
+    db, _ = envelope(src)
+    gr, ag = espectro(src)
+    piso = np.percentile(db, 8)
+    t = a
+    while t < min(b - 0.1, a + 0.5):
+        i = int(t * 100)
+        if i >= len(gr):
+            break
+        voz = db[i] > piso + 20 and (gr[i] > 0.35 or ag[i] > 0.5)
+        if voz:
+            break
+        t += 0.01
+    return max(a, t - 0.04)
+
+
 def pedacos(v):
-    """Pausa (energia baixa ≥ 0,25 s) vira 0,15 s: ficam 0,1 s depois da fala e 0,05 s antes da próxima.
-    Nas pausas DRAMÁTICAS (`drama`: um instante dentro da pausa, quanto fica) fica mais."""
+    """Pausa (energia baixa ≥ 0,18 s) vira PAUSA s: ficam 2/3 depois da fala e 1/3 antes da próxima.
+    Nas pausas DRAMÁTICAS (`drama`: um instante dentro da pausa, quanto fica) fica mais. Respiração no começo de
+    cada pedaço sai; trechos em `fora` (frases que saíram pra caber em 1 minuto) também."""
     out, ini = [], v["a"]
     inicios = [w["s"] for w in TR[v["src"]] if v["a"] - 0.05 <= w["s"] < v["b"]]
-    for s0, s1 in silencios(v["src"], v["a"], v["b"]):
+    for s0, s1 in silencios(v["src"], v["a"], v["b"], minimo=0.18):
         dentro = [x for x in inicios if s0 + 0.05 < x < s1]       # palavra falada baixinho: não corta
         if dentro:
             s1 = max(s0, min(dentro) - 0.05)
-        fica = next((k for x, k in v.get("drama", []) if s0 - 0.05 <= x <= s1 + 0.05), 0.15)
+        fica = next((k for x, k in v.get("drama", []) if s0 - 0.05 <= x <= s1 + 0.05), PAUSA)
         if s0 <= v["a"] + 0.1:                     # silêncio no começo: começa na fala
-            ini = max(ini, s1 - 0.06)
+            ini = max(ini, s1 - 0.04)
             continue
         if s1 >= v["b"] - 0.02:
-            out.append((ini, min(v["b"], s0 + 0.15)))
+            out.append((ini, min(v["b"], s0 + 0.12)))
             ini = None
             break
         if s1 - s0 <= fica + 0.02:
             continue
-        out.append((ini, s0 + fica - 0.05))
-        ini = s1 - 0.05
+        out.append((ini, s0 + fica * 2 / 3))
+        ini = s1 - fica / 3
     if ini is not None:
         out.append((ini, v["b"]))
-    return [(a, b) for a, b in out if b - a > 0.05]
+    for f0, f1 in v.get("fora", []):
+        novo = []
+        for a, b in out:
+            if b <= f0 or a >= f1:
+                novo.append((a, b))
+                continue
+            if a < f0:
+                novo.append((a, f0))
+            if b > f1:
+                novo.append((f1, b))
+        out = novo
+    out = [(sem_respiro(v["src"], a, b), b) for a, b in out]
+    return [(a, b) for a, b in out if b - a > 0.15]
 
 
 def linha():

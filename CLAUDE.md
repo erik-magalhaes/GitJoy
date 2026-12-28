@@ -1894,5 +1894,7 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   Pedido do Erik: a foto do jogo CAI DO ALTO quando ela aponta pra cima (a imagem desce 380 px e o topo vira a parede
   espelhada e desfocada), edição "cinematográfica e engraçada": punch-in alternado por frase, empurrão lento, crash zoom
   no rosto com faixas de cinema + menos cor nas pausas dramáticas (`zoom`, `drama`), chicote entre os vídeos, 1,1x
-  (`VEL`), pausas cortadas pela ENERGIA com o começo das palavras do Whisper protegido (fala baixinha: "Eu", "É...").
+  (`VEL` 1,2x), pausas cortadas pela ENERGIA com o começo das palavras do Whisper protegido (fala baixinha: "Eu", "É...")
+  e respiração do começo cortada (`sem_respiro`). Ele pediu NO MÁXIMO ~1:10 e o FINAL INTEIRO → saíram (`fora`) "Você tem
+  as suas cartinhas..." (Coup), "Esse sim, galera" e "aí a dica"; pausa 0,09 s, dramáticas 0,2–0,35 s. 69 s.
   Sem música nem efeito. Tela final com as 6 caixas e "QUAL VAI SER A SUA NOVA PERSONALIDADE? COMENTA AQUI!".
