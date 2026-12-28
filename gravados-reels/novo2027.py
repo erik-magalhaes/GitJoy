@@ -48,19 +48,18 @@ VOZ = ("highpass=f=80,afftdn=nr=10:nf=-48,equalizer=f=250:t=q:w=1.2:g=-2,equaliz
 VIDEOS = [
     dict(src="062638", a=0.40, b=7.75),
     dict(src="062844", a=0.0, b=17.0, aponta=4.05, foto="harmonies", nome="HARMONIES", sai=8.9,
-         drama=[(9.5, 0.3), (15.2, 0.35)], zoom=[(10.48, 1.35), (15.66, 1.7)]),
+         drama=[(9.5, 0.3), (15.2, 0.35)]),
     dict(src="063122", a=0.45, b=18.45, aponta=3.0, foto="coup", nome="COUP", sai=7.9,
-         drama=[(16.6, 0.35)], fora=[(4.30, 9.50)], zoom=[(12.70, 1.3), (17.42, 1.75)]),
+         drama=[(16.6, 0.35)], fora=[(4.30, 9.50)], zoom=[(12.70, 1.3), (17.42, 1.7)]),
     dict(src="063338", a=0.50, b=11.55, aponta=2.8, foto="next-station-london", nome="NEXT STATION LONDON", sai=8.6,
-         zoom=[(8.74, 1.4)], fora=[(4.92, 5.62)]),
+         zoom=[(8.74, 1.35)], fora=[(4.92, 5.62)], inteiro=[(8.6, 11.55)]),
     dict(src="063428", a=2.15, b=13.45, aponta=6.4, foto="throw-throw-burrito", nome="THROW THROW BURRITO", sai=10.9,
-         drama=[(11.3, 0.3)], fora=[(5.16, 5.98)], zoom=[(11.94, 1.4), (12.92, 1.8)]),
-    dict(src="063610", a=0.0, b=8.55, aponta=1.4, foto="high-society", nome="HIGH SOCIETY", sai=6.6,
-         zoom=[(6.68, 1.3)]),
+         drama=[(11.3, 0.3)], fora=[(5.16, 5.98)]),
+    dict(src="063610", a=0.0, b=8.55, aponta=1.4, foto="high-society", nome="HIGH SOCIETY", sai=6.6),
     dict(src="063832", a=0.0, b=14.75, aponta=2.4, foto="passaporte-mundo", nome="PASSAPORTE MUNDO", sai=7.6,
-         drama=[(12.0, 0.3), (13.1, 0.2), (13.6, 0.2)], zoom=[(9.80, 1.25), (12.56, 1.65), (13.96, 1.9)],
+         drama=[(12.0, 0.3), (13.1, 0.2), (13.6, 0.2)], zoom=[(9.80, 1.25), (12.56, 1.6), (13.96, 1.8)], inteiro=[(8.5, 14.75)],
          fusos=9.88),
-    dict(src="064107", a=9.15, b=22.74, zoom=[(21.90, 1.35)], bio=18.02),
+    dict(src="064107", a=9.15, b=22.74, bio=18.02),
 ]
 FINAL = 2.6
 VEL = 1.2               # fala e imagem 1,2x (pedido: no máximo 1 minuto)
@@ -160,11 +159,13 @@ def pedacos(v):
         if dentro:
             s1 = max(s0, min(dentro) - 0.05)
         fica = next((k for x, k in v.get("drama", []) if s0 - 0.05 <= x <= s1 + 0.05), PAUSA)
+        if any(i0 <= s0 and s1 <= i1 for i0, i1 in v.get("inteiro", [])) and s1 < v["b"] - 0.02:
+            continue                               # frase que ele pediu inteira: pausa natural fica
         if s0 <= v["a"] + 0.1:                     # silêncio no começo: começa na fala
             ini = max(ini, s1 - 0.04)
             continue
         if s1 >= v["b"] - 0.02:
-            out.append((ini, min(v["b"], s0 + 0.12)))
+            out.append((ini, min(v["b"], s0 + (0.3 if v.get("inteiro") else 0.12))))
             ini = None
             break
         if s1 - s0 <= fica + 0.02:
@@ -273,18 +274,15 @@ def camera(p, t):
     k = p["k"]
     v = VIDEOS[k]
     raw = bruto(p, t)
-    fx, fy, fh = rosto(p["src"], raw)
-    base = (1.0, 1.1)[p["j"] % 2]                     # punch-in alternado por frase
-    z = base * (1 + 0.025 * (t - p["t0"]))             # empurrãozinho lento dentro da frase
-    cy = 860 + (fy - 860) * (z - 1) / 0.3 if z > 1 else H / 2
-    cx = W / 2 + (fx - W / 2) * min(1, (z - 1) / 0.3)
+    z, cx, cy = 1.0, W / 2, H / 2                      # sem punch-in nem empurrão (pedido dele)
     cine = 0.0
     for t_raw, zz in v.get("zoom", []):                 # crash zoom no rosto
         tz = v_tempo(k, t_raw)
         if t >= tz - 0.02 and raw >= t_raw - 0.05:
-            u = out_back(seg(t, tz, tz + 0.18))
-            z = 1.0 + (zz - 1.0) * u + 0.03 * (t - tz)
-            cx, cy = W / 2 + (fx - W / 2) * u, H / 2 + (fy - 40 - H / 2) * u
+            gx, gy, _ = rosto(p["src"], t_raw)          # rosto FIXO no zoom: nada de tremidinha
+            u = ease(seg(t, tz, tz + 0.22))
+            z = 1.0 + (zz - 1.0) * u
+            cx, cy = W / 2 + (gx - W / 2) * u, H / 2 + (gy - 40 - H / 2) * u
             cine = ease(seg(t, tz, tz + 0.2))
     d = caixa_u(k, t)
     if d > 0:
@@ -408,6 +406,10 @@ def palavras(k):
         txt = CORRIGE.get(txt.lower(), CORRIGE.get(limpo, txt))
         if txt.lower() == "-horários?":
             txt = "horários?"
+        if v["src"] == "063832" and w["s"] > 13.9 and txt.lower() in ("faz", "bem."):   # ela diz "Não sei."
+            if txt.lower() == "faz":
+                out.append((w["s"], w["e"] + 0.2, "sei."))
+            continue
         out.append((w["s"], w["e"], txt))
     # "fuso -horários" → "fusos horários"
     return [(s, e, "fusos" if t == "fuso" else t) for s, e, t in out]
