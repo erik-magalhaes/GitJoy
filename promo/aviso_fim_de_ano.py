@@ -122,22 +122,25 @@ def casa(data, sem, l1, l2, cor, w=820, h=270):
     return c
 
 
+DY = -140  # sobe tudo (ele achou o texto muito pra baixo)
+
+
 def opcao_b():
     img = E.fundo(W, H, semente=3)
     lg = E.logo(240)
-    img.alpha_composite(lg, ((W - lg.width) // 2, 300))
-    E.cola(img, E.pilula("AVISO DE FIM DE ANO", 40, E.AMARELO), W / 2, 590, rot=-2)
-    E.cola(img, E.titulo("FIQUE DE OLHO", 112, E.LARANJA), W / 2, 715, rot=-2)
-    E.cola(img, E.titulo("NOS PRAZOS!", 112, E.PETROLEO), W / 2, 840, rot=-2)
+    img.alpha_composite(lg, ((W - lg.width) // 2, 300 + DY))
+    E.cola(img, E.pilula("AVISO DE FIM DE ANO", 40, E.AMARELO), W / 2, 590 + DY, rot=-2)
+    E.cola(img, E.titulo("FIQUE DE OLHO", 112, E.LARANJA), W / 2, 715 + DY, rot=-2)
+    E.cola(img, E.titulo("NOS PRAZOS!", 112, E.PETROLEO), W / 2, 840 + DY, rot=-2)
     cores = [E.LARANJA, E.PETROLEO, (24, 120, 70)]
-    ys = [1060, 1320, 1580]
+    ys = [1060 + DY, 1320 + DY, 1580 + DY]
     d = ImageDraw.Draw(img)
     for a, b in zip(ys, ys[1:]):  # trilha tracejada ligando as casas
         for y in range(a + 120, b - 120, 26):
             d.line((W / 2, y, W / 2, y + 12), fill=E.MARROM, width=8)
     for i, (it, y) in enumerate(zip(ITENS, ys)):
         E.cola(img, casa(*it, cores[i]), W / 2, y, rot=(-1.5, 1.5, -1.5)[i])
-    E.cola(img, E.pilula("RESERVE PELO LINK NA BIO", 38, E.AMARELO), W / 2, 1780, rot=1)
+    E.cola(img, E.pilula("RESERVE PELO LINK NA BIO", 38, E.AMARELO), W / 2, 1780 + DY, rot=1)
     return img
 
 
