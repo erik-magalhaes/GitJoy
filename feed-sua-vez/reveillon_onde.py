@@ -32,6 +32,9 @@ CARIMBO = (196, 42, 52)
 TEMAS = {  # fundo de Ano Novo (o azul-noite já foi muito usado)
     "champanhe": dict(t1=(255, 255, 255), t2=E.PETROLEO, pil=(E.PETROLEO, (255, 255, 255)), mao=E.MARROM),
     "branco": dict(t1=E.PETROLEO, t2=(226, 168, 48), pil=(OURO, E.MARROM), mao=E.MARROM),
+    "mesa": dict(t1=E.PETROLEO, t2=(226, 168, 48), pil=(OURO, E.MARROM), mao=E.MARROM),
+    "relogio": dict(t1=(255, 255, 255), t2=OURO, pil=(OURO, E.MARROM), mao=(255, 240, 220)),
+    "calendario": dict(t1=(255, 255, 255), t2=E.AMARELO, pil=(E.AMARELO, E.MARROM), mao=E.MARROM),
     "confete": dict(t1=E.PETROLEO, t2=E.LARANJA, pil=(E.AMARELO, E.MARROM), mao=E.MARROM),
 }
 TEMA = os.environ.get("TEMA", "branco")
@@ -125,9 +128,105 @@ def serpentina(d, x0, y0, ang, comp, cor, rnd):
     d.line(pts, fill=cor + (255,), width=7, joint="curve")
 
 
+def sombra_de(im, desl=10, blur=8, al=110):
+    sh = Image.new("RGBA", (im.width + 60, im.height + 60), (0, 0, 0, 0))
+    m = Image.new("RGBA", im.size, (40, 25, 10, 0))
+    m.putalpha(im.getchannel("A").point(lambda v: v * al // 255))
+    sh.alpha_composite(m, (30 + desl, 30 + desl))
+    sh = sh.filter(ImageFilter.GaussianBlur(blur))
+    sh.alpha_composite(im, (30, 30))
+    return sh
+
+
+def fundo_mesa(w, h, rnd):
+    """Mesa da ceia de réveillon vista de cima: toalha de linho branca, taças, uvas, espumante, relógio."""
+    g = np.random.default_rng(rnd.randint(0, 999))
+    y, x = np.mgrid[0:h, 0:w]
+    lin = 246 + 4 * np.sin(x * 0.9) * np.sin(y * 0.9) + g.normal(0, 3, (h, w))
+    base = np.stack([lin, lin - 3, lin - 9], -1)
+    dd = np.sqrt(((x - w / 2) / w) ** 2 + ((y - h / 2) / h) ** 2)[..., None]
+    base = base * (1 - 0.07 * np.clip(dd * 1.4, 0, 1))
+    img = Image.fromarray(np.clip(base, 0, 255).astype("uint8")).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    for yy in (h * 0.06, h * 0.94):  # caminho de mesa dourado
+        d.rectangle((0, yy - 26, w, yy + 26), fill=(222, 182, 96))
+        d.line((0, yy - 18, w, yy - 18), fill=(250, 226, 160), width=3)
+        d.line((0, yy + 18, w, yy + 18), fill=(250, 226, 160), width=3)
+    objs = [("🥂", 190, 70, 190, -12), ("🍇", 170, w - 90, 300, 18), ("🍾", 210, w - 80, h - 230, 25),
+            ("🕛", 150, 80, h - 300, -8), ("🍇", 130, 60, 560, 30), ("🥂", 150, w - 70, 760, 10)]
+    for ch, tam, cx, cy, rot in objs:
+        e = emoji(ch, tam).rotate(rot, expand=True, resample=Image.BICUBIC)
+        e = sombra_de(e)
+        img.alpha_composite(e, (int(cx - e.width / 2), int(cy - e.height / 2)))
+    for _ in range(40):  # brilhinhos dourados espalhados na toalha
+        bx, by = rnd.uniform(0, w), rnd.uniform(0, h)
+        r = rnd.uniform(3, 6)
+        d.polygon([(bx, by - r * 2), (bx + r * 0.5, by), (bx, by + r * 2), (bx - r * 0.5, by)], fill=(214, 164, 60))
+        d.polygon([(bx - r * 2, by), (bx, by + r * 0.5), (bx + r * 2, by), (bx, by - r * 0.5)], fill=(214, 164, 60))
+    return img
+
+
+def fundo_relogio(w, h, rnd):
+    """Bordô com um relógio dourado gigante marcando quase meia-noite."""
+    y, x = np.mgrid[0:h, 0:w]
+    dd = np.sqrt(((x - w / 2) / w) ** 2 + ((y - h * 0.5) / h) ** 2)
+    a = np.clip(1 - dd * 1.5, 0, 1)[..., None]
+    base = np.array([70, 10, 26]) * (1 - a) + np.array([140, 30, 52]) * a
+    img = Image.fromarray(base.astype("uint8")).convert("RGBA")
+    rel = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(rel)
+    cx, cy, R = w / 2, h * 0.5, min(w, h) * 0.62
+    ouro = (226, 178, 80)
+    d.ellipse((cx - R, cy - R, cx + R, cy + R), outline=ouro + (150,), width=16)
+    d.ellipse((cx - R + 30, cy - R + 30, cx + R - 30, cy + R - 30), outline=ouro + (70,), width=4)
+    for k in range(60):
+        a_ = 2 * math.pi * k / 60
+        r1 = R - 50 if k % 5 else R - 95
+        d.line((cx + math.sin(a_) * r1, cy - math.cos(a_) * r1, cx + math.sin(a_) * (R - 40), cy - math.cos(a_) * (R - 40)),
+               fill=ouro + (110 if k % 5 == 0 else 60,), width=10 if k % 5 == 0 else 4)
+    for ang, comp, lar in ((-0.5 / 60 * 2 * math.pi * 5, R * 0.55, 22), (-1 / 60 * 2 * math.pi, R * 0.8, 12)):
+        d.line((cx, cy, cx + math.sin(ang) * comp, cy - math.cos(ang) * comp), fill=ouro + (140,), width=lar)
+    d.ellipse((cx - 26, cy - 26, cx + 26, cy + 26), fill=ouro + (130,))
+    img.alpha_composite(rel)
+    d = ImageDraw.Draw(img)
+    for _ in range(int(w * h / 6000)):
+        bx, by, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.choice((1.5, 2, 3))
+        d.ellipse((bx - r, by - r, bx + r, by + r), fill=(255, 220, 160, rnd.choice((60, 120, 180))))
+    return img
+
+
+def fundo_calendario(w, h, rnd):
+    """Folhinhas de calendário arrancadas (31 DEZ / 1 JAN) espalhadas numa mesa de madeira clara."""
+    y, x = np.mgrid[0:h, 0:w]
+    g = np.random.default_rng(rnd.randint(0, 999))
+    veio = np.sin(y * 0.035 + np.sin(x * 0.004) * 6) * 10 + g.normal(0, 4, (h, w))
+    base = np.stack([196 + veio, 150 + veio * 0.8, 104 + veio * 0.6], -1)
+    img = Image.fromarray(np.clip(base, 0, 255).astype("uint8")).convert("RGBA")
+    pos = [(70, 110), (w - 90, 120), (20, 560), (w - 20, 640), (w - 100, h - 110), (80, h - 90)]
+    for i, (cx, cy) in enumerate(pos):
+        dia, mes, cor = (("31", "DEZ", (200, 40, 50)), ("1", "JAN", E.PETROLEO))[i % 2]
+        fw, fh = 230, 260
+        f = Image.new("RGBA", (fw, fh), (252, 248, 238, 255))
+        df = ImageDraw.Draw(f)
+        df.rectangle((0, 0, fw, 64), fill=cor)
+        for k in range(0, fw, 16):  # borda picotada de cima
+            df.ellipse((k + 2, -6, k + 12, 6), fill=(0, 0, 0, 0))
+        df.text((fw / 2, 34), mes, font=E.lilita(44), fill=(255, 255, 255), anchor="mm")
+        df.text((fw / 2, 160), dia, font=E.lilita(130), fill=cor, anchor="mm")
+        f = sombra_de(f.rotate(rnd.uniform(-25, 25), expand=True, resample=Image.BICUBIC), 8, 6, 120)
+        img.alpha_composite(f, (int(cx - f.width / 2), int(cy - f.height / 2)))
+    return img
+
+
 def fundo(w, h, semente=1):
     y, x = np.mgrid[0:h, 0:w]
     rnd = random.Random(semente)
+    if TEMA == "mesa":
+        return fundo_mesa(w, h, rnd)
+    if TEMA == "relogio":
+        return fundo_relogio(w, h, rnd)
+    if TEMA == "calendario":
+        return fundo_calendario(w, h, rnd)
     if TEMA == "branco":  # branco com fogos dourados, sem confete
         dd = np.sqrt(((x - w / 2) / w) ** 2 + ((y - h * 0.45) / h) ** 2)
         a = np.clip(1 - dd * 1.4, 0, 1)[..., None]
