@@ -29,6 +29,14 @@ CREME = (252, 246, 232)
 TINTA = (30, 48, 110)
 CARIMBO = (196, 42, 52)
 
+TEMAS = {  # fundo de Ano Novo (o azul-noite já foi muito usado)
+    "champanhe": dict(t1=(255, 255, 255), t2=E.PETROLEO, pil=(E.PETROLEO, (255, 255, 255)), mao=E.MARROM),
+    "confete": dict(t1=E.PETROLEO, t2=E.LARANJA, pil=(E.AMARELO, E.MARROM), mao=E.MARROM),
+}
+TEMA = os.environ.get("TEMA", "champanhe")
+T = TEMAS[TEMA]
+CONF = [(244, 136, 37), (28, 124, 150), (255, 199, 31), (255, 255, 255), (222, 64, 120), (120, 190, 90)]
+
 LUGARES = [  # (emoji, "NA PRAIA", cor da cena, jogo, caixa, ficha, motivos)
     ("🏖️", "NA PRAIA", (255, 171, 64), "HIVE", "hive.png", "2 jogadores · 20 min",
      ["as peças são grossas e resistentes: dá pra molhar e tirar a areia",
@@ -92,21 +100,65 @@ def fogo(d, cx, cy, r, cor, rnd, n=22):
         d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=cor)
 
 
+def confete(d, w, h, rnd, n, livre=None):
+    for _ in range(n):
+        x, y = rnd.uniform(0, w), rnd.uniform(0, h)
+        if livre and livre[0] < x < livre[2] and livre[1] < y < livre[3]:
+            continue
+        cor = rnd.choice(CONF)
+        a, l, e = rnd.uniform(0, math.pi), rnd.uniform(14, 26), rnd.uniform(6, 10)
+        ca, sa = math.cos(a), math.sin(a)
+        pts = [(x + ca * dx - sa * dy, y + sa * dx + ca * dy) for dx, dy in ((-l / 2, -e / 2), (l / 2, -e / 2), (l / 2, e / 2), (-l / 2, e / 2))]
+        d.polygon(pts, fill=cor + (255,))
+
+
+def serpentina(d, x0, y0, ang, comp, cor, rnd):
+    pts = []
+    for i in range(160):
+        t = i / 159
+        r = 22 * (1 - 0.4 * t)
+        fase = t * 9 * math.pi
+        bx, by = x0 + math.cos(ang) * comp * t, y0 + math.sin(ang) * comp * t
+        pts.append((bx + math.cos(fase) * r - math.sin(ang) * r * 0.6 * math.sin(fase),
+                    by + math.sin(fase) * r * 0.5 + math.cos(ang) * r * 0.6 * math.sin(fase)))
+    d.line(pts, fill=cor + (255,), width=7, joint="curve")
+
+
 def fundo(w, h, semente=1):
     y, x = np.mgrid[0:h, 0:w]
-    dd = np.sqrt(((x - w / 2) / w) ** 2 + ((y - h * 0.45) / h) ** 2)
-    a = np.clip(1 - dd * 1.6, 0, 1)[..., None]
-    img = Image.fromarray((np.array(NOITE) * (1 - a) + np.array([36, 52, 110]) * a).astype("uint8")).convert("RGBA")
     rnd = random.Random(semente)
+    if TEMA == "champanhe":
+        dd = np.sqrt(((x - w / 2) / w) ** 2 + ((y - h * 0.42) / h) ** 2)
+        a = np.clip(1 - dd * 1.5, 0, 1)[..., None]
+        base = np.array([206, 142, 52]) * (1 - a) + np.array([252, 224, 150]) * a
+    else:
+        a = (y / h)[..., None]
+        base = np.array([250, 244, 236]) * (1 - a) + np.array([236, 226, 246]) * a
+    img = Image.fromarray(base.astype("uint8")).convert("RGBA")
     luz = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(luz)
-    for cx, cy, r in ((110, 120, 100), (w - 120, 170, 130), (w - 90, h - 130, 90), (90, h - 170, 80)):
-        fogo(d, cx, cy, r, OURO + (140,), rnd)
-    for _ in range(int(w * h / 7000)):
-        x, y, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.choice((1.5, 2, 3))
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 240, 200, rnd.choice((80, 130, 190))))
-    img.alpha_composite(luz.filter(ImageFilter.GaussianBlur(5)))
-    img.alpha_composite(luz)
+    if TEMA == "champanhe":  # bolhas subindo
+        for _ in range(int(w * h / 9000)):
+            bx = rnd.uniform(0, w)
+            by = rnd.uniform(0, h)
+            r = rnd.choice((4, 6, 8, 11, 15)) * (0.5 + by / h)
+            al = rnd.choice((70, 110, 160))
+            d.ellipse((bx - r, by - r, bx + r, by + r), outline=(255, 250, 230, al), width=2)
+            d.ellipse((bx - r * 0.5, by - r * 0.6, bx - r * 0.1, by - r * 0.2), fill=(255, 255, 255, al))
+        for _ in range(int(w * h / 5000)):  # brilho
+            bx, by, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.choice((1.5, 2, 3))
+            d.ellipse((bx - r, by - r, bx + r, by + r), fill=(255, 250, 220, rnd.choice((90, 150, 220))))
+    img.alpha_composite(luz.filter(ImageFilter.GaussianBlur(1)))
+    fx = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(fx)
+    for x0, y0, ang, comp in ((-20, 90, 0.35, 330), (w + 20, 160, math.pi - 0.4, 320),
+                              (-20, h - 260, -0.3, 300), (w + 20, h - 200, math.pi + 0.35, 300)):
+        serpentina(d, x0, y0, ang, comp, rnd.choice(CONF[:3] + CONF[4:5]), rnd)
+    confete(d, w, h, rnd, int(w * h / 6500), livre=(150, 200, w - 150, h - 160))
+    sombra = Image.new("RGBA", (w, h), E.MARROM + (0,))
+    sombra.putalpha(fx.getchannel("A").point(lambda v: v * 70 // 255))
+    img.alpha_composite(sombra, (4, 5))
+    img.alpha_composite(fx)
     return img
 
 
@@ -134,7 +186,7 @@ def marca_correio(d, cx, cy, r=78):
         d.line([(cx + r + 6 + i * 6, yy + 5 * math.sin(i)) for i in range(18)], fill=cor, width=4)
 
 
-def postal(lugar, w=900, h=1080):
+def postal(lugar, w=900, h=1140):
     em, onde, cor, jogo, arq, ficha, motivos = lugar
     card = E.bloco(w, h, CREME, raio=28)
     d = ImageDraw.Draw(card)
@@ -183,17 +235,21 @@ def postal(lugar, w=900, h=1080):
     card.alpha_composite(t, (44, y + 30))
     p = E.pilula(ficha, 32, E.AMARELO)
     card.alpha_composite(p, (50, y + 40 + t.height))
-    # motivos à mão em linhas pautadas
-    y0 = y + 120 + t.height
-    d.text((50, y0), "porque:", font=caveat(56, 700), fill=TINTA, anchor="lm")
-    f = caveat(54, 600)
-    yy = y0 + 66
+    # motivos à mão: texto SENTADO na pauta, linhas no mesmo passo até o pé do postal
+    PASSO = 57
+    y1 = y + 40 + t.height + p.height + 85          # 1ª linha da pauta
+    f = caveat(50, 600)
+    linhas = [("porque:", 50, caveat(54, 700))]
     for mtv in motivos:
-        for i, ln in enumerate(quebra(mtv, f, w - 150, d)):
-            d.line((50, yy + 26, w - 50, yy + 26), fill=(205, 196, 178), width=2)
-            d.text((100 if i else 62, yy), ("• " if not i else "") + ln, font=f, fill=TINTA, anchor="ls")
-            yy += 62
-        yy += 8
+        for i, ln in enumerate(quebra(mtv, f, w - 190, d)):
+            linhas.append((("• " if not i else "") + ln, 70 if not i else 96, f))
+    n_pauta = int((h - 40 - y1) // PASSO) + 1
+    for k in range(n_pauta):
+        yl = y1 + k * PASSO
+        d.line((44, yl, w - 44, yl), fill=(200, 190, 170), width=2)
+    for k, (txt, x, fo) in enumerate(linhas):
+        d.text((x, y1 + k * PASSO - 2), txt, font=fo, fill=TINTA, anchor="ls")
+    assert len(linhas) <= n_pauta, (onde, len(linhas), n_pauta)
     marca_correio(ImageDraw.Draw(card), w - 345, ch - 95, r=70)
     return card
 
@@ -211,10 +267,10 @@ def capa():
     img = fundo(W, H, semente=1)
     lg = E.logo(220)
     img.alpha_composite(lg, ((W - lg.width) // 2, 70))
-    E.cola(img, E.pilula("RÉVEILLON 2027", 40, OURO), W / 2, 315, rot=-2)
-    E.cola(img, E.titulo("QUE JOGO EU", 104, (255, 255, 255)), W / 2, 445, rot=-2)
-    E.cola(img, E.titulo("ALUGARIA PRA", 104, (255, 255, 255)), W / 2, 560, rot=-2)
-    E.cola(img, E.titulo("A VIRADA?", 120, OURO), W / 2, 685, rot=-2)
+    E.cola(img, E.pilula("RÉVEILLON 2027", 40, *T["pil"]), W / 2, 315, rot=-2)
+    E.cola(img, E.titulo("QUE JOGO EU", 104, T["t1"]), W / 2, 445, rot=-2)
+    E.cola(img, E.titulo("ALUGARIA PRA", 104, T["t1"]), W / 2, 560, rot=-2)
+    E.cola(img, E.titulo("A VIRADA?", 120, T["t2"]), W / 2, 685, rot=-2)
     # leque de postaizinhos com os lugares
     for i, lugar in enumerate(LUGARES):
         mini = Image.new("RGBA", (210, 150), CREME + (255,))
@@ -228,8 +284,8 @@ def capa():
         y = 940 + abs(i - 2.5) * 30
         E.cola(img, mini, x, y, rot=-ang)
     t = ImageDraw.Draw(img)
-    t.text((W / 2, 1175), "depende de onde você vai passar...", font=caveat(64, 700), fill=(255, 255, 255), anchor="mm")
-    E.cola(img, E.pilula("ARRASTA PRO LADO!", 38, OURO), W / 2, 1265, rot=-1)
+    t.text((W / 2, 1175), "depende de onde você vai passar...", font=caveat(64, 700), fill=T["mao"], anchor="mm")
+    E.cola(img, E.pilula("ARRASTA PRO LADO!", 38, *T["pil"]), W / 2, 1265, rot=-1)
     return img
 
 
@@ -237,8 +293,8 @@ def final():
     img = fundo(W, H, semente=9)
     lg = E.logo(220)
     img.alpha_composite(lg, ((W - lg.width) // 2, 70))
-    E.cola(img, E.titulo("E A SUA VIRADA,", 92, (255, 255, 255)), W / 2, 380, rot=-2)
-    E.cola(img, E.titulo("VAI SER ONDE?", 108, OURO), W / 2, 495, rot=-2)
+    E.cola(img, E.titulo("E A SUA VIRADA,", 92, T["t1"]), W / 2, 380, rot=-2)
+    E.cola(img, E.titulo("VAI SER ONDE?", 108, T["t2"]), W / 2, 495, rot=-2)
     E.cola(img, E.pilula("COMENTA AQUI!", 44, E.AMARELO), W / 2, 615, rot=2)
     # fileira das 6 caixas
     cs = [caixa(l[4], 190) for l in LUGARES]
@@ -248,7 +304,7 @@ def final():
     for i, c in enumerate(cs):
         E.cola(img, c, x + c.width / 2, 820 + (i % 2) * 30, rot=(-4, 3)[i % 2])
         x += c.width + passo
-    E.cola(img, E.pilula("ALUGA PELO LINK NA BIO", 44, OURO), W / 2, 1080, rot=-1)
+    E.cola(img, E.pilula("ALUGA PELO LINK NA BIO", 44, *T["pil"]), W / 2, 1080, rot=-1)
     return img
 
 
@@ -276,9 +332,9 @@ def prazos():
     img = fundo(W, H, semente=5)
     lg = E.logo(200)
     img.alpha_composite(lg, ((W - lg.width) // 2, 60))
-    E.cola(img, E.pilula("ANTES DA VIRADA", 40, OURO), W / 2, 315, rot=-2)
-    E.cola(img, E.titulo("FIQUE DE OLHO", 100, (255, 255, 255)), W / 2, 425, rot=-1)
-    E.cola(img, E.titulo("NOS PRAZOS!", 100, OURO), W / 2, 535, rot=-1)
+    E.cola(img, E.pilula("ANTES DA VIRADA", 40, *T["pil"]), W / 2, 315, rot=-2)
+    E.cola(img, E.titulo("FIQUE DE OLHO", 100, T["t1"]), W / 2, 425, rot=-1)
+    E.cola(img, E.titulo("NOS PRAZOS!", 100, T["t2"]), W / 2, 535, rot=-1)
     for i, pr in enumerate(PRAZOS):
         E.cola(img, linha_prazo(*pr), W / 2, 720 + i * 218, rot=(-1.2, 1, -0.8)[i])
     return img
@@ -289,7 +345,7 @@ def story_de(tela, ultimo=False):
     s.alpha_composite(tela, (0, 285))
     if ultimo:
         d = ImageDraw.Draw(s)
-        d.text((540, 1700), "aluga aqui:", font=caveat(64, 700), fill=(255, 255, 255), anchor="mm")
+        d.text((540, 1700), "aluga aqui:", font=caveat(64, 700), fill=T["mao"], anchor="mm")
     return s
 
 
