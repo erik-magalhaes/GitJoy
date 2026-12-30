@@ -50,11 +50,11 @@ LUGARES = [  # (emoji, "NA PRAIA", cor da cena, jogo, caixa, ficha, motivos)
      ["papel e lápis: todo mundo joga junto",
       "sem internet? sem problema",
       "cada um desenha o seu próprio mapa"]),
-    ("🚗", "NA ESTRADA", (244, 136, 37), "FLIP 7: A VINGANÇA", "/gravados-reels/assets/top10/flip_7_a_vinganca.png",
-     "a partir de 3 jogadores · 20 min",
-     ["caixinha que cabe em qualquer mala",
-      "aprende em 2 minutos: vira as cartas e sabe a hora de parar",
-      "partida rápida enquanto a ceia não sai"]),
+    ("🚗", "NA ESTRADA", (244, 136, 37), "PERFIL EXPRESS", "/roleta-reels/assets/perfil_express.png",
+     "2 a 99 jogadores · 20 min",
+     ["não precisa de mesa: alguém lê as dicas em voz alta",
+      "todo mundo do carro joga junto",
+      "caixinha que cabe no porta-luvas"]),
 ]
 
 
