@@ -1797,7 +1797,7 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   por lugar (noite azul com fogos, postal creme, cena colorida com emoji, selo picotado com a caixa, carimbo "31 DEZ 2026",
   motivos em Caveat). Praia → Hive (pedido dele: peças resistentes, dá pra molhar), sogra → Dixit: Disney, galera → Say my
   Name, a dois → Sea Salt & Paper, sítio sem sinal → Cartógrafos, estrada → Perfil Express (pedido dele: joga sem mesa); final "E A SUA VIRADA, VAI
-  SER ONDE?" + "entregas até 30/12 · retiradas até 31/12 às 12h". 8 telas + stories.
+  SER ONDE?". Tela 8 = "FIQUE DE OLHO NOS PRAZOS!" (pedido dele: entregas 30/12, retiradas 31/12 até 12h, 02/01 normal). 9 telas + stories.
 - **Carrossel "FRASES QUE SERVEM NA CEIA E NO JOGO" (`feed-sua-vez/frases_natal.py`, 22/dez, 1080x1080 + stories):** balão de fala creme com a frase + cartões NA CEIA (vermelho, 🎄) e NO JOGO (petróleo, 🎲), fundo verde-pinheiro com flocos e pisca-pisca; 8 frases (ninguém começa antes de todo mundo sentar, pode explicar de novo, isso foi roubo, não vale olhar, ainda cabe mais um, quem vai cortar, só mais uma eu juro, calma ainda não acabou) e final "TÁ NA SUA VEZ!" + caixas + comenta.
 - **Taxa de entrega (22/dez):** Butantã ≈ 38,5 km de Mauá; eles cobram **R$ 70 entrega + retirada, R$ 35 só a entrega**, ou o cliente pede app (Uber Flash/99/Lalamove) e paga direto. Não vai nas artes.
 - **5 COOPERATIVOS PRO NATAL (`gravados-reels/coop_natal.py`, 17/dez, gravado pelo Erik na estante):** brutos

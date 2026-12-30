@@ -211,7 +211,7 @@ def capa():
     img = fundo(W, H, semente=1)
     lg = E.logo(220)
     img.alpha_composite(lg, ((W - lg.width) // 2, 70))
-    E.cola(img, E.pilula("RÉVEILLON 2027", 40, OURO), W / 2, 330, rot=-2)
+    E.cola(img, E.pilula("RÉVEILLON 2027", 40, OURO), W / 2, 315, rot=-2)
     E.cola(img, E.titulo("QUE JOGO EU", 104, (255, 255, 255)), W / 2, 445, rot=-2)
     E.cola(img, E.titulo("ALUGARIA PRA", 104, (255, 255, 255)), W / 2, 560, rot=-2)
     E.cola(img, E.titulo("A VIRADA?", 120, OURO), W / 2, 685, rot=-2)
@@ -248,11 +248,39 @@ def final():
     for i, c in enumerate(cs):
         E.cola(img, c, x + c.width / 2, 820 + (i % 2) * 30, rot=(-4, 3)[i % 2])
         x += c.width + passo
-    E.cola(img, E.pilula("AINDA DÁ TEMPO!", 40, E.LARANJA, (255, 255, 255)), W / 2, 1030)
-    d = ImageDraw.Draw(img)
-    d.text((W / 2, 1105), "entregas até 30/12 · retiradas até 31/12 às 12h", font=E.fig(36, 800),
-           fill=(255, 255, 255), anchor="mm")
-    E.cola(img, E.pilula("ALUGA PELO LINK NA BIO", 42, OURO), W / 2, 1210, rot=-1)
+    E.cola(img, E.pilula("ALUGA PELO LINK NA BIO", 44, OURO), W / 2, 1080, rot=-1)
+    return img
+
+
+PRAZOS = [("30/12", "QUARTA", "Entregas", "último dia!", E.LARANJA),
+          ("31/12", "QUINTA", "Retiradas", "até as 12h", E.PETROLEO),
+          ("02/01", "SEXTA", "Tudo volta", "ao normal", (24, 120, 70))]
+
+
+def linha_prazo(data, dia, tit, sub, cor, w=820, h=200):
+    im = Image.new("RGBA", (w + 14, h + 14), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((14, 14, w + 13, h + 13), 26, fill=E.MARROM)
+    d.rounded_rectangle((0, 0, w, h), 26, fill=(255, 255, 255), outline=E.MARROM, width=7)
+    d.rounded_rectangle((0, 0, 270, h), 26, fill=cor, outline=E.MARROM, width=7)
+    d.rectangle((240, 7, 270, h - 7), fill=cor)
+    d.line((270, 3, 270, h - 3), fill=E.MARROM, width=7)
+    d.text((135, 88), data, font=E.lilita(78), fill=(255, 255, 255), anchor="mm")
+    d.text((135, 152), dia, font=E.fig(30, 900), fill=(255, 255, 255), anchor="mm")
+    d.text((310, 72), tit, font=E.lilita(66), fill=E.MARROM, anchor="lm")
+    d.text((310, 138), sub, font=E.lilita(54), fill=cor, anchor="lm")
+    return im
+
+
+def prazos():
+    img = fundo(W, H, semente=5)
+    lg = E.logo(200)
+    img.alpha_composite(lg, ((W - lg.width) // 2, 60))
+    E.cola(img, E.pilula("ANTES DA VIRADA", 40, OURO), W / 2, 315, rot=-2)
+    E.cola(img, E.titulo("FIQUE DE OLHO", 100, (255, 255, 255)), W / 2, 425, rot=-1)
+    E.cola(img, E.titulo("NOS PRAZOS!", 100, OURO), W / 2, 535, rot=-1)
+    for i, pr in enumerate(PRAZOS):
+        E.cola(img, linha_prazo(*pr), W / 2, 720 + i * 218, rot=(-1.2, 1, -0.8)[i])
     return img
 
 
@@ -267,7 +295,7 @@ def story_de(tela, ultimo=False):
 
 if __name__ == "__main__":
     os.makedirs(os.path.join(OUT, "stories"), exist_ok=True)
-    telas = [capa()] + [tela_lugar(k) for k in range(len(LUGARES))] + [final()]
+    telas = [capa()] + [tela_lugar(k) for k in range(len(LUGARES))] + [prazos(), final()]
     for i, t in enumerate(telas, 1):
         t.convert("RGB").save(os.path.join(OUT, f"{i:02d}.png"))
         story_de(t, i == len(telas)).convert("RGB").save(os.path.join(OUT, "stories", f"{i:02d}.png"))
