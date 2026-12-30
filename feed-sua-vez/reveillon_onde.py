@@ -31,9 +31,10 @@ CARIMBO = (196, 42, 52)
 
 TEMAS = {  # fundo de Ano Novo (o azul-noite já foi muito usado)
     "champanhe": dict(t1=(255, 255, 255), t2=E.PETROLEO, pil=(E.PETROLEO, (255, 255, 255)), mao=E.MARROM),
+    "branco": dict(t1=E.PETROLEO, t2=(226, 168, 48), pil=(OURO, E.MARROM), mao=E.MARROM),
     "confete": dict(t1=E.PETROLEO, t2=E.LARANJA, pil=(E.AMARELO, E.MARROM), mao=E.MARROM),
 }
-TEMA = os.environ.get("TEMA", "champanhe")
+TEMA = os.environ.get("TEMA", "branco")
 T = TEMAS[TEMA]
 CONF = [(244, 136, 37), (28, 124, 150), (255, 199, 31), (255, 255, 255), (222, 64, 120), (120, 190, 90)]
 
@@ -127,6 +128,23 @@ def serpentina(d, x0, y0, ang, comp, cor, rnd):
 def fundo(w, h, semente=1):
     y, x = np.mgrid[0:h, 0:w]
     rnd = random.Random(semente)
+    if TEMA == "branco":  # branco com fogos dourados, sem confete
+        dd = np.sqrt(((x - w / 2) / w) ** 2 + ((y - h * 0.45) / h) ** 2)
+        a = np.clip(1 - dd * 1.4, 0, 1)[..., None]
+        base = np.array([246, 240, 228]) * (1 - a) + np.array([255, 253, 248]) * a
+        img = Image.fromarray(base.astype("uint8")).convert("RGBA")
+        luz = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(luz)
+        for cx, cy, r, c in ((120, 130, 120, (214, 160, 50)), (w - 130, 190, 150, (226, 176, 70)),
+                             (w - 100, h - 140, 110, (214, 160, 50)), (100, h - 190, 100, (226, 176, 70)),
+                             (w / 2 + 330, 60, 70, (236, 196, 110)), (w / 2 - 340, h - 50, 70, (236, 196, 110))):
+            fogo(d, cx, cy, r, c + (230,), rnd, n=26)
+        for _ in range(int(w * h / 9000)):
+            bx, by, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.choice((1.5, 2, 2.5))
+            d.ellipse((bx - r, by - r, bx + r, by + r), fill=(214, 164, 60, rnd.choice((90, 140, 200))))
+        img.alpha_composite(luz.filter(ImageFilter.GaussianBlur(6)))
+        img.alpha_composite(luz)
+        return img
     if TEMA == "champanhe":
         dd = np.sqrt(((x - w / 2) / w) ** 2 + ((y - h * 0.42) / h) ** 2)
         a = np.clip(1 - dd * 1.5, 0, 1)[..., None]
