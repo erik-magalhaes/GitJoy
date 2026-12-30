@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Vídeo de STORIES de 30/12: "ÚLTIMO DIA DE ENTREGAS!" (retiradas até 31/12 às 12h, volta ao normal em 02/01).
-Fundo da promoção de fim de ano (Natal × Ano Novo). SEM som. Espaço do adesivo de link livre em y≈1600–1740.
+Fundo = CAIXA DE PAPELÃO de entrega (kraft, fita adesiva, carimbos). O fundo Natal × Ano Novo azul-noite foi
+REJEITADO ("odeio esse fundo, não use mais"). SEM som. Espaço do adesivo de link livre em y≈1600–1740.
 
     /usr/bin/python3 promo/ultimo_dia_entregas.py   → promo/out/fim_de_ano/story_ultimo_dia_entregas.{mp4,png}
 """
@@ -29,15 +30,65 @@ def emoji(ch, size):
     return im.resize((int(size), int(im.height * size / im.width)), Image.LANCZOS)
 
 
-BASE = F.fundo(W, H, 17)
+def carimbo(txt, s, cor, rot, borda=True):
+    f = E.lilita(s)
+    tw = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(txt, font=f))
+    im = Image.new("RGBA", (tw + 60, s + 60), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    if borda:
+        d.rounded_rectangle((6, 6, tw + 54, s + 54), 12, outline=cor, width=7)
+    d.text((30 + tw / 2, 30 + s / 2), txt, font=f, fill=cor, anchor="mm")
+    g = np.random.default_rng(len(txt)).random((im.height, im.width))  # tinta falhada
+    a = np.asarray(im.getchannel("A")).astype(float) * np.where(g < 0.18, 0.35, 1.0) * 0.55
+    im.putalpha(Image.fromarray(a.astype("uint8")))
+    return im.rotate(rot, expand=True, resample=Image.BICUBIC)
+
+
+def fundo_papelao():
+    """Tampa de caixa de papelão de entrega vista de frente."""
+    rng = np.random.default_rng(3)
+    y, x = np.mgrid[0:H, 0:W]
+    fibra = rng.normal(0, 1, (H // 4, W // 4))
+    fibra = np.asarray(Image.fromarray(((fibra + 4) * 30).clip(0, 255).astype("uint8")).resize((W, H), Image.BICUBIC),
+                       dtype=float) / 30 - 4
+    onda = 3.5 * np.sin(x * 2 * np.pi / 26)            # ondulado do papelão aparecendo de leve
+    luz = 1 - 0.16 * (((x - W / 2) / W) ** 2 + ((y - H * 0.4) / H) ** 2) * 3
+    base = np.stack([196 + fibra * 5 + onda, 150 + fibra * 4 + onda * 0.8, 102 + fibra * 3 + onda * 0.6], -1)
+    base = base * luz[..., None] + rng.normal(0, 2.5, (H, W, 1))
+    img = Image.fromarray(base.clip(0, 255).astype("uint8")).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    d.line((0, H * 0.5 - 3, W, H * 0.5 - 3), fill=(150, 108, 66, 255), width=4)   # emenda das abas
+    # fita adesiva marrom-clara atravessando, com brilho e borda serrilhada
+    fita = Image.new("RGBA", (W + 200, 150), (214, 178, 120, 170))
+    df = ImageDraw.Draw(fita)
+    for k in range(0, W + 200, 9):
+        df.polygon([(k, 0), (k + 4, 7), (k + 9, 0)], fill=(0, 0, 0, 0))
+        df.polygon([(k, 150), (k + 4, 143), (k + 9, 150)], fill=(0, 0, 0, 0))
+    df.rectangle((0, 40, W + 200, 52), fill=(255, 240, 210, 90))
+    fita = fita.rotate(-4, expand=True, resample=Image.BICUBIC)
+    img.alpha_composite(fita, (-100, int(H * 0.5 - fita.height / 2)))
+    # carimbos de transportadora nas bordas
+    for txt, s, cor, rot, cx, cy in (("FRÁGIL", 70, (190, 40, 40), 12, 150, 560),
+                                     ("ENTREGA EXPRESSA", 46, (40, 40, 40), -8, 860, 1000),
+                                     ("ESTE LADO PARA CIMA", 38, (40, 40, 40), 90, 60, 1250),
+                                     ("NÃO AMASSAR", 44, (190, 40, 40), -14, 930, 470),
+                                     ("JOGOS DE TABULEIRO", 40, (40, 40, 40), 6, 820, 1880)):
+        c = carimbo(txt, s, cor, rot)
+        img.alpha_composite(c, (int(cx - c.width / 2), int(cy - c.height / 2)))
+    # setinhas "para cima" no canto
+    for k in range(2):
+        ax, ay = 990 + k * 50, 1300
+        d.polygon([(ax, ay - 50), (ax - 20, ay - 20), (ax + 20, ay - 20)], fill=(40, 40, 40, 140))
+        d.rectangle((ax - 7, ay - 20, ax + 7, ay + 20), fill=(40, 40, 40, 140))
+    return img
+
+
+BASE = fundo_papelao()
 _lg = E.logo(200)
 BASE.alpha_composite(_lg, ((W - _lg.width) // 2, 150))
-_gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-ImageDraw.Draw(_gl).ellipse((140, 700, 940, 1100), fill=(255, 210, 90, 90))
-BASE.alpha_composite(_gl.filter(ImageFilter.GaussianBlur(90)))
 
 tit1 = E.titulo("ÚLTIMO DIA", 130, (255, 255, 255), larg_max=1000)
-tit2 = E.titulo("DE ENTREGAS!", 130, F.DOURADO, larg_max=1000)
+tit2 = E.titulo("DE ENTREGAS!", 130, E.AMARELO, larg_max=1000)
 pil_dia = E.pilula("HOJE, QUARTA, 30/12", 44, (255, 255, 255))
 CAMINHAO = emoji("🚚", 250)
 CAIXA = emoji("🎁", 90)
@@ -62,7 +113,7 @@ def cartao(tit, sub, cor, ic):
 CARTOES = [cartao("ENTREGAS: SÓ HOJE!", "pede até hoje e recebe em casa", F.VERMELHO, "🚚"),
            cartao("RETIRADAS: AMANHÃ", "31/12, até as 12h, em Mauá", E.PETROLEO, "🏠"),
            cartao("DIA 02/01", "tudo volta ao normal!", F.VERDE, "🎉")]
-chama = E.titulo("GARANTA O JOGO DA VIRADA:", 58, F.DOURADO, larg_max=1000)
+chama = E.titulo("GARANTA O JOGO DA VIRADA:", 58, (255, 255, 255), larg_max=1000)
 seta = emoji("👇", 70)
 rodape = E.pilula("RESERVE PELO LINK NA BIO", 38, (255, 255, 255))
 

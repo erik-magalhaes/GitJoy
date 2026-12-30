@@ -1790,8 +1790,9 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   NORMAL!" e "RESERVE PELO LINK NA BIO" → `out/fim_de_ano/story_aviso_prazos.png`. REJEITADO ("muda esse visual") → 2 opções
   novas no mesmo script: A noite de Réveillon (azul-noite, fogos dourados, DM Serif, linha do tempo 30/12 · 31/12 · 02/01) e
   B trilha de tabuleiro (azul-claro, 3 casas coloridas) → `story_aviso_{A,B}.png`. **Escolhida: B**, subida 140 px (`DY`).
-  **Vídeo "ÚLTIMO DIA DE ENTREGAS!" (`promo/ultimo_dia_entregas.py`, 30/dez, 9 s, sem som):** fundo Natal × Ano Novo só
-  com o logo, título tremendo, caminhão 🚚 com presente atravessando, 3 cartões (entregas só hoje / retiradas 31/12 até 12h
+  **Vídeo "ÚLTIMO DIA DE ENTREGAS!" (`promo/ultimo_dia_entregas.py`, 30/dez, 9 s, sem som):** fundo = CAIXA DE PAPELÃO
+  de entrega (kraft, fita adesiva, carimbos FRÁGIL/ENTREGA EXPRESSA; o caminhão passa sobre a fita). **O fundo Natal × Ano Novo
+  azul-noite com faíscas (`fim_de_ano.fundo`) foi REJEITADO de vez: "odeio esse fundo, NÃO USE MAIS".** Logo, título tremendo, caminhão 🚚 com presente atravessando, 3 cartões (entregas só hoje / retiradas 31/12 até 12h
   / 02/01 volta ao normal), "GARANTA O JOGO DA VIRADA:" + 👇 e espaço do link (y≈1600–1740) → `out/fim_de_ano/story_ultimo_dia_entregas.mp4`.
 - **Carrossel "QUE JOGO EU ALUGARIA PRA VIRADA?" (`feed-sua-vez/reveillon_onde.py`, 30/dez, ideia dele):** CARTÃO-POSTAL
   por lugar (noite azul com fogos, postal creme, cena colorida com emoji, selo picotado com a caixa, carimbo "31 DEZ 2026",
