@@ -32,12 +32,13 @@ CARIMBO = (196, 42, 52)
 TEMAS = {  # fundo de Ano Novo (o azul-noite já foi muito usado)
     "champanhe": dict(t1=(255, 255, 255), t2=E.PETROLEO, pil=(E.PETROLEO, (255, 255, 255)), mao=E.MARROM),
     "branco": dict(t1=E.PETROLEO, t2=(226, 168, 48), pil=(OURO, E.MARROM), mao=E.MARROM),
+    "estrelas": dict(t1=(255, 255, 255), t2=E.AMARELO, pil=(E.AMARELO, E.MARROM), mao=E.MARROM),
     "mesa": dict(t1=E.PETROLEO, t2=(226, 168, 48), pil=(OURO, E.MARROM), mao=E.MARROM),
     "relogio": dict(t1=(255, 255, 255), t2=OURO, pil=(OURO, E.MARROM), mao=(255, 240, 220)),
     "calendario": dict(t1=(255, 255, 255), t2=E.AMARELO, pil=(E.AMARELO, E.MARROM), mao=E.MARROM),
     "confete": dict(t1=E.PETROLEO, t2=E.LARANJA, pil=(E.AMARELO, E.MARROM), mao=E.MARROM),
 }
-TEMA = os.environ.get("TEMA", "branco")
+TEMA = os.environ.get("TEMA", "estrelas")
 T = TEMAS[TEMA]
 CONF = [(244, 136, 37), (28, 124, 150), (255, 199, 31), (255, 255, 255), (222, 64, 120), (120, 190, 90)]
 
@@ -221,6 +222,12 @@ def fundo_calendario(w, h, rnd):
 def fundo(w, h, semente=1):
     y, x = np.mgrid[0:h, 0:w]
     rnd = random.Random(semente)
+    if TEMA == "estrelas":  # imagem que ELE mandou (listras azul/creme com estrelas douradas, 9:16)
+        im = Image.open(os.path.join(ROOT, "assets", "reveillon", "fundo_estrelas.jpg")).convert("RGBA")
+        im = im.resize((1080, 1920), Image.LANCZOS)
+        if h == 1920:
+            return im
+        return im.crop((0, 285, 1080, 285 + h))  # mesmo recorte que a tela ocupa no Story: emenda sem costura
     if TEMA == "mesa":
         return fundo_mesa(w, h, rnd)
     if TEMA == "relogio":
@@ -401,7 +408,8 @@ def capa():
         y = 940 + abs(i - 2.5) * 30
         E.cola(img, mini, x, y, rot=-ang)
     t = ImageDraw.Draw(img)
-    t.text((W / 2, 1175), "depende de onde você vai passar...", font=caveat(64, 700), fill=T["mao"], anchor="mm")
+    t.text((W / 2, 1175), "depende de onde você vai passar...", font=caveat(64, 700), fill=T["mao"], anchor="mm",
+           stroke_width=7, stroke_fill=CREME)
     E.cola(img, E.pilula("ARRASTA PRO LADO!", 38, *T["pil"]), W / 2, 1265, rot=-1)
     return img
 
@@ -462,7 +470,8 @@ def story_de(tela, ultimo=False):
     s.alpha_composite(tela, (0, 285))
     if ultimo:
         d = ImageDraw.Draw(s)
-        d.text((540, 1700), "aluga aqui:", font=caveat(64, 700), fill=T["mao"], anchor="mm")
+        d.text((540, 1700), "aluga aqui:", font=caveat(64, 700), fill=T["mao"], anchor="mm",
+           stroke_width=7, stroke_fill=CREME)
     return s
 
 
