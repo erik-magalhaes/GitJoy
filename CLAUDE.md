@@ -1918,3 +1918,7 @@ e sem argumentos (gera com e sem legenda). Os vídeos ficam em `out/`, que **nã
   (1,95 s, quando ela aponta); fuso = UM zoom só no "11 fusos" que fica até o fim do assunto; fim "garanta... Beijo!" inteiro. 71,6 s.
   **Capa** `capa_novo2027.py` (frase dele: "mudando ou não de personalidade, sempre tem um jogo pra você"): céu de Ano Novo
   com confete no alto, "PESSOA NOVA / EM 2027?", 6 caixas em leque; opção 1 = 064107 15,7 s, opção 2 = 063338 5,0 s. Ela não gostou das fotos → `texto` = sem foto (título enorme + 6 caixas em 2x3) e folha `out/capa_novo2027_fotos.jpg` com 12 quadros. **Escolhida: a 11** (064107 17,0 s, sem zoom porque ela está colada na câmera; `python3 capa_novo2027.py 11`).
+- **FELIZ ANO NOVO em vídeo para Stories (`promo/feliz_2027.py`, 31/dez, 10 s, sem som):** fundo de estrelas que ELE mandou;
+  o ano em peças de madeira (2 0 2 6 caem, o 6 treme e pula fora girando, o 7 cai com brilho e confete), "FELIZ ANO NOVO!",
+  cartão creme "Obrigado por cada partida, cada mesa cheia e cada revanche! / Que 2027 venha com a mesa cheia! / com carinho,
+  Erik e Jéssica" → `out/fim_de_ano/story_feliz_2027.{mp4,png}`.
